@@ -58,7 +58,7 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 | 34 | pronta | Casa do açougueiro | ItsMarloe | 23:02 | https://www.youtube.com/watch?v=AcSAxyDfPo4 | Fundos do açougue, sótão e interior aproximados |
 | 35 | pronta | Casa do coureiro | ItsMarloe | 17:31 | https://www.youtube.com/watch?v=0JQn74UIh70 | Curva do telhado, lado esquerdo e interior aproximados |
 | 36 | pronta | Casa do armeiro | ItsMarloe | 16:15 | https://www.youtube.com/watch?v=kvieZFq3nGc | Pontas do telhado, cobertura de pedra e fundos aproximados |
-| 37 | falta | Casa do flecheiro | ItsMarloe | 16:29 | https://www.youtube.com/watch?v=nW07D4eQ1qM | |
+| 37 | pronta | Casa do flecheiro | ItsMarloe | 16:29 | https://www.youtube.com/watch?v=nW07D4eQ1qM | Lado esquerdo, tamanho exato do campo e interior aproximados |
 | 38 | falta | Casa do pedreiro | ItsMarloe | 19:25 | https://www.youtube.com/watch?v=SwPbTfGCmeY | |
 | 39 | falta | Casa do ferreiro de ferramentas | ItsMarloe | 18:09 | https://www.youtube.com/watch?v=KtAgUAG5LEY | |
 | 40 | falta | Vila com todas as casas | ItsMarloe | 11:18 | https://www.youtube.com/watch?v=7Cbsq83rJJw | Não é tutorial de uma casa: conferir no fim |
