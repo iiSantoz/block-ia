@@ -6,3 +6,41 @@ Um vídeo por linha. Estados: `falta`, `fazendo`, `pronta`. Quem retomar o traba
 |---|---|---|---|
 | pronta | Casa do fazendeiro | https://www.youtube.com/watch?v=jQ_TvQv3uJY | Encaixes escondidos do telhado deduzidos |
 | pronta | Navio medieval | https://www.youtube.com/watch?v=XTG35TcueK8 | Velas e interior aproximados |
+
+## Playlist de casas de aldeões
+
+https://www.youtube.com/playlist?list=PLJ5BtGlxsh7mhu2nZfK7Fty37habL_r9m (34 vídeos, 31 disponíveis)
+
+| Nº | Estado | Construção | Canal | Duração | Vídeo | Observações |
+|---|---|---|---|---|---|---|
+| 1 | falta | Casa de fazendeiro | SheraNom | 13:06 | https://www.youtube.com/watch?v=WLNoQNabowM | |
+| 2 | falta | Casa de vila japonesa | Cortezerino | 25:22 | https://www.youtube.com/watch?v=PBDFe8ItpEk | |
+| 3 | falta | Casas pequenas 7 e 8 | Peachester | 8:10 | https://www.youtube.com/watch?v=oZ1sC-WolrE | |
+| 4 | falta | Vila das planícies 1 | PinguCrafts | 52:06 | https://www.youtube.com/watch?v=hfhDuqoV-6c | |
+| 5 | falta | Casa do cartógrafo | ItsMarloe | 17:13 | https://www.youtube.com/watch?v=QhHmDZB4oyA | |
+| 6 | falta | Casa do fazendeiro | ItsMarloe | 18:26 | https://www.youtube.com/watch?v=rKsHSub5Z7s | |
+| 7 | falta | Casa medieval pequena | Mechitect | 6:24 | https://www.youtube.com/watch?v=hSUb5OwTJ0A | |
+| 8 | falta | Casa do bobo (nitwit) | ItsMarloe | 12:27 | https://www.youtube.com/watch?v=rYLKzZVQ5Hs | |
+| 9 | falta | Casa do ferreiro de armas | ItsMarloe | 19:25 | https://www.youtube.com/watch?v=VmAi1wOeVpQ | |
+| 10 | falta | Casa do armeiro | Peachester | 5:36 | https://www.youtube.com/watch?v=5INqDGGKQQA | |
+| 11 | falta | Casa do bibliotecário | ItsMarloe | 25:55 | https://www.youtube.com/watch?v=fmGGuMZjPhI | |
+| 12 | falta | Casa do pescador | ItsMarloe | 13:31 | https://www.youtube.com/watch?v=iJPcZ-4RWpM | |
+| 13 | falta | O clérigo (igreja pequena) | TheMythicalSausage | 33:18 | https://www.youtube.com/watch?v=q9lf3T9hmj8 | |
+| 14 | falta | Casas pequenas 5 e 6 | Peachester | 9:31 | https://www.youtube.com/watch?v=gHpVoBPfHZ0 | |
+| 15 | falta | Casa de trocas | SheraNom | 15:13 | https://www.youtube.com/watch?v=S62ja-hYViM | |
+| 16 | pronta | Casa do fazendeiro | TheMythicalSausage | 21:23 | https://www.youtube.com/watch?v=jQ_TvQv3uJY | |
+| 17 | falta | Casa simples 9x9 | eightfine | 8:50 | https://www.youtube.com/watch?v=8ndUU9zyqE0 | |
+| 18 | falta | O cartógrafo | TheMythicalSausage | 36:40 | https://www.youtube.com/watch?v=9hjNy08W5dc | |
+| 19 | falta | Vila no Hardcore (episódio) | WadZee | 30:40 | https://www.youtube.com/watch?v=ab8OXLojLUA | |
+| 20 | falta | Reforma de vila (curto) | PigPong | 0:49 | https://www.youtube.com/watch?v=pPHQ5CCXPVQ | |
+| 21 | falta | Reforma da casa de fazenda | Mr Mirror | 6:22 | https://www.youtube.com/watch?v=-DJUz4vB384 | |
+| 22 | falta | Casas médias 1 e 2 | Peachester | 13:30 | https://www.youtube.com/watch?v=hFpwx1LBTDk | |
+| 23 | falta | O armeiro (ferreiro pequeno) | TheMythicalSausage | 23:36 | https://www.youtube.com/watch?v=lQmyNFYbACg | |
+| 24 | falta | 5 casas 5x5 | TheMythicalSausage | 28:26 | https://www.youtube.com/watch?v=To2VhU97PWU | |
+| 25 | falta | Casa medieval fácil (curto) | CrowBlock | 0:23 | https://www.youtube.com/watch?v=rUXOFJwywq8 | |
+| 26 | falta | O pescador | TheMythicalSausage | 19:07 | https://www.youtube.com/watch?v=Pu24gQLDEuw | |
+| 27 | falta | Casa compacta com varanda | Cubey | 13:15 | https://www.youtube.com/watch?v=Of1xlkDFcyI | |
+| 28 | falta | Salão de trocas | Balzy | 15:48 | https://www.youtube.com/watch?v=iUkjPGzMERo | |
+| 29 | falta | Reforma da ferraria | Mr Mirror | 11:43 | https://www.youtube.com/watch?v=FA-TNK4-ybo | |
+| 30 | falta | Planejar uma vila | ItsMarloe | 9:22 | https://www.youtube.com/watch?v=RlJ1AJSi2RA | |
+| 31 | falta | O ferreiro de ferramentas | TheMythicalSausage | 20:15 | https://www.youtube.com/watch?v=Cjg7aBhiPZo | |
