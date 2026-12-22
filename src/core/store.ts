@@ -2,7 +2,7 @@ import type { Project } from './types';
 const P = 'blocai:', read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(P + k); return v === null ? d : (JSON.parse(v) as T); } catch { return d; } };
 const write = (k: string, v: unknown) => { try { localStorage.setItem(P + k, JSON.stringify(v)); return true; } catch { return false; } };
 export interface Settings { key: string; model: string; night: boolean | null }
-export const loadSettings = (): Settings => ({ key: '', model: 'gemini-helium', night: null, ...read<Partial<Settings>>('ajustes', {}) });
+export const loadSettings = (): Settings => ({ key: '', model: '', night: null, ...read<Partial<Settings>>('ajustes', {}) });
 export const saveSettings = (s: Settings) => write('ajustes', s);
 export const loadProjects = () => read<Project[]>('projetos', []);
 export const saveProject = (p: Project) => write('projetos', [p, ...loadProjects().filter(q => q.id !== p.id)]);

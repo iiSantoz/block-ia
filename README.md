@@ -2,19 +2,7 @@
 
 **Abrir o site: [blocai-delta.vercel.app](https://blocai-delta.vercel.app)**
 
-Cole o link de um vídeo de construção de Minecraft e receba o projeto pronto: modelo 3D, planta de cada camada, passo a passo e lista de materiais.
-
-## Como funciona
-
-1. Você cola o link de um vídeo público do YouTube.
-2. O Gemini assiste ao vídeo e descreve a construção em comandos simples, como `fill`, `walls` e `gable`.
-3. O site confere os comandos, monta os blocos e mostra tudo em 3D no navegador.
-
-O resultado é aproximado. Telhados complicados e cantos que não aparecem no vídeo costumam precisar de correção, e para isso existe a aba Editar.
-
-## Usar
-
-Você precisa de uma chave do [Google AI Studio](https://aistudio.google.com/apikey), que tem uso gratuito com limites. Ela fica salva só no seu navegador e vai direto para o Google. As construções prontas abrem sem chave.
+Construções de Minecraft em 3D, com planta de cada camada, passo a passo, lista de materiais e editor de blocos.
 
 As texturas do site são próprias. Se você tem o Minecraft Java, pode escolher o `.jar` do jogo em Ajustes para ver as originais. O arquivo é lido no navegador e não é enviado.
 
@@ -25,6 +13,12 @@ npm install
 npm run dev
 npm test
 ```
+
+## Montar a partir de um vídeo (só no seu computador)
+
+Com `npm run dev`, o início ganha um campo para colar o link de um vídeo público do YouTube. O Gemini assiste ao vídeo e descreve a construção em comandos como `fill`, `walls` e `gable`, que o Blocaí transforma em blocos. O resultado é aproximado e costuma precisar de correção no editor.
+
+Você precisa de uma chave do [Google AI Studio](https://aistudio.google.com/apikey), que exige 18 anos ou mais. Ela fica salva só no seu navegador e vai direto para o Google. Os [termos do Gemini](https://aistudio.google.com/docs/terms) não permitem oferecer isso num site que menores de 18 podem acessar, por isso essa parte fica fora do site público. Não publique uma versão com ela.
 
 O código da IA está em `src/core/gemini.ts`, os comandos em `src/core/commands.ts` e o desenho 3D em `src/render`.
 

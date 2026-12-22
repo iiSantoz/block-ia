@@ -73,3 +73,4 @@ dialog { border: 0; padding: 0; width: min(560px, calc(100% - 24px)); max-height
 }
 @media (max-height: 720px) and (min-width: 861px) { .hero { min-height: 480px; } .hero h1 { font-size: 3.4rem; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation-timing-function: step-end; } }
+.hero-cta { grid-area: 1/1; align-self: end; justify-self: center; z-index: 2; margin-bottom: 40px; min-height: 56px; padding-inline: 28px; font-size: 1.1rem; }

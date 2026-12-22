@@ -1,32 +1,25 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { Project } from '../core/types';
 import { GALLERY } from '../gallery';
 import { loadProjects, removeProject } from '../core/store';
-import { parseYouTube } from '../core/youtube';
 import { snapshot } from '../render/viewer';
 import { countBlocks } from '../core/commands';
-import { go, type Common } from './App';
+import type { Common } from './App';
 import { Scene } from './Scene';
 
-export function LinkBar() {
-  const [text, setText] = useState(''), [error, setError] = useState('');
-  return <form className="linkbar" onSubmit={e => { e.preventDefault(); const v = parseYouTube(text); if (!v) { setError(text.trim() ? 'Esse link não é de um vídeo do YouTube. Copie o endereço do vídeo e cole aqui.' : 'Cole o link de um vídeo do YouTube.'); return; } sessionStorage.setItem('blocai:auto', v.id); go(`/criar/${v.id}`); }}>
-    <label htmlFor="link">Link do vídeo no YouTube</label>
-    <div className="linkbar-row"><input id="link" type="text" inputMode="url" autoComplete="off" placeholder="https://www.youtube.com/watch?v=…" value={text} onChange={e => { setText(e.target.value); setError(''); }} aria-invalid={!!error} aria-describedby={error ? 'link-erro' : undefined} /><button className="torch" type="submit">Construir</button></div>
-    {error && <p id="link-erro" className="error" role="alert">{error}</p>}
-  </form>;
-}
+const LinkBar = import.meta.env.DEV ? lazy(() => import('./LinkBar').then(m => ({ default: m.LinkBar }))) : null;
+
 export function Home(c: Common) {
   const [mine, setMine] = useState(loadProjects), hero = GALLERY[0];
   return <main className="home">
     <section className="hero">
       <Scene blocks={hero.blocks} night={c.night} textures={c.textures} spin shift label="Casa do fazendeiro girando em 3D" />
-      <div className="hero-text"><h1>Cole o vídeo. Construa a casa.</h1><p>Um tutorial do YouTube vira modelo 3D, plantas por camada, passo a passo e lista de blocos.</p></div>
-      <LinkBar />
+      <div className="hero-text"><h1>Escolha a casa. Construa bloco por bloco.</h1><p>Gire em 3D, veja cada camada, siga o passo a passo e leve a lista de blocos.</p></div>
+      {LinkBar ? <Suspense><LinkBar /></Suspense> : <a className="button torch hero-cta" href={`#/p/${hero.id}`}>Abrir a {hero.title.toLowerCase()}</a>}
     </section>
     {mine.length > 0 && <Shelf title="Suas construções" list={mine} c={c} onRemove={p => { if (confirm(`Apagar "${p.title}"? Não dá para desfazer.`)) { removeProject(p.id); setMine(loadProjects()); } }} />}
     <Shelf title="Prontas para abrir" list={GALLERY.filter(g => !mine.some(m => m.id === g.id))} c={c} />
-    <footer><p>A leitura do vídeo é feita pelo Gemini, com a sua chave gratuita do Google. O resultado é aproximado e pode ser corrigido no editor.</p><p>Não é um produto oficial do Minecraft. Não foi aprovado pela Mojang nem pela Microsoft.</p></footer>
+    <footer><p>Não é um produto oficial do Minecraft. Não foi aprovado pela Mojang nem pela Microsoft.</p></footer>
   </main>;
 }
 function Shelf({ title, list, c, onRemove }: { title: string; list: Project[]; c: Common; onRemove?: (p: Project) => void }) {

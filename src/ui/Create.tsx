@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Block } from '../core/types';
-import { generate, type Stage } from '../core/gemini';
+import { generate, MODELS, type Stage } from '../core/gemini';
 import { runSteps } from '../core/commands';
 import { parseYouTube } from '../core/youtube';
 import { saveProject } from '../core/store';
@@ -15,7 +15,7 @@ export function Create({ video, ...c }: { video: string } & Common) {
   const start = async (key = c.settings.key) => {
     if (!yt) return; abort.current?.abort(); const a = (abort.current = new AbortController()); setError(''); setBlocks(NONE); setSteps([]); setSecs(0); setStage('enviando');
     try {
-      const p = await generate({ url: yt.url, key, model: c.settings.model, signal: a.signal, onStage: setStage, onPartial: r => { setSteps(r.steps.map(s => s.title)); setBlocks(runSteps(r.steps).blocks); } });
+      const p = await generate({ url: yt.url, key, model: c.settings.model || MODELS[0].id, signal: a.signal, onStage: setStage, onPartial: r => { setSteps(r.steps.map(s => s.title)); setBlocks(runSteps(r.steps).blocks); } });
       if (a.signal.aborted) return; if (!saveProject(p)) throw new Error('O navegador está sem espaço para salvar. Apague uma construção antiga e tente de novo.'); location.replace(`#/p/${p.id}`);
     } catch (e) { if (!a.signal.aborted) { setError(e instanceof Error ? e.message : 'Algo deu errado. Tente de novo.'); setStage(null); } }
   };

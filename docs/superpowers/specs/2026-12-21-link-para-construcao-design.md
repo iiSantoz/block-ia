@@ -1,5 +1,7 @@
 # Link de vídeo para construção de Minecraft
 
+> **Mudança em 2026-12-21:** a leitura de vídeo ficou só na versão local. Os termos do Gemini proíbem o uso em sites que menores de 18 podem acessar. O site público é galeria, visualização e editor.
+
 ## Intenção
 A pessoa cola o link de um vídeo de construção e recebe um projeto pronto: 3D, camadas, tutorial e materiais. Hoje isso exige pausar o vídeo e copiar à mão.
 

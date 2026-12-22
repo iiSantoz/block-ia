@@ -3,13 +3,11 @@ import '@fontsource-variable/handjet';
 import '@fontsource-variable/onest';
 import './style.css';
 import { App } from './ui/App';
-import { loadTextures } from './core/store';
+import { loadSettings, loadTextures, saveSettings } from './core/store';
 import { useGameTextures } from './render/textures';
-import { parseYouTube } from './core/youtube';
 
-/* link recebido pelo "Compartilhar" do celular */
-const q = new URLSearchParams(location.search);
-if (q.size) { const yt = parseYouTube(['url', 'text', 'title'].map(k => q.get(k) ?? '').join(' ')); history.replaceState(null, '', yt ? `/#/criar/${yt.id}` : '/'); }
+/* a primeira versão pública guardava uma chave do Google: apaga a de quem salvou */
+if (import.meta.env.PROD) { const s = loadSettings(); if (s.key) saveSettings({ ...s, key: '' }); }
 const files = await loadTextures();
 if (files?.size) await useGameTextures(files).catch(() => {});
 createRoot(document.getElementById('app')!).render(<App />);

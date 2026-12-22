@@ -30,7 +30,7 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
   const [cut, setCut] = useState(top), [layer, setLayer] = useState(Math.min(1, top)), [only, setOnly] = useState(false), [step, setStep] = useState(0), [done, setDone] = useState(() => loadDone(p.id)), [note, setNote] = useState('');
   const [tool, setTool] = useState<'por' | 'tirar' | 'girar'>('por'), [brush, setBrush] = useState('oak_planks'), [find, setFind] = useState(''), [cursor, setCursor] = useState<Hit | null>(null), undo = useRef<Block[][]>([]), panel = useRef<HTMLElement>(null);
   useEffect(() => { panel.current?.scrollTo(0, 0); setCursor(null); }, [tab]);
-  useEffect(() => { document.title = `${p.title} no Blocaí`; return () => { document.title = 'Blocaí: cole um vídeo, receba a construção'; }; }, [p.title]);
+  useEffect(() => { document.title = `${p.title} no Blocaí`; return () => { document.title = 'Blocaí: construções de Minecraft bloco por bloco'; }; }, [p.title]);
   const hide = useMemo(() => (tab === 'passos' ? hiderFor(p.blocks, step) : null), [tab, step, p.blocks]);
   const view = useMemo(() => tab === 'casa' ? p.blocks.filter(b => b.y <= cut) : tab === 'camadas' ? p.blocks.filter(b => (only ? b.y === layer : b.y <= layer)) : tab === 'passos' ? p.blocks.filter(b => b.s <= step && !hide?.(b)) : p.blocks, [tab, p.blocks, cut, layer, only, step, hide]);
   const options = useMemo<ShowOptions>(() => ({ extent: ext, ground: !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [ext, tab, only, layer, step]);

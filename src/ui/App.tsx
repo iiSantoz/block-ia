@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import type { Project as P } from '../core/types';
 import { GALLERY } from '../gallery';
 import { decodeProject } from '../core/share';
 import { loadProjects, loadSettings, saveProject, saveSettings, type Settings } from '../core/store';
 import { Home } from './Home';
-import { Create } from './Create';
 import { Project } from './Project';
 import { SettingsDialog } from './SettingsDialog';
+
+/* A leitura de vídeo só existe com `npm run dev`: os termos do Gemini não permitem
+   oferecê-la num site que menores de 18 podem acessar. Não troque por outra condição. */
+const Create = import.meta.env.DEV ? lazy(() => import('./Create').then(m => ({ default: m.Create }))) : null;
 
 export interface Common { settings: Settings; update: (s: Partial<Settings>) => void; night: boolean; textures: number; openSettings: () => void }
 const route = () => { const [, page = '', ...rest] = location.hash.replace(/^#/, '').split('/'); return { page, arg: rest.join('/') }; };
@@ -27,7 +30,7 @@ export function App() {
         <button className="plain" onClick={() => setOpen(true)}>Ajustes</button>
       </div>
     </header>
-    {at.page === 'criar' ? <Create key={at.arg} video={at.arg} {...common} /> : at.page === 'p' || at.page === 'v' ? <Open key={at.page + at.arg} page={at.page} arg={at.arg} common={common} /> : <Home {...common} />}
+    {at.page === 'criar' && Create ? <Suspense><Create key={at.arg} video={at.arg} {...common} /></Suspense> : at.page === 'p' || at.page === 'v' ? <Open key={at.page + at.arg} page={at.page} arg={at.arg} common={common} /> : <Home {...common} />}
     {open && <SettingsDialog {...common} onTextures={() => setTextures(t => t + 1)} onClose={() => setOpen(false)} />}
   </>;
 }
