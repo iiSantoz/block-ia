@@ -1,5 +1,7 @@
 # Blocaí
 
+**Abrir o site: [blocai-delta.vercel.app](https://blocai-delta.vercel.app)**
+
 Cole o link de um vídeo de construção de Minecraft e receba o projeto pronto: modelo 3D, planta de cada camada, passo a passo e lista de materiais.
 
 ## Como funciona
