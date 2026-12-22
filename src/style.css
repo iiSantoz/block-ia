@@ -46,6 +46,9 @@ footer { padding-block: 56px 40px; color: var(--soft); display: grid; gap: 8px; 
 .hotbar button { flex-direction: column; gap: 4px; width: 84px; padding: 8px 2px 6px; font-size: .86rem; border-radius: 0; box-shadow: inset 0 0 0 2px var(--line); } .hotbar img, .icon { image-rendering: pixelated; }
 .hotbar button[aria-selected=true] { box-shadow: inset 0 0 0 4px var(--torch); background: var(--panel); }
 .work { background: var(--panel); } .work .panel { margin-top: 64px; padding-top: 6px; }
+/* painel escondido: o 3D ocupa a tela toda */
+.panel-toggle { position: absolute; z-index: 4; top: 66px; right: 416px; font-weight: 500; background: color-mix(in srgb, var(--panel) 86%, transparent); }
+.work.wide { grid-template-columns: minmax(0, 1fr); } .wide .panel { display: none; } .wide .panel-toggle { right: 16px; } .wide .hotbar, .wide .toast { left: 50%; }
 .range { display: flex; justify-content: space-between; margin-top: 6px; } .range span + span { font-weight: 400; color: var(--soft); } .range + input { margin-top: -14px; }
 .doubts { border-left: 4px solid var(--torch); padding: 2px 0 2px 14px; display: grid; gap: 6px; } .doubts h2 { font-size: 1.4rem; } .doubts ul { padding-left: 18px; }
 .check { display: flex; gap: 10px; align-items: center; min-height: 44px; font-weight: 400 !important; }
@@ -68,6 +71,7 @@ dialog { border: 0; padding: 0; width: min(560px, calc(100% - 24px)); max-height
 @media (max-width: 860px) {
   .work { grid-template-columns: minmax(0, 1fr); grid-template-rows: 44svh minmax(0, 1fr); } .work .panel { margin: 0; padding: 20px 16px 116px; }
   .hotbar { position: fixed; left: 0; right: 0; bottom: 0; transform: none; clip-path: none; justify-content: center; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); } .hotbar button { flex: 1; width: auto; max-width: 96px; font-size: .8rem; } .hotbar img { width: 26px; height: 26px; }
+  .panel-toggle, .wide .panel-toggle { top: 56px; right: 8px; padding: 8px 10px; font-size: .9rem; } .work.wide { grid-template-rows: minmax(0, 1fr); } .wide .hotbar { left: 0; } .wide .views { bottom: calc(100px + env(safe-area-inset-bottom)); }
   .views { top: auto; bottom: 8px; left: 8px; display: flex; } .views button { padding: 8px 10px; font-size: .9rem; } .toast { left: 50%; bottom: 104px; position: fixed; }
   .hero { height: 84svh; min-height: 540px; } .hero-text { padding: 66px 16px 0; } .linkbar { margin-bottom: 16px; } .linkbar-row { flex-direction: column; } .shelf, footer { padding-inline: 16px; } .top { padding: 6px 12px; } .top .plain { padding-inline: 10px; }
 }

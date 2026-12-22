@@ -26,7 +26,7 @@ function hiderFor(blocks: Block[], s: number): ((b: Block) => boolean) | null {
 }
 
 export function Project({ initial, shared, onSave, ...c }: { initial: P; shared: boolean; onSave: (p: P) => boolean } & Common) {
-  const [p, setP] = useState(initial), [tab, setTab] = useState<Tab>('casa'), ext = useMemo(() => extentOf(p.blocks), [p.blocks]), top = ext.max[1], low = ext.min[1];
+  const [p, setP] = useState(initial), [tab, setTab] = useState<Tab>('casa'), [wide, setWide] = useState(false), ext = useMemo(() => extentOf(p.blocks), [p.blocks]), top = ext.max[1], low = ext.min[1];
   const [cut, setCut] = useState(top), [layer, setLayer] = useState(Math.min(1, top)), [only, setOnly] = useState(false), [step, setStep] = useState(0), [done, setDone] = useState(() => loadDone(p.id)), [note, setNote] = useState('');
   const [tool, setTool] = useState<'por' | 'tirar' | 'girar'>('por'), [brush, setBrush] = useState('oak_planks'), [find, setFind] = useState(''), [cursor, setCursor] = useState<Hit | null>(null), undo = useRef<Block[][]>([]), panel = useRef<HTMLElement>(null);
   useEffect(() => { panel.current?.scrollTo(0, 0); setCursor(null); }, [tab]);
@@ -61,8 +61,9 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
   const total = useMemo(() => p.blocks.filter(b => !isExtra(b.b)).length, [p.blocks]), pickStep = (i: number) => { setStep(i); requestAnimationFrame(() => document.getElementById(`etapa-${i}`)?.scrollIntoView({ block: 'nearest' })); };
   const finish = () => { const d = done.includes(step) ? done : [...done, step]; setDone(d); saveDone(p.id, d); if (step < p.steps.length - 1) pickStep(step + 1); };
   const found = useMemo(() => { const q = norm(find); return CATALOG.filter(id => !q || norm(nameOf(id)).includes(q)).slice(0, 60); }, [find]);
-  return <main className="work">
+  return <main className={wide ? 'work wide' : 'work'}>
     <Scene blocks={view} options={options} night={c.night} textures={c.textures} views label={`Modelo 3D: ${p.title}. Arraste para girar.`} onTap={tab === 'editar' ? tap : undefined} cursor={tab === 'editar' ? cursor?.cell : null} />
+    <button className="panel-toggle" aria-expanded={!wide} aria-controls="painel" onClick={() => setWide(!wide)}>{wide ? 'Mostrar painel' : 'Esconder painel'}</button>
     <section className="panel" ref={panel} role="tabpanel" id="painel" aria-labelledby={`aba-${tab}`}>
       {tab === 'casa' && <><h1>{p.title}</h1>{p.summary && <p>{p.summary}</p>}
         <p>{total} blocos, {p.steps.length} etapas e {top - low + 1} camadas.</p>
@@ -83,7 +84,7 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
         {tool === 'por' && <><p className="brush"><Icon id={brush} />{nameOf(brush)}</p><label htmlFor="busca">Procurar bloco</label><input id="busca" type="text" value={find} placeholder="Ex.: escada de abeto" onChange={e => setFind(e.target.value)} />
           {found.length ? <ul className="catalog">{found.map(id => <li key={id}><button aria-pressed={brush === id} onClick={() => setBrush(id)}><Icon id={id} /><span>{nameOf(id)}</span></button></li>)}</ul> : <p>Nenhum bloco com esse nome.</p>}</>}</>}
     </section>
-    <nav className="hotbar" role="tablist" aria-label="Partes do projeto">{TABS.map(([t, n, tex]) => <button key={t} id={`aba-${t}`} role="tab" aria-selected={tab === t} aria-controls="painel" onClick={() => setTab(t)}><img src={textureUrl(tex)} alt="" width="32" height="32" />{n}</button>)}</nav>
+    <nav className="hotbar" role="tablist" aria-label="Partes do projeto">{TABS.map(([t, n, tex]) => <button key={t} id={`aba-${t}`} role="tab" aria-selected={tab === t} aria-controls="painel" onClick={() => { setTab(t); setWide(false); }}><img src={textureUrl(tex)} alt="" width="32" height="32" />{n}</button>)}</nav>
     <p className={note ? 'toast' : 'toast hidden'} role="status" key={note} onAnimationEnd={() => setNote('')}>{note}</p>
   </main>;
 }
