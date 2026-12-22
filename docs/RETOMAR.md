@@ -25,3 +25,4 @@
 5. `node scripts/pronta.mjs <id do vídeo> pronta "o que foi deduzido"` e `bash scripts/publicar.sh "mensagem"`.
 
 A nº 4 (vila inteira, 52 min) fica por último. As nº 19, 20 e 30 talvez não sejam tutoriais de uma construção: conferir e pular se for o caso.
+- A "Vila completa" é montada por `node scripts/vila.mjs` com as casas da galeria. Mudou uma casa usada nela, rode de novo.
