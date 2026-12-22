@@ -43,7 +43,7 @@ export class Viewer {
     this.scene.add(this.group, this.cursor);
     if (o.size) this.resize(...o.size); else { this.ro = new ResizeObserver(() => this.resize(host.clientWidth, host.clientHeight)); this.ro.observe(host); }
   }
-  private resize(w: number, h: number) { if (!w || !h) return; this.gl.setSize(w, h, true); this.cam.aspect = w / h; if (this.o.shift) this.cam.setViewOffset(w, h, w > 860 ? -w * 0.15 : 0, w > 860 ? h * 0.05 : -h * 0.02, w, h); this.cam.updateProjectionMatrix(); if (!this.moved) this.look(this.view, false); this.draw(); }
+  private resize(w: number, h: number) { if (!w || !h) return; this.gl.setSize(w, h, true); this.cam.aspect = w / h; if (this.o.shift) { this.cam.zoom = w > 860 ? 1 : 0.84; this.cam.setViewOffset(w, h, w > 860 ? -w * 0.15 : 0, w > 860 ? h * 0.05 : -h * 0.085, w, h); } this.cam.updateProjectionMatrix(); if (!this.moved) this.look(this.view, false); this.draw(); }
   draw() { if (!this.raf && !this.dead) this.raf = requestAnimationFrame(() => { this.raf = 0; if (this.ctl.autoRotate) this.ctl.update(); this.gl.render(this.scene, this.cam); if (this.ctl.autoRotate) this.draw(); }); }
   look(v: View, user = true) {
     this.view = v; if (user) this.moved = true;
