@@ -13,5 +13,6 @@ export const saveDone = (id: string, d: number[]) => write('feitas:' + id, d);
 const db = () => new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open('blocai', 1); r.onupgradeneeded = () => r.result.createObjectStore('texturas'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const tx = async <T,>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>) => { const d = await db(); return new Promise<T>((ok, no) => { const r = f(d.transaction('texturas', mode).objectStore('texturas')); r.onsuccess = () => { ok(r.result); d.close(); }; r.onerror = () => no(r.error); }); };
 export const loadTextures = () => tx<Map<string, Blob> | undefined>('readonly', s => s.get('jar')).catch(() => undefined);
-export const saveTextures = (m: Map<string, Blob>) => tx('readwrite', s => s.put(m, 'jar'));
-export const clearTextures = () => tx('readwrite', s => s.delete('jar'));
+export const wantsOwnTextures = () => read('texturas-proprias', false);
+export const saveTextures = (m: Map<string, Blob>) => { write('texturas-proprias', false); return tx('readwrite', s => s.put(m, 'jar')); };
+export const clearTextures = () => { write('texturas-proprias', true); return tx('readwrite', s => s.delete('jar')); };

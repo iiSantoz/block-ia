@@ -1,11 +1,19 @@
-import type { Block, Project } from '../core/types';
-import fazendeiro from './fazendeiro.json';
-import medieval from './medieval.json';
-import navio from './navio.json';
+import type { Block, Project, RawStep } from '../core/types';
 import { runSteps } from '../core/commands';
-import type { RawStep } from '../core/types';
-type Packed = Omit<Project, 'v' | 'made' | 'blocks'> & { pal: string[]; b: number[] };
-const open = ({ pal, b, ...p }: Packed): Project => { const blocks: Block[] = []; for (let i = 0; i < b.length; i += 5) blocks.push({ x: b[i], y: b[i + 1], z: b[i + 2], b: pal[b[i + 3]], s: b[i + 4] }); return { v: 1, made: 'mao', ...p, blocks }; };
-/** construções escritas em comandos, como as da IA */
-const build = ({ steps, ...p }: Omit<Project, 'v' | 'made' | 'blocks' | 'steps'> & { steps: RawStep[] }): Project => ({ v: 1, made: 'mao', ...p, steps: steps.map(({ title, text }) => ({ title, text })), blocks: runSteps(steps).blocks });
-export const GALLERY: Project[] = [open(fazendeiro), build(navio as Parameters<typeof build>[0]), open(medieval)];
+
+/** Cada .json desta pasta vira uma construção da galeria. "ordem" menor aparece primeiro. */
+type Meta = Omit<Project, 'v' | 'made' | 'blocks' | 'steps'> & { ordem?: number };
+export type Packed = Meta & { steps: Project['steps']; pal: string[]; b: number[] };
+export type Written = Meta & { steps: RawStep[] };
+export const isWritten = (f: Packed | Written): f is Written => !('pal' in f);
+
+function open(f: Packed | Written): Project {
+  const { id, title, summary, ground, source } = f, base = { v: 1 as const, made: 'mao' as const, id, title, summary, ...(ground ? { ground } : {}), ...(source ? { source } : {}) };
+  const steps = f.steps.map(({ title, text }) => ({ title, text }));
+  if (isWritten(f)) return { ...base, steps, blocks: runSteps(f.steps).blocks };
+  const blocks: Block[] = [];
+  for (let i = 0; i < f.b.length; i += 5) blocks.push({ x: f.b[i], y: f.b[i + 1], z: f.b[i + 2], b: f.pal[f.b[i + 3]], s: f.b[i + 4] });
+  return { ...base, steps, blocks };
+}
+export const FILES = Object.values(import.meta.glob<Packed | Written>('./*.json', { eager: true, import: 'default' })).sort((a, b) => (a.ordem ?? 99) - (b.ordem ?? 99) || a.title.localeCompare(b.title));
+export const GALLERY: Project[] = FILES.map(open);

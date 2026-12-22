@@ -8,6 +8,10 @@ As texturas do site são próprias. Se você tem o Minecraft Java, pode escolher
 
 ## Rodar no seu computador
 
+No Windows, com o [Node.js](https://nodejs.org) instalado, dê dois cliques em `Abrir Blocai.cmd`. A versão local usa sozinha as texturas originais do Minecraft Java instalado no computador. Para escolher outra versão do jogo, defina `MINECRAFT_JAR` com o caminho do arquivo.
+
+Em qualquer sistema:
+
 ```sh
 npm install
 npm run dev
@@ -20,7 +24,7 @@ Com `npm run dev`, o início ganha um campo para colar o link de um vídeo públ
 
 Você precisa de uma chave do [Google AI Studio](https://aistudio.google.com/apikey), que exige 18 anos ou mais. Ela fica salva só no seu navegador e vai direto para o Google. Os [termos do Gemini](https://aistudio.google.com/docs/terms) não permitem oferecer isso num site que menores de 18 podem acessar, por isso essa parte fica fora do site público. Não publique uma versão com ela.
 
-O código da IA está em `src/core/gemini.ts`, os comandos em `src/core/commands.ts` e o desenho 3D em `src/render`.
+Para criar construções novas, veja [docs/COMO-MODELAR.md](docs/COMO-MODELAR.md). O código da IA está em `src/core/gemini.ts`, os comandos em `src/core/commands.ts` e o desenho 3D em `src/render`.
 
 ## Créditos
 

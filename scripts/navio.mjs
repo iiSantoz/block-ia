@@ -1,9 +1,6 @@
 /* Gera src/gallery/navio.json. x = popa → proa, z = lados (0 no meio), y = 0 na linha d'água. */
-import { writeFileSync } from 'node:fs';
-const steps = []; let c;
-const step = (title, text) => { c = []; steps.push({ title, text, commands: c }); };
-const set = (x, y, z, b) => c.push(`set ${x} ${y} ${z} ${b}`);
-const fill = (x1, y1, z1, x2, y2, z2, b) => c.push(`fill ${x1} ${y1} ${z1} ${x2} ${y2} ${z2} ${b}`);
+import { novoModelo } from './modelo.mjs';
+const { step, set, fill, salvar } = novoModelo({ ordem: 2, id: 'navio', title: 'Navio medieval', summary: 'Veleiro de três mastros com dois conveses altos, cabine, porão e cestos de vigia.', ground: 'agua', source: { url: 'https://www.youtube.com/watch?v=XTG35TcueK8', author: 'Catlinecrafting' } });
 const both = (z, f) => (z ? [z, -z] : [0]).forEach(f);
 const out = z => (z > 0 ? 'south' : 'north'), into = z => (z > 0 ? 'north' : 'south');
 const SP = 'spruce_planks', OK = 'oak_planks', W = 'white_wool', L = a => `stripped_spruce_log${a === 'y' ? '' : `[axis=${a}]`}`;
@@ -95,5 +92,4 @@ both(1, z => { set(3, 7, z, 'spruce_fence'); set(3, 8, z, 'lantern'); });
 for (const x of [3, 4, 6, 7]) set(x, 1, 2, 'chest[facing=north]'); for (const x of [4, 6, 9, 10]) set(x, 1, -2, 'barrel'); set(10, 1, 2, 'barrel'); set(10, 2, 2, 'barrel'); set(8, 3, 1, 'lantern[hanging=true]'); set(11, 1, 2, 'crafting_table'); set(17, 1, 0, 'barrel');
 set(-1, 4, 1, 'brown_bed[facing=west]'); set(-2, 4, -2, 'chest[facing=south]'); set(-1, 4, -2, 'chest[facing=south]'); set(1, 4, -2, 'bookshelf'); set(1, 4, 2, 'barrel'); set(1, 5, 2, 'lantern'); set(-2, 4, -1, 'chest[facing=east]'); set(0, 5, 0, 'lantern[hanging=true]');
 
-writeFileSync(new URL('../src/gallery/navio.json', import.meta.url), JSON.stringify({ id: 'navio', title: 'Navio medieval', summary: 'Veleiro de três mastros com dois conveses altos, cabine, porão e cestos de vigia.', ground: 'agua', source: { url: 'https://www.youtube.com/watch?v=XTG35TcueK8', author: 'Catlinecrafting' }, steps }));
-console.log(steps.length, 'etapas', steps.reduce((n, s) => n + s.commands.length, 0), 'comandos');
+salvar();

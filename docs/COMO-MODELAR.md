@@ -1,0 +1,35 @@
+# Como modelar uma construção a partir de um vídeo
+
+Uma construção = um script em `scripts/<id>.mjs`, que gera `src/gallery/<id>.json`. A galeria acha o arquivo sozinha: não é preciso mexer em mais nada. Trabalhe em um vídeo por vez e envie cada um quando estiver pronto.
+
+## 1. Ver o vídeo
+Abra no navegador, espere o anúncio acabar (confira se a duração bate com a do vídeo) e rode isto na página. Ele cobre a tela com quadros do vídeo, prontos para capturar:
+
+```js
+window.vv = document.querySelector('video'); vv.muted = true; vv.pause();
+window.ov = document.createElement('canvas'); ov.width = 940; ov.height = 599;
+ov.style.cssText = 'position:fixed;left:0;top:0;z-index:99999'; document.body.append(ov);
+window.seek = t => new Promise(r => { let d = 0; const f = () => { if (!d) { d = 1; setTimeout(r, 120); } }; vv.addEventListener('seeked', f, { once: true }); setTimeout(f, 5000); vv.currentTime = t; });
+window.sheet = async (ts, cols) => { const g = ov.getContext('2d'), w = 940 / cols, h = w * 9 / 16; g.fillStyle = '#000'; g.fillRect(0, 0, 940, 599); for (let i = 0; i < ts.length; i++) { await seek(ts[i]); const x = (i % cols) * w, y = Math.floor(i / cols) * h; g.drawImage(vv, x, y, w, h); g.fillStyle = '#ff0'; g.font = '12px sans-serif'; g.fillText(ts[i], x + 3, y + 12); } };
+window.run = (inicio, passo) => sheet(Array.from({ length: 9 }, (_, i) => inicio + i * passo), 3);
+```
+
+Use a janela em 957 × 599. Primeiro `run` com passo de 60 s para entender o todo, depois 6 a 10 s, e por fim `sheet([t], 1)` nos quadros bons para contar blocos. Medidas escritas na tela valem mais que contagem.
+
+## 2. Escrever o modelo
+- Eixos: x para a direita, y para cima, z para a frente. y = 0 é o chão. Limite de 64 para cada lado.
+- `facing` da escada é o lado para onde ela sobe. Alçapão aberto e botão ficam no lado oposto ao `facing`.
+- Porta: ponha só a metade de baixo. Cama: só o pé, com `facing` para o travesseiro.
+- O último comando vence. `air` abre vãos.
+- `ground: 'agua'` põe água em volta.
+- Textos em português, com palavras próprias e medidas. Nunca copie a narração.
+- Sempre preencha `source` com o link e o nome do canal.
+- Bloco que falta: acrescente em `src/core/blocks.ts`, a forma em `src/render/shapes.ts` e a textura própria em `src/render/textures.ts`. Não coloque arquivo da Mojang no repositório.
+
+Modelo de partida: `scripts/navio.mjs`.
+
+## 3. Conferir e enviar
+1. `node scripts/<id>.mjs`, `npm test` e `npm run build`.
+2. Compare com o vídeo dos mesmos ângulos, por dentro e em cada etapa.
+3. Marque o vídeo em `docs/FILA.md`, dizendo o que foi deduzido.
+4. Commit e push: o site atualiza sozinho.

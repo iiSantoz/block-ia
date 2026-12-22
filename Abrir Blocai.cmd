@@ -1,0 +1,12 @@
+@echo off
+title Blocai
+cd /d "%~dp0"
+where npm >nul 2>nul
+if errorlevel 1 (
+  echo Falta o Node.js. Instale em https://nodejs.org e abra este arquivo de novo.
+  pause
+  exit /b 1
+)
+if not exist node_modules call npm install
+call npm run dev -- --open
+pause
