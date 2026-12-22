@@ -28,7 +28,7 @@ export function extentOf(blocks: Block[]): Extent {
 export class Viewer {
   private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(34, 1, 0.5, 900);
   private gl: THREE.WebGLRenderer; private ctl: OrbitControls; private group = new THREE.Group(); private raf = 0; private dead = false;
-  private mats = new Map<HTMLCanvasElement, THREE.MeshBasicMaterial>(); private cursor: THREE.LineSegments; private ro?: ResizeObserver;
+  private mats = new Map<HTMLCanvasElement, THREE.MeshBasicMaterial>(); private cursor: THREE.LineSegments; private ro?: ResizeObserver; private off = new AbortController();
   private last: [Block[], ShowOptions] | null = null; private night = false; private ext: Extent = extentOf([]); private view: View = 'frente'; private moved = false;
 
   constructor(private host: HTMLElement, private o: { spin?: boolean; size?: [number, number]; shift?: boolean; page?: boolean } = {}) {
@@ -39,9 +39,23 @@ export class Viewer {
     this.ctl.addEventListener('change', () => this.draw()); this.ctl.addEventListener('start', () => { this.ctl.autoRotate = false; this.moved = true; });
     /* no meio de uma página: arrastar de lado gira; para cima ou para baixo, e a rodinha, rolam a página */
     if (o.page) { this.ctl.enableZoom = this.ctl.enablePan = false; c.style.touchAction = 'pan-y pinch-zoom'; this.ctl.addEventListener('end', () => { this.ctl.autoRotate = !!o.spin; this.draw(); }); }
+    this.holdToMove(c);
     this.cursor = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02, 1.02, 1.02)), new THREE.LineBasicMaterial({ color: 0xffb52e })); this.cursor.visible = false;
     this.scene.add(this.group, this.cursor);
     if (o.size) this.resize(...o.size); else { this.ro = new ResizeObserver(() => this.resize(host.clientWidth, host.clientHeight)); this.ro.observe(host); }
+  }
+  /** no mouse, clicar não mexe a câmera: só vale segurar e arrastar. Os controles ouvem no documento, então o filtro entra antes, na captura */
+  private holdToMove(c: HTMLCanvasElement) {
+    const signal = this.off.signal; let from: { x: number; y: number; t: number; right: boolean } | null = null, free = false;
+    c.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { from = { x: e.clientX, y: e.clientY, t: e.timeStamp, right: e.button === 2 }; free = false; } }, { capture: true, signal });
+    document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') from = null; }, { capture: true, signal });
+    document.addEventListener('pointermove', e => {
+      if (!from || e.pointerType !== 'mouse') return;
+      /* o navegador não avisou que o botão foi solto: solta agora, para a imagem não seguir o mouse */
+      if (!e.buttons) { from = null; e.stopPropagation(); c.dispatchEvent(new PointerEvent('pointerup', { pointerId: e.pointerId, pointerType: 'mouse', button: 2, bubbles: true })); return; }
+      free ||= Math.hypot(e.clientX - from.x, e.clientY - from.y) >= 6 && (!from.right || e.timeStamp - from.t >= 120);
+      if (!free) e.stopPropagation();
+    }, { capture: true, signal });
   }
   private resize(w: number, h: number) { if (!w || !h) return; this.gl.setSize(w, h, true); this.cam.aspect = w / h; if (this.o.shift) { this.cam.zoom = w > 860 ? 1 : 0.84; this.cam.setViewOffset(w, h, w > 860 ? -w * 0.15 : 0, w > 860 ? h * 0.05 : -h * 0.085, w, h); } this.cam.updateProjectionMatrix(); if (!this.moved) this.look(this.view, false); this.draw(); }
   draw() { if (!this.raf && !this.dead) this.raf = requestAnimationFrame(() => { this.raf = 0; if (this.ctl.autoRotate) this.ctl.update(); this.gl.render(this.scene, this.cam); if (this.ctl.autoRotate) this.draw(); }); }
@@ -128,7 +142,7 @@ export class Viewer {
   }
   private clear() { for (const c of this.group.children as THREE.Mesh[]) { c.geometry.dispose(); if (c instanceof THREE.LineSegments) (c.material as THREE.Material).dispose(); } this.group.clear(); }
   image() { this.gl.render(this.scene, this.cam); return this.gl.domElement.toDataURL('image/webp', 0.85); }
-  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro?.disconnect(); this.ctl.dispose(); this.clear(); this.mats.forEach(m => { m.map?.dispose(); m.dispose(); }); this.gl.dispose(); this.gl.forceContextLoss(); this.gl.domElement.remove(); }
+  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro?.disconnect(); this.off.abort(); this.ctl.dispose(); this.clear(); this.mats.forEach(m => { m.map?.dispose(); m.dispose(); }); this.gl.dispose(); this.gl.forceContextLoss(); this.gl.domElement.remove(); }
 }
 function box(o: number[], x: number, y: number, z: number) { const e = 0.004, a = [x - e, y - e, z - e], b = [x + 1 + e, y + 1 + e, z + 1 + e]; for (let i = 0; i < 4; i++) { const p = i & 1, q = i >> 1; o.push(a[0], p ? b[1] : a[1], q ? b[2] : a[2], b[0], p ? b[1] : a[1], q ? b[2] : a[2], p ? b[0] : a[0], a[1], q ? b[2] : a[2], p ? b[0] : a[0], b[1], q ? b[2] : a[2], p ? b[0] : a[0], q ? b[1] : a[1], a[2], p ? b[0] : a[0], q ? b[1] : a[1], b[2]); } }
 
