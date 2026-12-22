@@ -1,5 +1,5 @@
 /* Casa do clérigo. Frente em z+. Ala principal: x 5 a 11, z 1 a 9. Ala esquerda: x 1 a 5, z 1 a 5. Torre 3 x 3 em x 5 a 7, z 3 a 5. */
-import { novoModelo, telhados } from './modelo.mjs';
+import { beiralTorre, novoModelo, pontaTorre, telhados } from './modelo.mjs';
 const { step, set, fill, salvar } = novoModelo({ ordem: 9, id: 'clerigo-marloe', title: 'Casa do clérigo', summary: 'Casa em forma de cruz com uma torre pontuda no encontro dos telhados, chaminé e bancada de poções.', source: { url: 'https://www.youtube.com/watch?v=i6gbfrqtGS4', author: 'ItsMarloe' } });
 const SL = 'stripped_spruce_log', W = 'white_terracotta', V = 'glass_pane', SP = 'spruce_planks', S = (f, t) => `spruce_stairs[facing=${f}${t ? ',half=top' : ''}]`, O = (f, t) => `oak_stairs[facing=${f}${t ? ',half=top' : ''}]`, T = (f, m = 'spruce') => `${m}_trapdoor[facing=${f},open=true]`;
 
@@ -32,14 +32,10 @@ for (const x of [5, 7]) for (const z of [3, 5]) fill(x, 1, z, x, 13, z, SL); fil
 for (const [x, z] of [[6, 5], [6, 3], [5, 4], [7, 4]]) { fill(x, 8, z, x, 13, z, W); fill(x, 11, z, x, 12, z, V); }
 
 step('Base do telhado da torre', 'Na altura 13, contorne a torre com escadas de abeto de cabeça para baixo. Em cima, faça uma volta de 5 por 5 de escadas de carvalho, com abeto no meio de cada lado.');
-const anel = (y, r, b) => { for (let i = -r; i <= r; i++) for (const [x, z, f] of [[i, -r, 'south'], [i, r, 'north'], [-r, i, 'east'], [r, i, 'west']]) if (Math.abs(i) < r || z === -r || z === r) set(6 + x, y, 4 + z, b(f, i)); };
-anel(13, 2, f => S(f, true)); anel(14, 2, (f, i) => (i ? O(f) : S(f))); for (const [x, z] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) set(6 + x, 14, 4 + z, S(x < 0 ? 'east' : x > 0 ? 'west' : z < 0 ? 'south' : 'north', true));
-fill(5, 14, 3, 7, 14, 5, 'oak_planks');
+beiralTorre(set, 6, 13, 4);
 
 step('Ponta da torre', 'Afine a ponta aos poucos: mais uma volta de escadas, 3 camadas de 3 por 3 com o meio de abeto, uma cruz de escadas e uma coluna com alçapões em volta. Termine com um muro de tijolos e uma cerca.');
-anel(15, 2, (f, i) => (Math.abs(i) === 2 ? 'oak_slab' : i ? O(f) : S(f))); fill(5, 15, 3, 7, 16, 5, 'oak_planks'); for (const y of [15, 16]) for (const [x, z] of [[6, 3], [6, 5], [5, 4], [7, 4]]) set(x, y, z, SP);
-anel(17, 1, (f, i) => (i ? O(f) : SP)); set(6, 17, 4, SP); set(6, 18, 4, SP); for (const [x, z, f] of [[6, 3, 'south'], [6, 5, 'north'], [5, 4, 'east'], [7, 4, 'west']]) set(x, 18, z, S(f));
-fill(6, 19, 4, 6, 20, 4, SP); for (const [x, z, f] of [[6, 3, 'north'], [6, 5, 'south'], [5, 4, 'west'], [7, 4, 'east']]) set(x, 19, z, T(f)); set(6, 21, 4, 'brick_wall'); set(6, 22, 4, 'spruce_fence');
+pontaTorre(set, 6, 13, 4);
 
 step('Chaminé', 'Nos fundos, à direita, suba a chaminé de tijolos encostada no telhado. Ela passa 2 blocos da cumeeira. No topo vai uma fogueira com 4 alçapões de abeto em volta.');
 fill(10, 6, 2, 10, 11, 2, 'bricks'); fill(10, 6, 1, 10, 7, 1, 'bricks'); set(10, 8, 1, 'brick_stairs[facing=south]'); set(10, 12, 2, 'campfire'); for (const [x, z, f] of [[10, 1, 'north'], [10, 3, 'south'], [9, 2, 'west'], [11, 2, 'east']]) set(x, 12, z, T(f));

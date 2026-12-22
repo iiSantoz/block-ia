@@ -48,3 +48,19 @@ export function lajes(set, x1, z1, x2, z2, h, mat, parede = () => false) {
   for (let x = x1; x <= x2; x++) for (let z = z1; z <= z2; z++) { const t = h(x, z); if (t === null) continue; const m = mat(x, z); set(x, Math.ceil(t / 2), z, t % 2 ? `${m}_slab` : parede(x, z) ? `${m}_planks` : `${m}_slab[type=top]`); }
   return (x, z) => Math.ceil(h(x, z) / 2) - 1;
 }
+
+/** Telhado pontudo de torre 3 x 3 com centro em (cx, cz). "beiralTorre" é a base larga, a partir da altura y; "pontaTorre" é o resto, até y + 9. */
+const cruz = [[0, -1, 'south'], [0, 1, 'north'], [-1, 0, 'east'], [1, 0, 'west']], volta = { south: 'north', north: 'south', east: 'west', west: 'east' };
+const cheio = (set, x1, y1, z1, x2, y2, z2, b) => { for (let x = x1; x <= x2; x++) for (let y = y1; y <= y2; y++) for (let z = z1; z <= z2; z++) set(x, y, z, b); };
+const anel = (set, cx, y, cz, r, b) => { for (let i = -r; i <= r; i++) for (const [x, z, f] of [[i, -r, 'south'], [i, r, 'north'], [-r, i, 'east'], [r, i, 'west']]) if (Math.abs(i) < r || z === -r || z === r) set(cx + x, y, cz + z, b(f, i)); };
+export function beiralTorre(set, cx, y, cz) {
+  anel(set, cx, y, cz, 2, f => `spruce_stairs[facing=${f},half=top]`); anel(set, cx, y + 1, cz, 2, (f, i) => `${i ? 'oak' : 'spruce'}_stairs[facing=${f}]`);
+  for (const [x, z, f] of cruz) set(cx + 3 * x, y + 1, cz + 3 * z, `spruce_stairs[facing=${f},half=top]`); cheio(set, cx - 1, y + 1, cz - 1, cx + 1, y + 1, cz + 1, 'oak_planks');
+}
+export function pontaTorre(set, cx, y, cz) {
+  anel(set, cx, y + 2, cz, 2, (f, i) => (Math.abs(i) === 2 ? 'oak_slab' : `${i ? 'oak' : 'spruce'}_stairs[facing=${f}]`)); cheio(set, cx - 1, y + 2, cz - 1, cx + 1, y + 3, cz + 1, 'oak_planks');
+  for (const h of [y + 2, y + 3]) for (const [x, z] of cruz) set(cx + x, h, cz + z, 'spruce_planks');
+  anel(set, cx, y + 4, cz, 1, (f, i) => (i ? `oak_stairs[facing=${f}]` : 'spruce_planks')); cheio(set, cx, y + 4, cz, cx, y + 7, cz, 'spruce_planks');
+  for (const [x, z, f] of cruz) { set(cx + x, y + 5, cz + z, `spruce_stairs[facing=${f}]`); set(cx + x, y + 6, cz + z, `spruce_trapdoor[facing=${volta[f]},open=true]`); }
+  set(cx, y + 8, cz, 'brick_wall'); set(cx, y + 9, cz, 'spruce_fence');
+}
