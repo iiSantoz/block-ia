@@ -1,5 +1,6 @@
 import { baseOf, parseBlock, shapeOf, SPECIAL, type Shape } from '../core/blocks';
 import { DIRS, OPPOSITE } from '../core/commands';
+import { textureOf } from './textures';
 
 /** faces na ordem +x -x +z -z cima baixo; uv = [esq, topo, dir, base] em 16 avos */
 type UV = [number, number, number, number];
@@ -23,6 +24,7 @@ export function mainTexture(id: string, top = false): string {
   if (s === 'door') return id + '_bottom'; if (s === 'trapdoor' || s === 'leaves' || s === 'ladder') return id;
   if (s === 'chest') return top ? 'chest_top' : 'chest_front'; if (s === 'bed') return id + '_head_up'; if (s === 'carpet') return id.replace('_carpet', '_wool');
   if (s === 'campfire') return 'campfire_fire'; if (s === 'crop') return id + (id === 'wheat' ? '_stage7' : '_stage3'); if (id === 'sweet_berry_bush') return id + '_stage3';
+  if (s === 'lantern') return id + '_icone';
   if (s === 'pot') return id === 'flower_pot' ? id : id.slice(7); if (s === 'stand') return 'oak_planks'; if (s === 'torch') return 'torch'; if (s === 'water') return 'water_still';
   if (id === 'farmland') return 'farmland_moist'; if (id === 'dirt_path') return 'dirt_path_top'; if (id === 'glass_pane') return 'glass'; if (id.endsWith('_stained_glass_pane')) return id.slice(0, -5);
   const root = id.replace(/_(stairs|slab|fence_gate|fence|wall|button|pressure_plate)$/, ''); return root === id ? id : baseOf(root) ?? id;
@@ -71,4 +73,17 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
   }
   const sp = SPECIAL[id]; if (sp) { const w = [1, 1, 1, 1].map((_, k) => (sp[4] && k === (FI[f] ?? 2) ? sp[4] : sp[1])); return [box(0, 0, 0, 16, 16, 16, [...w, sp[2], sp[3]])]; }
   return [box(0, 0, 0, 16, 16, 16, t)];
+}
+
+/* recorte do ícone, para escada não parecer tábua */
+const CUT: Partial<Record<Shape, number[][]>> = {
+  stairs: [[0, 8, 16, 8], [8, 0, 8, 8]], slab: [[0, 8, 16, 8]], carpet: [[0, 12, 16, 4]], plate: [[1, 12, 14, 3]], button: [[5, 6, 6, 4]], wall: [[4, 0, 8, 16], [0, 3, 16, 13]],
+  fence: [[2, 0, 4, 16], [10, 0, 4, 16], [0, 3, 16, 3], [0, 9, 16, 3]], gate: [[0, 2, 2, 12], [14, 2, 2, 12], [2, 4, 12, 3], [2, 10, 12, 3], [6, 7, 4, 3]], stand: [[7, 1, 2, 13], [3, 4, 10, 2], [2, 13, 12, 3]],
+};
+const icons = new WeakMap<HTMLCanvasElement, Map<Shape, string>>();
+export function iconUrl(id: string): string {
+  const s = shapeOf(id), c = textureOf(mainTexture(id)); let m = icons.get(c); if (!m) icons.set(c, (m = new Map()));
+  let u = m.get(s); if (u) return u; const cut = CUT[s];
+  if (!cut) u = c.toDataURL(); else { const k = document.createElement('canvas'); k.width = k.height = 16; const g = k.getContext('2d')!; for (const [x, y, w, h] of cut) g.drawImage(c, x, y, w, h, x, y, w, h); u = k.toDataURL(); }
+  m.set(s, u); return u;
 }

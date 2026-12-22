@@ -117,5 +117,5 @@ export async function generate(o: { url: string; key: string; model: string; sig
 }
 export function toProject(r: Reply, url: string): Project {
   const { blocks, warnings } = runSteps(r.steps);
-  return { v: 1, id: crypto.randomUUID(), title: r.title || 'Construção sem nome', summary: r.summary, made: 'ia', source: { url, ...(r.author ? { author: r.author } : {}) }, steps: r.steps.map(({ title, text }) => ({ title, text })), blocks, doubts: [...r.doubts, ...(warnings.length ? [`${warnings.length} comandos da IA não puderam ser usados como vieram.`] : [])] };
+  return { v: 1, id: crypto.randomUUID(), title: r.title || 'Construção sem nome', summary: r.summary, made: 'ia', source: { url, ...(r.author ? { author: r.author } : {}) }, steps: r.steps.map(({ title, text }) => ({ title, text })), blocks, doubts: [...r.doubts, ...(warnings.length ? [warnings.length === 1 ? 'Um bloco indicado pela IA não pôde ser usado como veio.' : `${warnings.length} blocos indicados pela IA não puderam ser usados como vieram.`] : [])] };
 }

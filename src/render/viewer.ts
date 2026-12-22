@@ -1,0 +1,139 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import type { Block } from '../core/types';
+import { boxes, info, mainTexture, type Info } from './shapes';
+import { textureOf } from './textures';
+
+THREE.ColorManagement.enabled = false;
+export type View = 'frente' | 'tras' | 'lado' | 'cima';
+export type Vec = [number, number, number];
+export interface Extent { min: Vec; max: Vec }
+export interface ShowOptions { extent?: Extent; focus?: (b: Block) => boolean; ground?: boolean }
+export interface Hit { cell: Vec; next: Vec; face: Vec }
+
+const FACES: { n: Vec; u: [number, number]; v: [number, number]; s: number }[] = [
+  { n: [1, 0, 0], u: [2, -1], v: [1, 1], s: 0.68 }, { n: [-1, 0, 0], u: [2, 1], v: [1, 1], s: 0.68 }, { n: [0, 0, 1], u: [0, 1], v: [1, 1], s: 0.86 },
+  { n: [0, 0, -1], u: [0, -1], v: [1, 1], s: 0.8 }, { n: [0, 1, 0], u: [0, 1], v: [2, -1], s: 1 }, { n: [0, -1, 0], u: [0, 1], v: [2, 1], s: 0.52 },
+];
+const VIEWS: Record<View, Vec> = { frente: [-0.45, 0.42, 1], tras: [0.55, 0.45, -1], lado: [1, 0.42, 0.45], cima: [0, 1, 0.02] };
+const GLOW: Record<string, number> = { lantern: 15, soul_lantern: 11, campfire: 15, torch: 14, wall_torch: 14, jack_o_lantern: 15, glowstone: 15, sea_lantern: 15, shroomlight: 15 };
+const glow = (i: Info) => (i.st.lit === 'false' ? 0 : GLOW[i.id] ?? 0);
+
+export function extentOf(blocks: Block[]): Extent {
+  const min: Vec = [Infinity, 0, Infinity], max: Vec = [-Infinity, 1, -Infinity];
+  for (const { x, y, z } of blocks) { min[0] = Math.min(min[0], x); min[1] = Math.min(min[1], y); min[2] = Math.min(min[2], z); max[0] = Math.max(max[0], x); max[1] = Math.max(max[1], y); max[2] = Math.max(max[2], z); }
+  return blocks.length ? { min, max } : { min: [0, 0, 0], max: [6, 4, 6] };
+}
+
+export class Viewer {
+  private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(34, 1, 0.5, 900);
+  private gl: THREE.WebGLRenderer; private ctl: OrbitControls; private group = new THREE.Group(); private raf = 0; private dead = false;
+  private mats = new Map<HTMLCanvasElement, THREE.MeshBasicMaterial>(); private cursor: THREE.LineSegments; private ro?: ResizeObserver;
+  private last: [Block[], ShowOptions] | null = null; private night = false; private ext: Extent = extentOf([]); private view: View = 'frente'; private moved = false;
+
+  constructor(private host: HTMLElement, private o: { spin?: boolean; size?: [number, number]; shift?: boolean } = {}) {
+    this.gl = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: !!o.size });
+    this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.setPixelRatio(o.size ? 1 : Math.min(devicePixelRatio, 2));
+    const c = this.gl.domElement; host.append(c);
+    this.ctl = new OrbitControls(this.cam, c); this.ctl.maxPolarAngle = Math.PI * 0.52; this.ctl.autoRotate = !!o.spin; this.ctl.autoRotateSpeed = 0.55;
+    this.ctl.addEventListener('change', () => this.draw()); this.ctl.addEventListener('start', () => { this.ctl.autoRotate = false; this.moved = true; });
+    this.cursor = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02, 1.02, 1.02)), new THREE.LineBasicMaterial({ color: 0xffb52e })); this.cursor.visible = false;
+    this.scene.add(this.group, this.cursor);
+    if (o.size) this.resize(...o.size); else { this.ro = new ResizeObserver(() => this.resize(host.clientWidth, host.clientHeight)); this.ro.observe(host); }
+  }
+  private resize(w: number, h: number) { if (!w || !h) return; this.gl.setSize(w, h, true); this.cam.aspect = w / h; if (this.o.shift) this.cam.setViewOffset(w, h, w > 860 ? -w * 0.15 : 0, w > 860 ? h * 0.05 : -h * 0.02, w, h); this.cam.updateProjectionMatrix(); if (!this.moved) this.look(this.view, false); this.draw(); }
+  draw() { if (!this.raf && !this.dead) this.raf = requestAnimationFrame(() => { this.raf = 0; if (this.ctl.autoRotate) this.ctl.update(); this.gl.render(this.scene, this.cam); if (this.ctl.autoRotate) this.draw(); }); }
+  look(v: View, user = true) {
+    this.view = v; if (user) this.moved = true;
+    const { min, max } = this.ext, size = new THREE.Vector3(max[0] - min[0] + 5, max[1] - min[1] + 2, max[2] - min[2] + 5), r = size.length() / 2;
+    const half = Math.min(Math.tan((this.cam.fov * Math.PI) / 360), Math.tan((this.cam.fov * Math.PI) / 360) * this.cam.aspect * 1.12);
+    this.ctl.target.set((min[0] + max[0] + 1) / 2, (max[1] + min[1]) / 2, (min[2] + max[2] + 1) / 2);
+    this.cam.position.copy(this.ctl.target).addScaledVector(new THREE.Vector3(...VIEWS[v]).normalize(), (r * 0.92) / Math.sin(Math.atan(half)));
+    this.ctl.minDistance = 3; this.ctl.maxDistance = r * 9; this.ctl.update(); this.draw();
+  }
+  setNight(n: boolean) { if (n !== this.night) { this.night = n; this.redo(); } }
+  /** redesenha tudo, por exemplo depois de trocar as texturas */
+  redo(textures = false) { if (textures) { this.mats.forEach(m => { m.map?.dispose(); m.dispose(); }); this.mats.clear(); } if (this.last) this.show(...this.last); }
+  setCursor(p: Vec | null) { this.cursor.visible = !!p; if (p) this.cursor.position.set(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5); this.draw(); }
+  pick(clientX: number, clientY: number): Hit | null {
+    const b = this.gl.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(((clientX - b.left) / b.width) * 2 - 1, 1 - ((clientY - b.top) / b.height) * 2), this.cam);
+    const h = ray.intersectObjects(this.group.children.filter(c => c instanceof THREE.Mesh))[0]; if (!h?.face) return null;
+    const n = h.face.normal.clone(); if (n.dot(ray.ray.direction) > 0) n.negate();
+    const a = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)], k = a.indexOf(Math.max(...a)), face: Vec = [0, 0, 0]; face[k] = Math.sign([n.x, n.y, n.z][k]);
+    const p = h.point, cell = [p.x, p.y, p.z].map((v, i) => Math.floor(v - (i === k ? face[k] * 0.01 : 0))) as Vec;
+    return { cell, next: cell.map((v, i) => v + face[i]) as Vec, face };
+  }
+  private material(ref: string) {
+    const c = textureOf(ref); let m = this.mats.get(c); if (m) return m;
+    const d = c.getContext('2d')!.getImageData(0, 0, 16, 16).data; let holes = false, soft = false;
+    for (let i = 3; i < d.length; i += 4) { if (d[i] < 20) holes = true; else if (d[i] < 235) soft = true; }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = holes || soft ? THREE.NearestFilter : THREE.NearestMipmapLinearFilter;
+    m = new THREE.MeshBasicMaterial({ map: t, vertexColors: true, transparent: soft, depthWrite: !soft, alphaTest: holes && !soft ? 0.5 : 0, side: holes || soft ? THREE.DoubleSide : THREE.FrontSide });
+    this.mats.set(c, m); return m;
+  }
+  show(list: Block[], o: ShowOptions = {}) {
+    this.last = [list, o]; const ext = o.extent ?? extentOf(list), first = !this.moved && JSON.stringify(ext) !== JSON.stringify(this.ext); this.ext = ext;
+    const pad = 3, [ox, oz] = [ext.min[0] - pad - 1, ext.min[2] - pad - 1], oy = Math.min(0, ext.min[1]) - 1;
+    const nx = ext.max[0] - ext.min[0] + 2 * pad + 3, nz = ext.max[2] - ext.min[2] + 2 * pad + 3, ny = ext.max[1] - oy + 3, idx = (x: number, y: number, z: number) => (x - ox < 0 || x - ox >= nx || y - oy < 0 || y - oy >= ny || z - oz < 0 || z - oz >= nz ? -1 : ((y - oy) * nz + (z - oz)) * nx + (x - ox));
+    const grid: (Info | undefined)[] = new Array(nx * ny * nz), all: Block[] = [...list];
+    for (const b of list) { const i = idx(b.x, b.y, b.z); if (i >= 0) grid[i] = info(b.b); }
+    if (o.ground !== false) for (let x = ox + 1; x < ox + nx - 1; x++) for (let z = oz + 1; z < oz + nz - 1; z++) { const i = idx(x, 0, z); if (!grid[i]) { grid[i] = info('grass_block'); all.push({ x, y: 0, z, b: 'grass_block', s: -1 }); } }
+    const get = (x: number, y: number, z: number) => { const i = idx(x, y, z); return i < 0 ? undefined : grid[i]; }, solid = (x: number, y: number, z: number) => !!get(x, y, z)?.full;
+    const light = this.night && !o.focus ? this.flood(list, grid, idx, nx, nz) : null;
+    const amb = !this.night ? [1, 1, 1] : o.focus ? [0.86, 0.9, 1] : [0.3, 0.37, 0.6], G = new Map<THREE.MeshBasicMaterial, { p: number[]; u: number[]; c: number[]; i: number[] }>(), edges: number[] = [];
+    const quad = (ref: string, P: number[][], U: number[][], C: number[][]) => {
+      const m = this.material(ref); let g = G.get(m); if (!g) G.set(m, (g = { p: [], u: [], c: [], i: [] })); const n = g.p.length / 3;
+      for (let k = 0; k < 4; k++) { g.p.push(...P[k]); g.u.push(...U[k]); g.c.push(...C[k]); }
+      g.i.push(...(C[0][0] + C[2][0] < C[1][0] + C[3][0] ? [n + 1, n + 2, n + 3, n + 1, n + 3, n] : [n, n + 1, n + 2, n, n + 2, n + 3]));
+    };
+    for (const b of all) {
+      const me = info(b.b), on = !o.focus || b.s < 0 || o.focus(b), dim = on ? [1, 1, 1] : [0.5, 0.52, 0.6], { x, y, z } = b, self = glow(me);
+      const shade = (k: number, at: number) => { const l = light && at >= 0 ? Math.max(self, light[at]) / 15 : 0, w = l ** 1.5; return [0, 1, 2].map(i => dim[i] * k * Math.min(1.08, amb[i] + w * [1, 0.74, 0.42][i])); };
+      if (o.focus && on && b.s >= 0 && edges.length < 90000) box(edges, x, y, z);
+      if (me.shape === 'cross' || me.shape === 'crop' || me.shape === 'pot' || (me.shape === 'campfire' && me.st.lit !== 'false')) {
+        const ref = mainTexture(me.id), up = me.shape === 'campfire' ? 0.25 : me.shape === 'pot' ? 0.3 : me.shape === 'crop' ? -1 / 16 : 0, c = Array(4).fill(me.shape === 'campfire' ? dim : shade(1, idx(x, y, z)));
+        const planes = me.shape === 'crop' ? [[0.25, 0, 0.25, 1], [0.75, 0, 0.75, 1], [0, 0.25, 1, 0.25], [0, 0.75, 1, 0.75]] : [[0.1, 0.1, 0.9, 0.9], [0.1, 0.9, 0.9, 0.1]];
+        if (me.id !== 'flower_pot') for (const [a, d, A, D] of planes) quad(ref, [[x + a, y + up, z + d], [x + A, y + up, z + D], [x + A, y + 1 + up, z + D], [x + a, y + 1 + up, z + d]], [[0, 0], [1, 0], [1, 1], [0, 1]], c);
+      }
+      for (const bx of boxes(me, (dx, dz) => get(x + dx, y, z + dz))) for (let fi = 0; fi < 6; fi++) {
+        const f = FACES[fi], ax = f.n.findIndex(Boolean), pos = f.n[ax] > 0, pl = pos ? bx.b[ax] : bx.a[ax], nb = [x + f.n[0], y + f.n[1], z + f.n[2]] as Vec;
+        if (bx.a[(ax + 1) % 3] === bx.b[(ax + 1) % 3] || bx.a[(ax + 2) % 3] === bx.b[(ax + 2) % 3]) continue;
+        const flush = pl === (pos ? 1 : 0); if (flush) { const n = get(...nb); if (n && (n.full || (n.id === me.id && ['glass', 'water', 'pane'].includes(me.shape) && (me.shape !== 'pane' || ax !== 1)))) continue; if (b.s < 0 && fi === 5) continue; }
+        const P: number[][] = [], U: number[][] = [], C: number[][] = [], rc = bx.uv?.[fi], at = flush && me.full ? idx(...nb) : idx(x, y, z);
+        for (const [cu, cv] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+          const p = [0, 0, 0]; p[ax] = pl; const uv: number[] = [];
+          for (const [[a, sg], c] of [[f.u, cu], [f.v, cv]] as [[number, number], number][]) { p[a] = (sg > 0 ? c : 1 - c) ? bx.b[a] : bx.a[a]; uv.push(sg > 0 ? p[a] : 1 - p[a]); }
+          let k = f.s;
+          if (me.full) { const su = (cu ? 1 : -1) * f.u[1], sv = (cv ? 1 : -1) * f.v[1], A = [...nb] as Vec, D = [...nb] as Vec, E = [...nb] as Vec; A[f.u[0]] += su; D[f.v[0]] += sv; E[f.u[0]] += su; E[f.v[0]] += sv; const q = +solid(...A), w = +solid(...D); k *= [1, 0.86, 0.74, 0.62][q && w ? 3 : q + w + +solid(...E)]; }
+          P.push([p[0] + x, p[1] + y, p[2] + z]); U.push(rc ? [(rc[0] + (rc[2] - rc[0]) * cu) / 16, 1 - (rc[3] + (rc[1] - rc[3]) * cv) / 16] : uv); C.push(self ? dim : shade(k, at));
+        }
+        quad(bx.t[fi], P, U, C);
+      }
+    }
+    this.clear();
+    for (const [m, d] of G) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(d.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(d.c, 3)); g.setIndex(d.i); g.computeVertexNormals(); this.group.add(new THREE.Mesh(g, m)); }
+    if (edges.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(edges, 3)); this.group.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 }))); }
+    if (first) this.look(this.view, false); this.draw();
+  }
+  /** espalha a luz de lanternas e fogueiras pelo ar, como no jogo */
+  private flood(list: Block[], grid: (Info | undefined)[], idx: (x: number, y: number, z: number) => number, nx: number, nz: number) {
+    const L = new Uint8Array(grid.length), q: number[] = [];
+    for (const b of list) { const g = glow(info(b.b)), i = idx(b.x, b.y, b.z); if (g && i >= 0) { L[i] = g; q.push(i); } }
+    for (let h = 0; h < q.length; h++) { const i = q[h], v = L[i] - 1; if (v <= 0) continue; const cx = i % nx, cz = Math.floor(i / nx) % nz; for (const [d, ok] of [[1, cx < nx - 1], [-1, cx > 0], [nx, cz < nz - 1], [-nx, cz > 0], [nx * nz, true], [-nx * nz, true]] as [number, boolean][]) { const j = i + d; if (ok && j >= 0 && j < L.length && L[j] < v && !grid[j]?.full) { L[j] = v; q.push(j); } } }
+    return L;
+  }
+  private clear() { for (const c of this.group.children as THREE.Mesh[]) { c.geometry.dispose(); if (c instanceof THREE.LineSegments) (c.material as THREE.Material).dispose(); } this.group.clear(); }
+  image() { this.gl.render(this.scene, this.cam); return this.gl.domElement.toDataURL('image/webp', 0.85); }
+  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro?.disconnect(); this.ctl.dispose(); this.clear(); this.mats.forEach(m => { m.map?.dispose(); m.dispose(); }); this.gl.dispose(); this.gl.forceContextLoss(); this.gl.domElement.remove(); }
+}
+function box(o: number[], x: number, y: number, z: number) { const e = 0.004, a = [x - e, y - e, z - e], b = [x + 1 + e, y + 1 + e, z + 1 + e]; for (let i = 0; i < 4; i++) { const p = i & 1, q = i >> 1; o.push(a[0], p ? b[1] : a[1], q ? b[2] : a[2], b[0], p ? b[1] : a[1], q ? b[2] : a[2], p ? b[0] : a[0], a[1], q ? b[2] : a[2], p ? b[0] : a[0], b[1], q ? b[2] : a[2], p ? b[0] : a[0], q ? b[1] : a[1], a[2], p ? b[0] : a[0], q ? b[1] : a[1], b[2]); } }
+
+const shots = new Map<string, string>();
+export const forgetShots = () => shots.clear();
+export function snapshot(key: string, blocks: Block[], night: boolean): string {
+  const k = `${key}:${night}`, hit = shots.get(k); if (hit) return hit;
+  const host = document.createElement('div'); let url = '';
+  try { const v = new Viewer(host, { size: [560, 380] }); v.setNight(night); v.show(blocks); url = v.image(); v.dispose(); } catch { /* sem WebGL: cartão sem foto */ }
+  shots.set(k, url); return url;
+}

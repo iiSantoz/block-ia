@@ -94,6 +94,8 @@ export async function useGameTextures(files: Map<string, Blob>) {
   game = next; urls.clear();
 }
 export function texture(name: string): HTMLCanvasElement {
+  const icon = /^(.+lantern|lantern)_icone$/.exec(name);
+  if (icon) { const l = texture(icon[1]); return canvas((_, g) => { g.drawImage(l, 0, 2, 6, 7, 3, 6, 10, 10); g.drawImage(l, 1, 0, 4, 2, 5, 3, 6, 3); g.drawImage(l, 11, 1, 3, 2, 6, 0, 4, 3); }); }
   const g = game.get(name); if (g) return g;
   let c = made.get(name); if (!c) made.set(name, (c = paint(name))); return c;
 }
