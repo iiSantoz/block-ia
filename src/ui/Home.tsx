@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { Project } from '../core/types';
 import { GALLERY } from '../gallery';
 import { loadProjects, removeProject } from '../core/store';
@@ -26,7 +26,9 @@ function Shelf({ title, list, c, onRemove }: { title: string; list: Project[]; c
   return <section className="shelf"><h2>{title}</h2><ul>{list.map(p => <Card key={p.id} p={p} c={c} onRemove={onRemove} />)}</ul></section>;
 }
 function Card({ p, c, onRemove }: { p: Project; c: Common; onRemove?: (p: Project) => void }) {
-  const [src, setSrc] = useState(''), total = useMemo(() => countBlocks(p.blocks).reduce((n, [, k]) => n + k, 0), [p]);
-  useEffect(() => { const t = setTimeout(() => setSrc(snapshot(`${p.id}:${p.blocks.length}:${c.textures}`, p.blocks, c.night, p.ground === 'agua')), 60); return () => clearTimeout(t); }, [p, c.night, c.textures]);
-  return <li className="card"><a href={`#/p/${p.id}`}><span className="card-photo">{src && <img src={src} alt="" />}</span><strong>{p.title}</strong><span>{total} blocos em {p.steps.length} etapas</span></a>{onRemove && <button className="plain small" onClick={() => onRemove(p)} aria-label={`Apagar ${p.title}`}>Apagar</button>}</li>;
+  const [src, setSrc] = useState(''), [near, setNear] = useState(false), li = useRef<HTMLLIElement>(null), total = useMemo(() => countBlocks(p.blocks).reduce((n, [, k]) => n + k, 0), [p]);
+  /* a foto só é tirada quando o cartão está perto de aparecer */
+  useEffect(() => { const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { setNear(true); o.disconnect(); } }, { rootMargin: '400px' }); o.observe(li.current!); return () => o.disconnect(); }, []);
+  useEffect(() => { if (!near) return; const t = setTimeout(() => setSrc(snapshot(`${p.id}:${p.blocks.length}:${c.textures}`, p.blocks, c.night, p.ground === 'agua')), 60); return () => clearTimeout(t); }, [near, p, c.night, c.textures]);
+  return <li className="card" ref={li}><a href={`#/p/${p.id}`}><span className="card-photo">{src && <img src={src} alt="" />}</span><strong>{p.title}</strong><span>{total} blocos em {p.steps.length} etapas</span></a>{onRemove && <button className="plain small" onClick={() => onRemove(p)} aria-label={`Apagar ${p.title}`}>Apagar</button>}</li>;
 }

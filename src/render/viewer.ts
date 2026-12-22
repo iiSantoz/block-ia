@@ -28,7 +28,7 @@ export function extentOf(blocks: Block[]): Extent {
 export class Viewer {
   private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(34, 1, 0.5, 900);
   private gl: THREE.WebGLRenderer; private ctl: OrbitControls; private group = new THREE.Group(); private raf = 0; private dead = false;
-  private mats = new Map<HTMLCanvasElement, THREE.MeshBasicMaterial>(); private cursor: THREE.LineSegments; private ro?: ResizeObserver; private off = new AbortController();
+  private mats = new Map<HTMLCanvasElement, THREE.MeshBasicMaterial>(); private byRef = new Map<string, THREE.MeshBasicMaterial>(); private cursor: THREE.LineSegments; private ro?: ResizeObserver; private off = new AbortController();
   private last: [Block[], ShowOptions] | null = null; private night = false; private ext: Extent = extentOf([]); private view: View = 'frente'; private moved = false;
 
   constructor(private host: HTMLElement, private o: { spin?: boolean; size?: [number, number]; shift?: boolean; page?: boolean } = {}) {
@@ -70,7 +70,7 @@ export class Viewer {
   from(eye: Vec, target: Vec) { this.moved = true; this.cam.position.set(...eye); this.ctl.target.set(...target); this.ctl.update(); this.draw(); }
   setNight(n: boolean) { if (n !== this.night) { this.night = n; this.redo(); } }
   /** redesenha tudo, por exemplo depois de trocar as texturas */
-  redo(textures = false) { if (textures) { this.mats.forEach(m => { m.map?.dispose(); m.dispose(); }); this.mats.clear(); } if (this.last) this.show(...this.last); }
+  redo(textures = false) { if (textures) { this.mats.forEach(m => { m.map?.dispose(); m.dispose(); }); this.mats.clear(); this.byRef.clear(); } if (this.last) this.show(...this.last); }
   setCursor(p: Vec | null) { this.cursor.visible = !!p; if (p) this.cursor.position.set(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5); this.draw(); }
   pick(clientX: number, clientY: number): Hit | null {
     const b = this.gl.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
@@ -82,12 +82,13 @@ export class Viewer {
     return { cell, next: cell.map((v, i) => v + face[i]) as Vec, face };
   }
   private material(ref: string) {
-    const c = textureOf(ref); let m = this.mats.get(c); if (m) return m;
+    let m = this.byRef.get(ref); if (m) return m;
+    const c = textureOf(ref); m = this.mats.get(c); if (m) { this.byRef.set(ref, m); return m; }
     const d = c.getContext('2d')!.getImageData(0, 0, 16, 16).data; let holes = false, soft = false;
     for (let i = 3; i < d.length; i += 4) { if (d[i] < 20) holes = true; else if (d[i] < 235) soft = true; }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = holes || soft ? THREE.NearestFilter : THREE.NearestMipmapLinearFilter;
     m = new THREE.MeshBasicMaterial({ map: t, vertexColors: true, transparent: soft, depthWrite: !soft, alphaTest: holes && !soft ? 0.5 : 0, side: holes || soft ? THREE.DoubleSide : THREE.FrontSide });
-    this.mats.set(c, m); return m;
+    this.mats.set(c, m); this.byRef.set(ref, m); return m;
   }
   show(list: Block[], o: ShowOptions = {}) {
     this.last = [list, o]; const ext = o.extent ?? extentOf(list), first = !this.moved && JSON.stringify(ext) !== JSON.stringify(this.ext); this.ext = ext;
@@ -147,10 +148,14 @@ export class Viewer {
 function box(o: number[], x: number, y: number, z: number) { const e = 0.004, a = [x - e, y - e, z - e], b = [x + 1 + e, y + 1 + e, z + 1 + e]; for (let i = 0; i < 4; i++) { const p = i & 1, q = i >> 1; o.push(a[0], p ? b[1] : a[1], q ? b[2] : a[2], b[0], p ? b[1] : a[1], q ? b[2] : a[2], p ? b[0] : a[0], a[1], q ? b[2] : a[2], p ? b[0] : a[0], b[1], q ? b[2] : a[2], p ? b[0] : a[0], q ? b[1] : a[1], a[2], p ? b[0] : a[0], q ? b[1] : a[1], b[2]); } }
 
 const shots = new Map<string, string>();
-export const forgetShots = () => shots.clear();
+/* um só visualizador tira as fotos de toda a galeria: ligar um 3D novo para cada cartão leva cerca de um segundo */
+let camera: Viewer | null = null, off = 0;
+const putAway = () => { clearTimeout(off); camera?.dispose(); camera = null; };
+export const forgetShots = () => { shots.clear(); putAway(); };
 export function snapshot(key: string, blocks: Block[], night: boolean, sea = false): string {
   const k = `${key}:${night}`, hit = shots.get(k); if (hit) return hit;
-  const host = document.createElement('div'); let url = '';
-  try { const v = new Viewer(host, { size: [560, 380] }); v.setNight(night); v.show(blocks, { sea }); url = v.image(); v.dispose(); } catch { /* sem WebGL: cartão sem foto */ }
+  let url = '';
+  try { camera ??= new Viewer(document.createElement('div'), { size: [560, 380] }); camera.setNight(night); camera.show(blocks, { sea }); url = camera.image(); } catch { putAway(); /* sem WebGL: cartão sem foto */ }
+  clearTimeout(off); off = window.setTimeout(putAway, 4000);
   shots.set(k, url); return url;
 }

@@ -2,7 +2,7 @@ import { COLORS, MATS, WOODS, type Pattern } from '../core/blocks';
 
 type Ctx = CanvasRenderingContext2D;
 type Pen = (x: number, y: number, c: string, w?: number, h?: number) => void;
-const canvas = (f: (p: Pen, g: Ctx) => void) => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d')!; g.imageSmoothingEnabled = false; f((x, y, col, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, g); return c; };
+const canvas = (f: (p: Pen, g: Ctx) => void) => { const c = document.createElement('canvas'); c.width = c.height = 16; /* o visualizador lê os pixels de volta: na memória comum isso é imediato, na placa de vídeo trava */ const g = c.getContext('2d', { willReadFrequently: true })!; g.imageSmoothingEnabled = false; f((x, y, col, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, g); return c; };
 const hex = (c: string) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 /** clareia (>1) ou escurece (<1) */
 const tone = (c: string, k: number) => `rgb(${hex(c).map(v => Math.max(0, Math.min(255, Math.round(k > 1 ? v + (255 - v) * (k - 1) : v * k)))).join()})`;
