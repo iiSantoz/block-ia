@@ -13,7 +13,7 @@ export function Home(c: Common) {
   const [mine, setMine] = useState(loadProjects), hero = GALLERY[0];
   return <main className="home">
     <section className="hero">
-      <Scene blocks={hero.blocks} night={c.night} textures={c.textures} spin shift label="Casa do fazendeiro girando em 3D" />
+      <Scene blocks={hero.blocks} night={c.night} textures={c.textures} spin shift page label="Casa do fazendeiro girando em 3D" />
       <div className="hero-text"><h1>Escolha um projeto. Construa bloco por bloco.</h1><p>Gire em 3D, veja cada camada, siga o passo a passo e leve a lista de blocos.</p></div>
       {LinkBar ? <Suspense><LinkBar /></Suspense> : <a className="button torch hero-cta" href={`#/p/${hero.id}`}>Abrir a {hero.title.toLowerCase()}</a>}
     </section>

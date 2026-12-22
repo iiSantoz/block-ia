@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Viewer, type Hit, type ShowOptions, type Vec, type View } from '../render/viewer';
 import type { Block } from '../core/types';
 
-interface Props { blocks: Block[]; options?: ShowOptions; night: boolean; spin?: boolean; shift?: boolean; views?: boolean; label: string; cursor?: Vec | null; onTap?: (h: Hit | null) => void; textures: number }
+interface Props { blocks: Block[]; options?: ShowOptions; night: boolean; spin?: boolean; shift?: boolean; page?: boolean; views?: boolean; label: string; cursor?: Vec | null; onTap?: (h: Hit | null) => void; textures: number }
 const VIEWS: [View, string][] = [['frente', 'Frente'], ['tras', 'Trás'], ['lado', 'Lado'], ['cima', 'De cima']];
-export function Scene({ blocks, options, night, spin, shift, views, label, cursor, onTap, textures }: Props) {
+export function Scene({ blocks, options, night, spin, shift, page, views, label, cursor, onTap, textures }: Props) {
   const host = useRef<HTMLDivElement>(null), viewer = useRef<Viewer | null>(null), tap = useRef(onTap), down = useRef<[number, number, number]>([0, 0, 0]), [broken, setBroken] = useState(false);
   tap.current = onTap;
-  useEffect(() => { try { viewer.current = new Viewer(host.current!, { shift, spin: spin && !matchMedia('(prefers-reduced-motion: reduce)').matches }); } catch { setBroken(true); } return () => { viewer.current?.dispose(); viewer.current = null; }; }, [spin]);
+  useEffect(() => { try { viewer.current = new Viewer(host.current!, { shift, page, spin: spin && !matchMedia('(prefers-reduced-motion: reduce)').matches }); } catch { setBroken(true); } return () => { viewer.current?.dispose(); viewer.current = null; }; }, [spin]);
   useEffect(() => { viewer.current?.setNight(night); }, [night]);
   useEffect(() => { viewer.current?.redo(true); }, [textures]);
   useEffect(() => { viewer.current?.show(blocks, options); }, [blocks, options, spin]);

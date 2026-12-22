@@ -31,12 +31,14 @@ export class Viewer {
   private mats = new Map<HTMLCanvasElement, THREE.MeshBasicMaterial>(); private cursor: THREE.LineSegments; private ro?: ResizeObserver;
   private last: [Block[], ShowOptions] | null = null; private night = false; private ext: Extent = extentOf([]); private view: View = 'frente'; private moved = false;
 
-  constructor(private host: HTMLElement, private o: { spin?: boolean; size?: [number, number]; shift?: boolean } = {}) {
+  constructor(private host: HTMLElement, private o: { spin?: boolean; size?: [number, number]; shift?: boolean; page?: boolean } = {}) {
     this.gl = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: !!o.size });
     this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.setPixelRatio(o.size ? 1 : Math.min(devicePixelRatio, 2));
     const c = this.gl.domElement; host.append(c);
     this.ctl = new OrbitControls(this.cam, c); this.ctl.maxPolarAngle = Math.PI * 0.52; this.ctl.autoRotate = !!o.spin; this.ctl.autoRotateSpeed = 0.55;
     this.ctl.addEventListener('change', () => this.draw()); this.ctl.addEventListener('start', () => { this.ctl.autoRotate = false; this.moved = true; });
+    /* no meio de uma página: arrastar de lado gira; para cima ou para baixo, e a rodinha, rolam a página */
+    if (o.page) { this.ctl.enableZoom = this.ctl.enablePan = false; c.style.touchAction = 'pan-y pinch-zoom'; this.ctl.addEventListener('end', () => { this.ctl.autoRotate = !!o.spin; this.draw(); }); }
     this.cursor = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02, 1.02, 1.02)), new THREE.LineBasicMaterial({ color: 0xffb52e })); this.cursor.visible = false;
     this.scene.add(this.group, this.cursor);
     if (o.size) this.resize(...o.size); else { this.ro = new ResizeObserver(() => this.resize(host.clientWidth, host.clientHeight)); this.ro.observe(host); }
