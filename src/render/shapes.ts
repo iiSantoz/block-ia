@@ -24,11 +24,23 @@ export function mainTexture(id: string, top = false): string {
   if (s === 'door') return id + '_bottom'; if (s === 'trapdoor' || s === 'leaves' || s === 'ladder') return id;
   if (s === 'chest') return top ? 'chest_top' : 'chest_front'; if (s === 'bed') return id + '_head_up'; if (s === 'carpet') return id.replace('_carpet', '_wool');
   if (s === 'campfire') return 'campfire_fire'; if (s === 'crop') return id + (id === 'wheat' ? '_stage7' : '_stage3'); if (id === 'sweet_berry_bush') return id + '_stage3';
+  if (s === 'prop') return PROPS[id][0];
   if (s === 'lantern') return id + '_icone';
   if (s === 'pot') return id === 'flower_pot' ? id : id.slice(7); if (s === 'stand') return 'oak_planks'; if (s === 'lectern') return 'lectern_front'; if (s === 'torch') return 'torch'; if (s === 'water') return 'water_still';
   if (id === 'farmland') return 'farmland_moist'; if (id === 'dirt_path') return 'dirt_path_top'; if (id === 'glass_pane') return 'glass'; if (id.endsWith('_stained_glass_pane')) return id.slice(0, -5);
   const root = id.replace(/_(stairs|slab|fence_gate|fence|wall|button|pressure_plate)$/, ''); return root === id ? id : baseOf(root) ?? id;
 }
+/* blocos de profissão montados com caixas e texturas de materiais que já existem: [ícone, caixas] */
+const PROPS: Record<string, [string, (x: boolean) => Box[]]> = {
+  brewing_stand: ['gold_block', () => [box(1, 0, 1, 7, 2, 7, 'cobblestone'), box(9, 0, 1, 15, 2, 7, 'cobblestone'), box(5, 0, 9, 11, 2, 15, 'cobblestone'), box(7, 0, 7, 9, 14, 9, 'gold_block'), box(2, 9, 7, 14, 10, 9, 'gray_concrete'), box(2, 3, 6, 5, 8, 9, 'red_stained_glass'), box(11, 3, 6, 14, 8, 9, 'red_stained_glass')]],
+  enchanting_table: ['obsidian', () => [box(0, 0, 0, 16, 11, 16, 'obsidian'), box(0, 11, 0, 16, 12, 16, 'red_wool'), box(4, 14, 5, 12, 15, 11, 'white_wool')]],
+  anvil: ['gray_concrete', x => [box(2, 0, 2, 14, 4, 14, 'gray_concrete'), x ? box(4, 4, 6, 12, 10, 10, 'gray_concrete') : box(6, 4, 4, 10, 10, 12, 'gray_concrete'), x ? box(0, 10, 3, 16, 16, 13, 'gray_concrete') : box(3, 10, 0, 13, 16, 16, 'gray_concrete')]],
+  stonecutter: ['smooth_stone', x => [box(0, 0, 0, 16, 9, 16, ['stone_bricks', 'stone_bricks', 'stone_bricks', 'stone_bricks', 'smooth_stone', 'smooth_stone']), x ? box(1, 9, 7.5, 15, 15, 8.5, 'iron_block') : box(7.5, 9, 1, 8.5, 15, 15, 'iron_block')]],
+  grindstone: ['smooth_stone', x => (x ? [box(2, 0, 6, 4, 10, 10, 'dark_oak_planks'), box(12, 0, 6, 14, 10, 10, 'dark_oak_planks'), box(4, 4, 2, 12, 16, 14, 'smooth_stone')] : [box(6, 0, 2, 10, 10, 4, 'dark_oak_planks'), box(6, 0, 12, 10, 10, 14, 'dark_oak_planks'), box(2, 4, 4, 14, 16, 12, 'smooth_stone')])],
+  cauldron: ['gray_concrete', () => [box(0, 3, 0, 2, 16, 16, 'gray_concrete'), box(14, 3, 0, 16, 16, 16, 'gray_concrete'), box(2, 3, 0, 14, 16, 2, 'gray_concrete'), box(2, 3, 14, 14, 16, 16, 'gray_concrete'), box(2, 3, 2, 14, 4, 14, 'gray_concrete'), box(2, 11, 2, 14, 12, 14, 'water_still'), ...[[0, 0], [12, 0], [0, 12], [12, 12]].map(([a, b]) => box(a, 0, b, a + 4, 3, b + 4, 'gray_concrete'))]],
+  bell: ['gold_block', () => [box(5, 6, 5, 11, 13, 11, 'gold_block'), box(4, 4, 4, 12, 6, 12, 'gold_block'), box(7, 13, 7, 9, 16, 9, 'dark_oak_planks')]],
+  scaffolding: ['bamboo_planks', () => [box(0, 14, 0, 16, 16, 16, 'bamboo_planks'), ...[[0, 0], [14, 0], [0, 14], [14, 14]].map(([a, b]) => box(a, 0, b, a + 2, 14, b + 2, 'bamboo_planks'))]],
+};
 const LINKS: Shape[] = ['pane', 'fence', 'wall', 'gate', 'glass'];
 export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefined): Box[] {
   const { id, st, shape: s } = i, t = mainTexture(id), f = st.facing;
@@ -70,6 +82,7 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
     case 'stand': return [box(2, 0, 2, 14, 1, 14, 'smooth_stone'), box(7, 1, 7, 9, 16, 9, t), box(3, 11, 7, 13, 13, 9, t), box(5, 14, 5, 11, 16, 11, 'brown_wool')];
     case 'lectern': { const w = [0, 1, 2, 3].map(k => (k === FI[OPPOSITE[f] ?? 'north'] ? 'lectern_front' : 'lectern_sides')); return [box(0, 0, 0, 16, 2, 16, [...Array(4).fill('lectern_base'), 'lectern_base', 'oak_planks']), box(4, 2, 4, 12, 13, 12, [...w, 'lectern_top', 'lectern_top']), box(1, 12, 1, 15, 16, 15, 'lectern_top')]; }
     case 'chain': { const A: UV = [0, 0, 3, 16], B: UV = [3, 0, 6, 16]; return [box(6.5, 0, 8, 9.5, 16, 8, 'iron_chain', [A, A, A, A, A, A]), box(8, 0, 6.5, 8, 16, 9.5, 'iron_chain', [B, B, B, B, B, B])]; }
+    case 'prop': return PROPS[id][1](f !== 'east' && f !== 'west');
     case 'cross': case 'crop': return [];
   }
   if (id === 'composter') return [box(0, 0, 0, 16, 16, 16, ['composter_side', 'composter_side', 'composter_side', 'composter_side', 'composter_top', 'composter_bottom']), box(1, 1, 1, 15, 13, 15, 'composter_compost')];

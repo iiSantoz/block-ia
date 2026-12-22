@@ -1,5 +1,5 @@
 export interface BlockState { id: string; st: Record<string, string> }
-export type Shape = 'cube' | 'log' | 'stairs' | 'slab' | 'fence' | 'gate' | 'wall' | 'pane' | 'trapdoor' | 'door' | 'button' | 'plate' | 'lantern' | 'torch' | 'chest' | 'bed' | 'carpet' | 'campfire' | 'cross' | 'crop' | 'low' | 'leaves' | 'glass' | 'water' | 'pot' | 'stand' | 'ladder' | 'chain' | 'lectern';
+export type Shape = 'cube' | 'log' | 'stairs' | 'slab' | 'fence' | 'gate' | 'wall' | 'pane' | 'trapdoor' | 'door' | 'button' | 'plate' | 'lantern' | 'torch' | 'chest' | 'bed' | 'carpet' | 'campfire' | 'cross' | 'crop' | 'low' | 'leaves' | 'glass' | 'water' | 'pot' | 'stand' | 'ladder' | 'chain' | 'lectern' | 'prop';
 /** padrão usado para desenhar a textura própria */
 export type Pattern = 'planks' | 'log' | 'cobble' | 'bricks' | 'tiles' | 'noise' | 'polished' | 'wool' | 'smooth' | 'glass' | 'leaves';
 
@@ -56,6 +56,7 @@ const CROPS: Record<string, string> = { wheat: 'Trigo', carrots: 'Cenouras', pot
 const MISC: Record<string, [string, Shape]> = {
   glass_pane: ['Painel de vidro', 'pane'], iron_bars: ['Barras de ferro (grade)', 'pane'], glass: ['Vidro', 'glass'], lantern: ['Lanterna', 'lantern'], soul_lantern: ['Lanterna das almas', 'lantern'], torch: ['Tocha', 'torch'], wall_torch: ['Tocha', 'torch'],
   chest: ['Baú', 'chest'], trapped_chest: ['Baú com armadilha', 'chest'], ender_chest: ['Baú do End', 'chest'], campfire: ['Fogueira', 'campfire'], water: ['Água', 'water'], farmland: ['Terra arada', 'low'], dirt_path: ['Caminho de terra', 'low'],
+  brewing_stand: ['Suporte de poções', 'prop'], enchanting_table: ['Mesa de encantamentos', 'prop'], anvil: ['Bigorna', 'prop'], stonecutter: ['Cortador de pedra', 'prop'], grindstone: ['Rebolo', 'prop'], cauldron: ['Caldeirão', 'prop'], bell: ['Sino', 'prop'], scaffolding: ['Andaime', 'prop'],
   flower_pot: ['Vaso', 'pot'], armor_stand: ['Suporte de armadura', 'stand'], ladder: ['Escada de mão', 'ladder'], lectern: ['Atril', 'lectern'], vine: ['Trepadeira', 'ladder'], iron_chain: ['Corrente', 'chain'], chain: ['Corrente', 'chain'], iron_door: ['Porta de ferro', 'door'], iron_trapdoor: ['Alçapão de ferro', 'trapdoor'],
 };
 const SUFFIX: [string, Shape, string][] = [

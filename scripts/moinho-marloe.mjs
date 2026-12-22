@@ -1,7 +1,7 @@
 /* Moinho do fazendeiro. Frente em z+. Base 9 x 9 (x e z de 0 a 8), torre 5 x 5 (de 2 a 6), centro em (4,4). Os quatro lados são iguais: "quatro" gira o desenho da frente. */
 import { novoModelo, mistura } from './modelo.mjs';
 const { step, set, fill, salvar } = novoModelo({ ordem: 8, id: 'moinho-marloe', title: 'Moinho do fazendeiro', summary: 'Moinho de vento com base de pedra, varanda em volta e quatro pás de lã branca.', source: { url: 'https://www.youtube.com/watch?v=rKsHSub5Z7s', author: 'ItsMarloe' } });
-const SL = 'stripped_spruce_log', CO = 'white_concrete', V = 'glass_pane', RING = ['south', 'west', 'north', 'east'];
+const SL = 'stripped_spruce_log', CO = 'white_terracotta', V = 'glass_pane', RING = ['south', 'west', 'north', 'east'];
 /* desenha com p(x, y, z, bloco) olhando a frente (z = 8); '{0}' é o lado de fora, '{2}' o de dentro */
 const quatro = f => { for (let k = 0; k < 4; k++) f((x, y, z, b) => { let a = x - 4, c = z - 4; for (let i = 0; i < k; i++) [a, c] = [-c, a]; set(a + 4, y, c + 4, b.replace(/\{(\d)\}/g, (_, n) => RING[(+n + k) % 4])); }, k); };
 const pedra = (x, y, z) => mistura(x, y, z, 'stone_bricks', 'stone_bricks', 'cobblestone');
@@ -27,7 +27,7 @@ step('Cobertura da varanda', 'Nos cantos, suba 2 muros de tijolos em cima da mad
 quatro(p => { for (const y of [6]) p(1, y, 7, 'brick_wall'); p(1, 7, 7, 'oak_slab'); for (const x of [2, 3, 4, 5, 6]) p(x, 7, 7, 'oak_slab[type=top]'); for (const x of [3, 4, 5]) p(x, 7, 6, 'spruce_slab[type=top]'); });
 for (const x of [3, 5]) fill(x, 5, 2, x, 6, 2, 'spruce_planks'); set(4, 6, 2, V);
 
-step('Paredes da torre', 'Da altura 8 até a 13, feche os lados entre os troncos com concreto branco. Na frente deixe um vão de 2 com cerca. Nos lados e atrás, faça janelas de 3 de altura, com alçapões de abeto como venezianas.');
+step('Paredes da torre', 'Da altura 8 até a 13, feche os lados entre os troncos com terracota branca. Na frente deixe um vão de 2 com cerca. Nos lados e atrás, faça janelas de 3 de altura, com alçapões de abeto como venezianas.');
 quatro((p, k) => { for (const x of [3, 4, 5]) for (let y = 8; y <= 13; y++) p(x, y, 6, CO); if (k) for (let y = 9; y <= 11; y++) p(4, y, 6, V); if (k) for (const x of [3, 5]) for (const y of [9, 10]) p(x, y, 7, 'spruce_trapdoor[facing={0},open=true]'); });
 fill(4, 8, 6, 4, 9, 6, 'spruce_fence');
 
