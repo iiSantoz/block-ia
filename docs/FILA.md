@@ -54,7 +54,7 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 | Nº | Estado | Construção | Canal | Duração | Vídeo | Observações |
 |---|---|---|---|---|---|---|
 | 32 | pronta | Casa do clérigo | ItsMarloe | 22:55 | https://www.youtube.com/watch?v=i6gbfrqtGS4 | Encontro dos telhados, camadas da ponta da torre e interior aproximados |
-| 33 | falta | Casa do pastor | ItsMarloe | 14:41 | https://www.youtube.com/watch?v=YWsnUTvFpYI | |
+| 33 | pronta | Casa do pastor | ItsMarloe | 14:41 | https://www.youtube.com/watch?v=YWsnUTvFpYI | Traçado exato do cercado e interior aproximados |
 | 34 | falta | Casa do açougueiro | ItsMarloe | 23:02 | https://www.youtube.com/watch?v=AcSAxyDfPo4 | |
 | 35 | falta | Casa do coureiro | ItsMarloe | 17:31 | https://www.youtube.com/watch?v=0JQn74UIh70 | |
 | 36 | falta | Casa do armeiro | ItsMarloe | 16:15 | https://www.youtube.com/watch?v=kvieZFq3nGc | |
