@@ -1,4 +1,4 @@
-# Blocaí: plano de implementação
+# Block IA: plano de implementação
 
 > **For agentic workers:** execução direta com superpowers:executing-plans.
 

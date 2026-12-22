@@ -1,6 +1,6 @@
-# Blocaí
+# Block IA
 
-**Abrir o site: [blocai-delta.vercel.app](https://blocai-delta.vercel.app)**
+**Abrir o site: [block-ia.vercel.app](https://block-ia.vercel.app)**
 
 Construções de Minecraft em 3D, com planta de cada camada, passo a passo, lista de materiais e editor de blocos.
 
@@ -8,7 +8,7 @@ As texturas do site são próprias. Se você tem o Minecraft Java, pode escolher
 
 ## Rodar no seu computador
 
-No Windows, com o [Node.js](https://nodejs.org) instalado, dê dois cliques em `Abrir Blocai.cmd`. A versão local usa sozinha as texturas originais do Minecraft Java instalado no computador. Para escolher outra versão do jogo, defina `MINECRAFT_JAR` com o caminho do arquivo.
+No Windows, com o [Node.js](https://nodejs.org) instalado, dê dois cliques em `Abrir Block IA.cmd`. A versão local usa sozinha as texturas originais do Minecraft Java instalado no computador. Para escolher outra versão do jogo, defina `MINECRAFT_JAR` com o caminho do arquivo.
 
 Em qualquer sistema:
 
@@ -20,7 +20,7 @@ npm test
 
 ## Montar a partir de um vídeo (só no seu computador)
 
-Com `npm run dev`, o início ganha um campo para colar o link de um vídeo público do YouTube. O Gemini assiste ao vídeo e descreve a construção em comandos como `fill`, `walls` e `gable`, que o Blocaí transforma em blocos. O resultado é aproximado e costuma precisar de correção no editor.
+Com `npm run dev`, o início ganha um campo para colar o link de um vídeo público do YouTube. O Gemini assiste ao vídeo e descreve a construção em comandos como `fill`, `walls` e `gable`, que o Block IA transforma em blocos. O resultado é aproximado e costuma precisar de correção no editor.
 
 Você precisa de uma chave do [Google AI Studio](https://aistudio.google.com/apikey), que exige 18 anos ou mais. Ela fica salva só no seu navegador e vai direto para o Google. Os [termos do Gemini](https://aistudio.google.com/docs/terms) não permitem oferecer isso num site que menores de 18 podem acessar, por isso essa parte fica fora do site público. Não publique uma versão com ela.
 

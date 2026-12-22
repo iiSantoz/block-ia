@@ -1,5 +1,5 @@
 @echo off
-title Blocai
+title Block IA
 cd /d "%~dp0"
 where npm >nul 2>nul
 if errorlevel 1 (

@@ -1,5 +1,5 @@
 /* rede primeiro para a página, cache para os arquivos com nome único */
-const CACHE = 'blocai-2';
+const CACHE = 'block-ia-1';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {

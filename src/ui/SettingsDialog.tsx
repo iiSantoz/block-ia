@@ -17,7 +17,7 @@ export function SettingsDialog({ settings, update, onClose, onTextures }: Common
       <h3>Texturas do jogo</h3>
       <p>{on ? 'Usando as texturas da sua cópia do Minecraft.' : 'Se você tem o Minecraft Java neste computador, escolha o arquivo .jar da versão. Ele fica na pasta .minecraft, em versions. Nada é enviado: a leitura acontece no navegador.'}</p>
       <div className="row"><label className="button file">{busy ? 'Lendo…' : on ? 'Trocar arquivo' : 'Escolher arquivo .jar'}<input type="file" accept=".jar,.zip" disabled={busy} onChange={e => { const f = e.target.files?.[0]; if (f) apply(async () => { const t = await readJar(f); await useGameTextures(t); await saveTextures(t).catch(() => {}); return 'Texturas do jogo aplicadas.'; }); e.target.value = ''; }} /></label>
-        {on && <button disabled={busy} onClick={() => apply(async () => { await useGameTextures(new Map()); await clearTextures().catch(() => {}); return 'Voltei às texturas do Blocaí.'; })}>Usar as do Blocaí</button>}</div>
+        {on && <button disabled={busy} onClick={() => apply(async () => { await useGameTextures(new Map()); await clearTextures().catch(() => {}); return 'Voltei às texturas do Block IA.'; })}>Usar as do Block IA</button>}</div>
       <p role="status">{msg}</p>
     </div></dialog>;
 }

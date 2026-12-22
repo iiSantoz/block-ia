@@ -24,7 +24,7 @@ export function App() {
   const common: Common = { settings, update, night, textures, openSettings: () => setOpen(true) };
   return <>
     <header className="top">
-      <a className="logo" href="#/"><img src="/icon.svg" alt="" width="28" height="28" />Blocaí</a>
+      <a className="logo" href="#/"><img src="/icon.svg" alt="" width="28" height="28" />Block IA</a>
       <div className="top-actions">
         <button className="plain" onClick={() => update({ night: !night })}>{night ? 'Ver de dia' : 'Ver de noite'}</button>
         <button className="plain" onClick={() => setOpen(true)}>Ajustes</button>
