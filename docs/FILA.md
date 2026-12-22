@@ -1,6 +1,6 @@
 # Fila de construções
 
-Um vídeo por linha. Estados: `falta`, `fazendo`, `pronta`. Quem retomar o trabalho continua na primeira linha que não está pronta.
+Um vídeo por linha. Estados: `falta`, `fazendo`, `pronta`, `removida`. Quem retomar o trabalho continua na primeira linha com `falta` ou `fazendo`.
 
 | Estado | Construção | Vídeo | Observações |
 |---|---|---|---|
@@ -15,7 +15,7 @@ https://www.youtube.com/playlist?list=PLJ5BtGlxsh7mhu2nZfK7Fty37habL_r9m (34 ví
 |---|---|---|---|---|---|---|
 | 1 | pronta | Casa de fazendeiro | SheraNom | 13:06 | https://www.youtube.com/watch?v=WLNoQNabowM | Miolo do telhado e jardim aproximados; interior simplificado |
 | 2 | pronta | Casa de vila japonesa | Cortezerino | 25:22 | https://www.youtube.com/watch?v=PBDFe8ItpEk | Encaixes do telhado cruzado e interior aproximados |
-| 3 | pronta | Casas pequenas 7 e 8 | Peachester | 8:10 | https://www.youtube.com/watch?v=oZ1sC-WolrE | Interior e canteiro simplificados |
+| 3 | removida | Casas pequenas 7 e 8 | Peachester | 8:10 | https://www.youtube.com/watch?v=oZ1sC-WolrE | Saiu da galeria a pedido do dono em 22/12/2026; não refazer |
 | 4 | falta | Vila das planícies 1 | PinguCrafts | 52:06 | https://www.youtube.com/watch?v=hfhDuqoV-6c | Vila inteira: fazer por último, um script por prédio |
 | 5 | pronta | Casa do cartógrafo | ItsMarloe | 17:13 | https://www.youtube.com/watch?v=QhHmDZB4oyA | Posição exata da chaminé e interior aproximados |
 | 6 | pronta | Casa do fazendeiro | ItsMarloe | 18:26 | https://www.youtube.com/watch?v=rKsHSub5Z7s | Camadas do telhado, andar da varanda e interior aproximados |
