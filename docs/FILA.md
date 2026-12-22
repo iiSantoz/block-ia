@@ -61,4 +61,4 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 | 37 | pronta | Casa do flecheiro | ItsMarloe | 16:29 | https://www.youtube.com/watch?v=nW07D4eQ1qM | Lado esquerdo, tamanho exato do campo e interior aproximados |
 | 38 | pronta | Casa do pedreiro | ItsMarloe | 19:25 | https://www.youtube.com/watch?v=SwPbTfGCmeY | Muretas do pátio, fundos e interior aproximados |
 | 39 | pronta | Casa do ferreiro de ferramentas | ItsMarloe | 18:09 | https://www.youtube.com/watch?v=KtAgUAG5LEY | Encontro dos telhados, lado esquerdo e interior aproximados |
-| 40 | falta | Vila com todas as casas | ItsMarloe | 11:18 | https://www.youtube.com/watch?v=7Cbsq83rJJw | Não é tutorial de uma casa: conferir no fim |
+| 40 | pronta | Vila com todas as casas | ItsMarloe | 11:18 | https://www.youtube.com/watch?v=7Cbsq83rJJw | Não é tutorial: mostra a vila montada com as casas desta playlist |

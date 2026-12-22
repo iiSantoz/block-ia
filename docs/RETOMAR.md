@@ -6,6 +6,9 @@
 - Código: https://github.com/iiSantoz/block-ia (antes se chamava Blocaí). Site: https://block-ia.vercel.app. Enviar para `main` atualiza o site.
 - Versão local: `npm run dev`, com as texturas do Minecraft instalado (`vite.config.ts` acha o `.jar`).
 
+- Pasta no computador: `C:\dev\block-ia`.
+- A playlist do ItsMarloe (14 casas) está toda modelada. A seguir vem a primeira playlist, na ordem de `docs/FILA.md`, a partir da nº 7.
+
 ## Decisões da pessoa dona do projeto
 - Responder em português do Brasil, simples e direto.
 - Colar link de vídeo com IA fica **só na versão local**. Os termos do Gemini exigem 18 anos e proíbem sites que menores podem acessar.

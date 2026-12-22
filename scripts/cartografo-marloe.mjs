@@ -1,7 +1,7 @@
 /* Casa do cartógrafo. Frente em z+. Corpo 7 (x) por 9 (z); o contorno marcado no vídeo, 11 por 13, é 2 blocos maior em cada lado. Chaminé em x-, janela alta em x+. */
 import { novoModelo } from './modelo.mjs';
 const { step, set, fill, salvar } = novoModelo({ ordem: 7, id: 'cartografo-marloe', title: 'Casa do cartógrafo', summary: 'Casa estreita e alta, com telhado íngreme, chaminé de tijolos e um quarto iluminado por uma janela grande.', source: { url: 'https://www.youtube.com/watch?v=QhHmDZB4oyA', author: 'ItsMarloe' } });
-const SL = 'stripped_spruce_log', SP = 'spruce_planks', SO = 'stripped_oak_log', CO = 'white_concrete', BR = 'bricks', OK = 'oak_planks', S = (f, t) => `spruce_stairs[facing=${f}${t ? ',half=top' : ''}]`, O = (f, t) => `oak_stairs[facing=${f}${t ? ',half=top' : ''}]`, V = 'glass_pane', TR = f => `spruce_trapdoor[facing=${f},open=true]`;
+const SL = 'stripped_spruce_log', SP = 'spruce_planks', SO = 'stripped_oak_log', CO = 'white_terracotta', BR = 'bricks', OK = 'oak_planks', S = (f, t) => `spruce_stairs[facing=${f}${t ? ',half=top' : ''}]`, O = (f, t) => `oak_stairs[facing=${f}${t ? ',half=top' : ''}]`, V = 'glass_pane', TR = f => `spruce_trapdoor[facing=${f},open=true]`;
 
 step('Pilares e piso', 'Marque um contorno de 11 por 13 e deixe 2 blocos de folga em cada lado: a casa fica com 7 de frente por 9 de fundo. Nos cantos, suba pilares de tronco de abeto descascado com 4 blocos. Nos lados compridos, ponha mais 2 pilares, a 2 blocos de cada canto. Faça o piso de tábuas de carvalho.');
 fill(0, 1, 0, 6, 1, 8, OK); for (const x of [0, 6]) for (const z of [0, 2, 6, 8]) fill(x, 1, z, x, 4, z, SL); for (const x of [2, 4]) fill(x, 1, 0, x, 4, 0, SL);
@@ -28,10 +28,10 @@ step('Empenas', 'Feche os triângulos da frente e de trás com tijolos. Na frent
 for (const z of [0, 8]) { fill(1, 6, z, 5, 6, z, BR); fill(1, 7, z, 1, 7, z, BR); fill(5, 7, z, 5, 7, z, BR); fill(3, 6, z, 3, 10, z, BR); for (const x of [2, 4]) fill(x, 6, z, x, 9, z, SO); }
 fill(3, 7, 9, 3, 8, 9, 'dark_oak_trapdoor[facing=south,open=true]'); fill(3, 6, -1, 3, 9, -1, 'oak_fence'); fill(2, 8, -1, 4, 8, -1, 'oak_fence');
 
-step('Frente', 'Feche a frente com concreto branco. A porta de abeto fica 1 bloco acima do chão, com degraus de escada de carvalho. De cada lado dela, um muro de tijolos com cerca sustenta uma marquise de lajes. À direita, abra uma janela de 2 de altura.');
+step('Frente', 'Feche a frente com terracota branca. A porta de abeto fica 1 bloco acima do chão, com degraus de escada de carvalho. De cada lado dela, um muro de tijolos com cerca sustenta uma marquise de lajes. À direita, abra uma janela de 2 de altura.');
 fill(1, 1, 8, 5, 4, 8, CO); fill(4, 2, 8, 4, 3, 8, V); set(2, 2, 8, 'spruce_door[facing=north]'); set(2, 1, 9, O('north')); for (const x of [1, 3]) { set(x, 1, 9, O('north', true)); set(x, 2, 9, 'brick_wall'); set(x, 3, 9, 'spruce_fence'); } fill(1, 4, 9, 3, 4, 9, 'spruce_slab'); for (let x = 0; x <= 6; x += 2) set(x, 5, 9, S('north', true));
 
-step('Lados e fundos', 'Entre os pilares do meio, feche com tijolos. Entre eles e os cantos, ponha um bloco de concreto embaixo e em cima e uma janela de 2 de altura. Atrás, repita as janelas e faça no centro uma porta falsa de alçapões escuros.');
+step('Lados e fundos', 'Entre os pilares do meio, feche com tijolos. Entre eles e os cantos, ponha um bloco de terracota embaixo e em cima e uma janela de 2 de altura. Atrás, repita as janelas e faça no centro uma porta falsa de alçapões escuros.');
 for (const x of [0, 6]) { fill(x, 1, 3, x, 4, 5, BR); for (const z of [1, 7]) { set(x, 1, z, CO); fill(x, 2, z, x, 3, z, V); set(x, 4, z, CO); } } for (const x of [1, 5]) { set(x, 1, 0, CO); fill(x, 2, 0, x, 3, 0, V); set(x, 4, 0, CO); }
 fill(3, 1, 0, 3, 4, 0, OK); fill(3, 2, -1, 3, 3, -1, 'dark_oak_trapdoor[facing=north,open=true]'); set(3, 1, -1, O('south')); set(4, 1, -1, 'barrel'); set(4, 2, -1, 'potted_blue_orchid');
 

@@ -28,6 +28,16 @@ Use a janela em 957 × 599. Primeiro `run` com passo de 60 s para entender o tod
 
 Modelo de partida: `scripts/navio.mjs`.
 
+### Ajudantes de `scripts/modelo.mjs`
+- `telhados`: telhados de duas águas que se cruzam (vale o mais alto) e a altura para fechar as empenas.
+- `lajes`: telhado só de lajes, a partir de uma função de altura em meios blocos.
+- `beiralTorre` e `pontaTorre`: telhado pontudo de torre 3 x 3.
+- `mistura`: parede com materiais misturados, sempre igual para a mesma posição.
+
+### Cuidados ao ver o vídeo
+- Antes de capturar, confira que a página não está em anúncio (`.ad-showing`) e que a duração é a do vídeo. Anúncios também entram no meio.
+- O contorno marcado no chão tem blocos alternados: conte os blocos dele e calcule a posição dos pilares por perspectiva. É mais confiável do que estimar a olho.
+
 ## 3. Conferir e enviar
 1. `node scripts/<id>.mjs`, `npm test` e `npm run build`.
 2. Compare com o vídeo dos mesmos ângulos e por dentro. Na versão local, pelo console: `(await import('/src/render/inspect.ts')).ver('id', 2, [[20,10,25],[4,4,3]], [[4,14,12],[4,2,3], b => b.y < 5])` (olho, alvo e filtro).
