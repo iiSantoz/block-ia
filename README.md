@@ -24,7 +24,8 @@ O código da IA está em `src/core/gemini.ts`, os comandos em `src/core/commands
 
 ## Créditos
 
-A Casa do fazendeiro foi refeita a partir do [tutorial de TheMythicalSausage](https://www.youtube.com/watch?v=jQ_TvQv3uJY).
+- A Casa do fazendeiro foi refeita a partir do [tutorial de TheMythicalSausage](https://www.youtube.com/watch?v=jQ_TvQv3uJY).
+- O Navio medieval foi refeito a partir do [tutorial de Catlinecrafting](https://www.youtube.com/watch?v=XTG35TcueK8). O modelo está em `scripts/navio.mjs`.
 
 Não é um produto oficial do Minecraft. Não foi aprovado pela Mojang nem pela Microsoft.
 

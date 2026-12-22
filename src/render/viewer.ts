@@ -8,7 +8,7 @@ THREE.ColorManagement.enabled = false;
 export type View = 'frente' | 'tras' | 'lado' | 'cima';
 export type Vec = [number, number, number];
 export interface Extent { min: Vec; max: Vec }
-export interface ShowOptions { extent?: Extent; focus?: (b: Block) => boolean; ground?: boolean }
+export interface ShowOptions { extent?: Extent; focus?: (b: Block) => boolean; ground?: boolean; sea?: boolean }
 export interface Hit { cell: Vec; next: Vec; face: Vec }
 
 const FACES: { n: Vec; u: [number, number]; v: [number, number]; s: number }[] = [
@@ -78,7 +78,7 @@ export class Viewer {
     const nx = ext.max[0] - ext.min[0] + 2 * pad + 3, nz = ext.max[2] - ext.min[2] + 2 * pad + 3, ny = ext.max[1] - oy + 3, idx = (x: number, y: number, z: number) => (x - ox < 0 || x - ox >= nx || y - oy < 0 || y - oy >= ny || z - oz < 0 || z - oz >= nz ? -1 : ((y - oy) * nz + (z - oz)) * nx + (x - ox));
     const grid: (Info | undefined)[] = new Array(nx * ny * nz), all: Block[] = [...list];
     for (const b of list) { const i = idx(b.x, b.y, b.z); if (i >= 0) grid[i] = info(b.b); }
-    if (o.ground !== false) for (let x = ox + 1; x < ox + nx - 1; x++) for (let z = oz + 1; z < oz + nz - 1; z++) { const i = idx(x, 0, z); if (!grid[i]) { grid[i] = info('grass_block'); all.push({ x, y: 0, z, b: 'grass_block', s: -1 }); } }
+    if (o.ground !== false) for (let x = ox + 1; x < ox + nx - 1; x++) for (let z = oz + 1; z < oz + nz - 1; z++) { const i = idx(x, 0, z); const top = o.sea ? 'water' : 'grass_block'; if (!grid[i]) { grid[i] = info(top); all.push({ x, y: 0, z, b: top, s: -1 }); } if (o.sea) { const d = idx(x, -1, z); if (d >= 0 && !grid[d]) { grid[d] = info('sand'); all.push({ x, y: -1, z, b: 'sand', s: -1 }); } } }
     const get = (x: number, y: number, z: number) => { const i = idx(x, y, z); return i < 0 ? undefined : grid[i]; }, solid = (x: number, y: number, z: number) => !!get(x, y, z)?.full;
     const light = this.night && !o.focus ? this.flood(list, grid, idx, nx, nz) : null;
     const amb = !this.night ? [1, 1, 1] : o.focus ? [0.86, 0.9, 1] : [0.3, 0.37, 0.6], G = new Map<THREE.MeshBasicMaterial, { p: number[]; u: number[]; c: number[]; i: number[] }>(), edges: number[] = [];
@@ -131,9 +131,9 @@ function box(o: number[], x: number, y: number, z: number) { const e = 0.004, a 
 
 const shots = new Map<string, string>();
 export const forgetShots = () => shots.clear();
-export function snapshot(key: string, blocks: Block[], night: boolean): string {
+export function snapshot(key: string, blocks: Block[], night: boolean, sea = false): string {
   const k = `${key}:${night}`, hit = shots.get(k); if (hit) return hit;
   const host = document.createElement('div'); let url = '';
-  try { const v = new Viewer(host, { size: [560, 380] }); v.setNight(night); v.show(blocks); url = v.image(); v.dispose(); } catch { /* sem WebGL: cartão sem foto */ }
+  try { const v = new Viewer(host, { size: [560, 380] }); v.setNight(night); v.show(blocks, { sea }); url = v.image(); v.dispose(); } catch { /* sem WebGL: cartão sem foto */ }
   shots.set(k, url); return url;
 }

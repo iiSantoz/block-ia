@@ -12,7 +12,7 @@ import { Plan } from './Plan';
 import { Scene } from './Scene';
 
 type Tab = 'casa' | 'camadas' | 'passos' | 'materiais' | 'editar';
-const TABS: [Tab, string, string][] = [['casa', 'Casa', 'grass_block_side'], ['camadas', 'Camadas', 'stone_bricks'], ['passos', 'Passos', 'bookshelf'], ['materiais', 'Materiais', 'chest_front'], ['editar', 'Editar', 'crafting_table_front']];
+const TABS: [Tab, string, string][] = [['casa', 'Geral', 'grass_block_side'], ['camadas', 'Camadas', 'stone_bricks'], ['passos', 'Passos', 'bookshelf'], ['materiais', 'Materiais', 'chest_front'], ['editar', 'Editar', 'crafting_table_front']];
 const pack = (n: number) => (n < 65 ? '' : `${Math.floor(n / 64)} ${n < 128 ? 'pack' : 'packs'}${n % 64 ? ` + ${n % 64}` : ''}`);
 export const Icon = ({ id }: { id: string }) => <img className="icon" src={iconUrl(id)} alt="" width="32" height="32" />;
 function Blocks({ blocks }: { blocks: Block[] }) { return <ul className="blocks">{countBlocks(blocks).map(([id, n]) => <li key={id}><Icon id={id} /><span>{nameOf(id)}</span><b>{n}</b></li>)}</ul>; }
@@ -33,7 +33,9 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
   useEffect(() => { document.title = `${p.title} no Blocaí`; return () => { document.title = 'Blocaí: construções de Minecraft bloco por bloco'; }; }, [p.title]);
   const hide = useMemo(() => (tab === 'passos' ? hiderFor(p.blocks, step) : null), [tab, step, p.blocks]);
   const view = useMemo(() => tab === 'casa' ? p.blocks.filter(b => b.y <= cut) : tab === 'camadas' ? p.blocks.filter(b => (only ? b.y === layer : b.y <= layer)) : tab === 'passos' ? p.blocks.filter(b => b.s <= step && !hide?.(b)) : p.blocks, [tab, p.blocks, cut, layer, only, step, hide]);
-  const options = useMemo<ShowOptions>(() => ({ extent: ext, ground: !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [ext, tab, only, layer, step]);
+  /* nas etapas e camadas, a câmera mira só a altura já construída */
+  const seen = useMemo(() => (tab === 'passos' || tab === 'camadas' ? { min: ext.min, max: [ext.max[0], Math.max(4, ...view.map(b => b.y)), ext.max[2]] as [number, number, number] } : ext), [tab, view, ext]);
+  const options = useMemo<ShowOptions>(() => ({ extent: seen, sea: p.ground === 'agua', ground: !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [seen, tab, only, layer, step, p.ground]);
   const change = (blocks: Block[], remember = true) => {
     if (remember) { undo.current.push(p.blocks); if (undo.current.length > 100) undo.current.shift(); }
     /* exemplos e links viram uma cópia sua na primeira mudança */

@@ -14,7 +14,7 @@ export function Home(c: Common) {
   return <main className="home">
     <section className="hero">
       <Scene blocks={hero.blocks} night={c.night} textures={c.textures} spin shift label="Casa do fazendeiro girando em 3D" />
-      <div className="hero-text"><h1>Escolha a casa. Construa bloco por bloco.</h1><p>Gire em 3D, veja cada camada, siga o passo a passo e leve a lista de blocos.</p></div>
+      <div className="hero-text"><h1>Escolha um projeto. Construa bloco por bloco.</h1><p>Gire em 3D, veja cada camada, siga o passo a passo e leve a lista de blocos.</p></div>
       {LinkBar ? <Suspense><LinkBar /></Suspense> : <a className="button torch hero-cta" href={`#/p/${hero.id}`}>Abrir a {hero.title.toLowerCase()}</a>}
     </section>
     {mine.length > 0 && <Shelf title="Suas construções" list={mine} c={c} onRemove={p => { if (confirm(`Apagar "${p.title}"? Não dá para desfazer.`)) { removeProject(p.id); setMine(loadProjects()); } }} />}
@@ -27,6 +27,6 @@ function Shelf({ title, list, c, onRemove }: { title: string; list: Project[]; c
 }
 function Card({ p, c, onRemove }: { p: Project; c: Common; onRemove?: (p: Project) => void }) {
   const [src, setSrc] = useState(''), total = useMemo(() => countBlocks(p.blocks).reduce((n, [, k]) => n + k, 0), [p]);
-  useEffect(() => { const t = setTimeout(() => setSrc(snapshot(`${p.id}:${p.blocks.length}:${c.textures}`, p.blocks, c.night)), 60); return () => clearTimeout(t); }, [p, c.night, c.textures]);
+  useEffect(() => { const t = setTimeout(() => setSrc(snapshot(`${p.id}:${p.blocks.length}:${c.textures}`, p.blocks, c.night, p.ground === 'agua')), 60); return () => clearTimeout(t); }, [p, c.night, c.textures]);
   return <li className="card"><a href={`#/p/${p.id}`}><span className="card-photo">{src && <img src={src} alt="" />}</span><strong>{p.title}</strong><span>{total} blocos em {p.steps.length} etapas</span></a>{onRemove && <button className="plain small" onClick={() => onRemove(p)} aria-label={`Apagar ${p.title}`}>Apagar</button>}</li>;
 }

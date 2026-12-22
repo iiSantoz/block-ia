@@ -25,7 +25,7 @@ export function mainTexture(id: string, top = false): string {
   if (s === 'chest') return top ? 'chest_top' : 'chest_front'; if (s === 'bed') return id + '_head_up'; if (s === 'carpet') return id.replace('_carpet', '_wool');
   if (s === 'campfire') return 'campfire_fire'; if (s === 'crop') return id + (id === 'wheat' ? '_stage7' : '_stage3'); if (id === 'sweet_berry_bush') return id + '_stage3';
   if (s === 'lantern') return id + '_icone';
-  if (s === 'pot') return id === 'flower_pot' ? id : id.slice(7); if (s === 'stand') return 'oak_planks'; if (s === 'torch') return 'torch'; if (s === 'water') return 'water_still';
+  if (s === 'pot') return id === 'flower_pot' ? id : id.slice(7); if (s === 'stand') return 'oak_planks'; if (s === 'lectern') return 'lectern_front'; if (s === 'torch') return 'torch'; if (s === 'water') return 'water_still';
   if (id === 'farmland') return 'farmland_moist'; if (id === 'dirt_path') return 'dirt_path_top'; if (id === 'glass_pane') return 'glass'; if (id.endsWith('_stained_glass_pane')) return id.slice(0, -5);
   const root = id.replace(/_(stairs|slab|fence_gate|fence|wall|button|pressure_plate)$/, ''); return root === id ? id : baseOf(root) ?? id;
 }
@@ -68,6 +68,7 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
     case 'water': return [box(0, 0, 0, 16, 14, 16, t)];
     case 'pot': return [box(5, 0, 5, 11, 6, 11, 'flower_pot')];
     case 'stand': return [box(2, 0, 2, 14, 1, 14, 'smooth_stone'), box(7, 1, 7, 9, 16, 9, t), box(3, 11, 7, 13, 13, 9, t), box(5, 14, 5, 11, 16, 11, 'brown_wool')];
+    case 'lectern': { const w = [0, 1, 2, 3].map(k => (k === FI[OPPOSITE[f] ?? 'north'] ? 'lectern_front' : 'lectern_sides')); return [box(0, 0, 0, 16, 2, 16, [...Array(4).fill('lectern_base'), 'lectern_base', 'oak_planks']), box(4, 2, 4, 12, 13, 12, [...w, 'lectern_top', 'lectern_top']), box(1, 12, 1, 15, 16, 15, 'lectern_top')]; }
     case 'chain': return [box(7, 0, 7, 9, 16, 9, 'iron_chain')];
     case 'cross': case 'crop': return [];
   }
@@ -78,7 +79,7 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
 /* recorte do ícone, para escada não parecer tábua */
 const CUT: Partial<Record<Shape, number[][]>> = {
   stairs: [[0, 8, 16, 8], [8, 0, 8, 8]], slab: [[0, 8, 16, 8]], carpet: [[0, 12, 16, 4]], plate: [[1, 12, 14, 3]], button: [[5, 6, 6, 4]], wall: [[4, 0, 8, 16], [0, 3, 16, 13]],
-  fence: [[2, 0, 4, 16], [10, 0, 4, 16], [0, 3, 16, 3], [0, 9, 16, 3]], gate: [[0, 2, 2, 12], [14, 2, 2, 12], [2, 4, 12, 3], [2, 10, 12, 3], [6, 7, 4, 3]], stand: [[7, 1, 2, 13], [3, 4, 10, 2], [2, 13, 12, 3]],
+  fence: [[2, 0, 4, 16], [10, 0, 4, 16], [0, 3, 16, 3], [0, 9, 16, 3]], gate: [[0, 2, 2, 12], [14, 2, 2, 12], [2, 4, 12, 3], [2, 10, 12, 3], [6, 7, 4, 3]], lectern: [[1, 0, 14, 4], [4, 4, 8, 10], [0, 14, 16, 2]], stand: [[7, 1, 2, 13], [3, 4, 10, 2], [2, 13, 12, 3]],
 };
 const icons = new WeakMap<HTMLCanvasElement, Map<Shape, string>>();
 export function iconUrl(id: string): string {

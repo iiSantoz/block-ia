@@ -12,7 +12,7 @@ async function pipe(data: Uint8Array, t: CompressionStream | DecompressionStream
 export async function encodeProject(p: Project): Promise<string> {
   const pal: string[] = [], idx = new Map<string, number>(), n: number[] = [];
   for (const b of p.blocks) { let i = idx.get(b.b); if (i === undefined) { i = pal.length; idx.set(b.b, i); pal.push(b.b); } n.push(b.x, b.y, b.z, i, b.s); }
-  const bytes = await pipe(new TextEncoder().encode(JSON.stringify({ v: 1, t: p.title, m: p.summary, k: p.made, u: p.source?.url, a: p.source?.author, d: p.doubts, s: p.steps.map(s => [s.title, s.text]), p: pal, b: n })), new CompressionStream('deflate-raw'));
+  const bytes = await pipe(new TextEncoder().encode(JSON.stringify({ v: 1, t: p.title, m: p.summary, k: p.made, g: p.ground, u: p.source?.url, a: p.source?.author, d: p.doubts, s: p.steps.map(s => [s.title, s.text]), p: pal, b: n })), new CompressionStream('deflate-raw'));
   let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -31,5 +31,5 @@ export async function decodeProject(data: string): Promise<Project> {
   }
   if (!blocks.length) throw new Error('Link inválido.');
   const yt = parseYouTube(txt(v.u, 300)), author = txt(v.a, 120), doubts = (Array.isArray(v.d) ? v.d : []).map((d: unknown) => txt(d, 300)).filter(Boolean).slice(0, 10);
-  return { v: 1, id: 'link', title: txt(v.t, 120) || 'Construção', summary: txt(v.m, 600), made: v.k === 'mao' ? 'mao' : 'ia', ...(yt ? { source: { url: yt.url, ...(author ? { author } : {}) } } : {}), steps, blocks, ...(doubts.length ? { doubts } : {}) };
+  return { v: 1, id: 'link', title: txt(v.t, 120) || 'Construção', summary: txt(v.m, 600), made: v.k === 'mao' ? 'mao' : 'ia', ...(v.g === 'agua' ? { ground: 'agua' as const } : {}), ...(yt ? { source: { url: yt.url, ...(author ? { author } : {}) } } : {}), steps, blocks, ...(doubts.length ? { doubts } : {}) };
 }
