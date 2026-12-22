@@ -21,11 +21,11 @@ const PLACES = [
   ['clerigo-marloe', 'Clérigo', -7, -27, 0, 3, 'praca', 'No fim da avenida, de frente para a praça. A torre pontuda aparece desde a entrada da vila.'],
   ['bibliotecario-marloe', 'Bibliotecário', -28, -16, 0, 2, 'praca', 'Na rua do rio, colada na praça. É a casa mais alta, então equilibra a torre do clérigo.'],
   ['cartografo-marloe', 'Cartógrafo', -41, -18, 0, 1, 'praca', 'Na rua do rio, entre a biblioteca e o porto.'],
-  ['bobo-marloe', 'Bobo', -27, 5, 2, 2, 'praca', 'Do outro lado da rua, de frente para a biblioteca.'],
-  ['ferreiro-armas-marloe', 'Ferreiro de armas', 15, -14, 0, 2, 'oficio', 'Primeira casa da rua das oficinas. A chaminé alta marca o bairro.'],
-  ['armeiro-marloe', 'Armeiro', 15, 5, 2, 2, 'oficio', 'Em frente ao ferreiro de armas, com a forja virada para a rua.'],
-  ['ferreiro-ferramentas-marloe', 'Ferreiro de ferramentas', 32, -16, 0, 3, 'oficio', 'Mais adiante na rua das oficinas.'],
-  ['pedreiro-marloe', 'Pedreiro', 32, 5, 2, 3, 'oficio', 'No fim da rua, perto da encosta de terra: ali fica a pedreira.'],
+  ['bobo-marloe', 'Bobo', -27, 6, 2, 2, 'praca', 'Do outro lado da rua, de frente para a biblioteca.'],
+  ['ferreiro-armas-marloe', 'Ferreiro de armas', 15, -16, 0, 2, 'oficio', 'Primeira casa da rua das oficinas. A chaminé alta marca o bairro.'],
+  ['armeiro-marloe', 'Armeiro', 15, 6, 2, 2, 'oficio', 'Em frente ao ferreiro de armas, com a forja virada para a rua.'],
+  ['ferreiro-ferramentas-marloe', 'Ferreiro de ferramentas', 32, -17, 0, 3, 'oficio', 'Mais adiante na rua das oficinas.'],
+  ['pedreiro-marloe', 'Pedreiro', 32, 6, 2, 3, 'oficio', 'No fim da rua, perto da encosta de terra: ali fica a pedreira.'],
   ['fazendeiro', 'Fazendeiro', -29, 16, 0, 1, 'campo', 'No caminho do campo, com a plantação logo em frente.'],
   ['moinho-marloe', 'Moinho', -46, 19, 0, 2, 'campo', 'Na ponta do campo, com as pás viradas para o trigo.'],
   ['pastor-marloe', 'Pastor', 9, 16, 0, 1, 'campo', 'Do lado direito da avenida, em frente ao pasto.'],
@@ -51,17 +51,25 @@ for (const [id, name, x0, z0, turns, floor, area, text] of PLACES) {
 }
 
 /* ---------- traçado das ruas ---------- */
-const road = new Map(), near = (x, z, [[ax, az], [bx, bz]]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - t * dx, z - az - t * dz); };
-/* cada ponto: [x, z, nível do chão] */
+const road = new Map();
+/* cada ponto: [x, z, nível do chão]; a rua passa por eles em curva */
 const ROADS = [
-  ['avenida', 2.4, [[0, 47, 0], [0, 34, 0], [1, 24, 1], [0, 10, 2]]],
-  ['rua', 1.9, [[-50, 1, 0], [-46, 1, 0], [-36, 0, 1], [-27, 0, 2], [-8, 0, 2]]], ['rua', 1.9, [[8, 0, 2], [28, 0, 2], [36, 0, 3], [49, 1, 4]]],
-  ['caminho', 1.5, [[-1, 33, 0], [-14, 33, 0], [-25, 33, 1], [-36, 33, 1], [-46, 33, 2]]], ['caminho', 1.5, [[1, 33, 0], [13, 33, 1], [26, 33, 1], [35, 33, 2], [45, 33, 2]]],
-  ['trilha', 1.3, [[-7, -7, 2], [-10, -15, 3], [-13, -21, 4], [-36, -21, 4], [-45, -19, 3], [-46, 0, 0]]], ['trilha', 1.3, [[7, -7, 2], [10, -15, 3], [13, -21, 4], [38, -21, 5], [46, -17, 5], [47, 0, 4]]],
+  ['avenida', 2.2, [[0, 48, 0], [0, 43, 0], [-2, 37, 0], [-1, 31, 0], [3, 25, 1], [2, 19, 1], [-2, 14, 2], [0, 10, 2]]],
+  ['rua', 1.8, [[-50, 1, 0], [-44, 1.8, 0], [-38, -0.4, 1], [-31, 1.4, 1], [-26, 0, 2], [-20, 2.4, 2], [-14, -0.6, 2], [-8, 0, 2]]],
+  ['rua', 1.8, [[8, 0, 2], [14, -2, 2], [21, 1.8, 2], [27, 2.4, 2], [34, -0.6, 3], [41, 1.8, 3], [50, 0, 3]]],
+  ['caminho', 1.5, [[-2, 35, 0], [-9, 34.6, 0], [-17, 32, 0], [-25, 34.3, 1], [-33, 32, 1], [-40, 34.3, 2], [-47, 32, 2]]],
+  ['caminho', 1.5, [[-1, 33, 0], [8, 34.6, 0], [16, 32, 1], [24, 34.4, 1], [32, 32, 2], [40, 34.2, 2], [46, 30, 2]]],
+  ['trilha', 1.3, [[-7, -7, 2], [-11, -11, 3], [-10, -17, 4], [-15, -22, 4], [-20, -21.3, 4], [-27, -22.4, 4], [-34, -20.8, 4], [-41, -22, 3], [-46, -17, 2], [-44.5, -9, 1], [-46, 0, 0]]],
+  ['trilha', 1.3, [[7, -7, 2], [11, -11, 3], [9.5, -17, 4], [15, -22.4, 4], [23, -20.4, 4], [31, -22.8, 5], [39, -20.6, 5], [45, -18, 5], [47, -10, 4], [45.5, 0, 3]]],
 ];
-const slope = (x, z, [[ax, az, ah], [bx, bz, bh]]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.round(ah + (bh - ah) * t); };
-const fixed = new Map();
-for (const [kind, r, pts] of ROADS) for (let i = 1; i < pts.length; i++) for (let x = -52; x <= 52; x++) for (let z = -46; z <= 48; z++) { const d = near(x, z, [pts[i - 1], pts[i]]); if (d <= r && !taken.has(col(x, z)) && !road.has(col(x, z))) { road.set(col(x, z), kind); fixed.set(col(x, z), slope(x, z, [pts[i - 1], pts[i]])); } }
+/* riacho: nasce no morro, passa por baixo das ruas e deságua no rio */
+const STREAM = [[-15, -35, 7], [-18, -29, 5], [-17, -24, 4], [-19, -19, 3], [-24, -18, 3], [-29, -18, 2], [-30, -13, 1], [-30, -5, 1], [-32, 1, 0], [-33, 7, 0], [-36, 13, 0], [-37, 17, 0], [-45, 17, 0], [-54, 18, 0]];
+const curve = pts => { const out = []; for (let i = 0; i < pts.length - 1; i++) { const [a, b, c, d] = [pts[i - 1] ?? pts[i], pts[i], pts[i + 1], pts[i + 2] ?? pts[i + 1]]; for (let n = 0; n < 8; n++) { const t = n / 8, k = j => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); out.push([k(0), k(1), b[2] + (c[2] - b[2]) * t]); } } out.push(pts.at(-1)); return out; };
+const lines = ROADS.map(([kind, r, pts]) => [kind, r, curve(pts)]), nearest = (x, z, pts) => { let best = [99, 0]; for (const [a, b, h] of pts) { const d = Math.hypot(x - a, z - b); if (d < best[0]) best = [d, h]; } return best; };
+const fixed = new Map(), edge = new Map(), ragged = (x, z) => 0.35 * Math.sin(x * 1.7 + z * 0.6) + 0.3 * Math.sin(z * 2.1 - x * 0.8);
+for (const [kind, r, pts] of lines) for (let x = -52; x <= 52; x++) for (let z = -46; z <= 48; z++) { const k = col(x, z), [d, h] = nearest(x, z, pts); if (taken.has(k) || road.has(k)) continue; if (d <= r + ragged(x, z)) { road.set(k, kind); fixed.set(k, Math.round(h)); edge.delete(k); } else if (d <= r + 1.5) edge.set(k, kind); }
+const stream = new Set();
+{ const pts = curve(STREAM); for (let x = -56; x <= -10; x++) for (let z = -38; z <= 20; z++) { const k = col(x, z), [d, h] = nearest(x, z, pts); if (d > 0.95 || taken.has(k)) continue; stream.add(k); if (!road.has(k)) fixed.set(k, Math.round(h)); } }
 const R = 11, plaza = (x, z) => Math.hypot(x, z) <= R + 0.3;
 /* da porta até a rua */
 for (const h of houses) if (h.door && h.id !== 'navio') { let { x, z } = h.door; for (let i = 0; i < 16; i++) { x += h.front[0]; z += h.front[1]; if (road.has(col(x, z)) || plaza(x, z)) break; if (!taken.has(col(x, z))) road.set(col(x, z), 'entrada'); } }
@@ -73,13 +81,17 @@ const pin = (x1, z1, x2, z2, h, force) => { for (let x = x1; x <= x2; x++) for (
 for (let x = -R - 1; x <= R + 1; x++) for (let z = -R - 1; z <= R + 1; z++) if (plaza(x, z)) fixed.set(col(x, z), 2);
 for (const h of houses) pin(h.x0, h.z0, h.x1, h.z1, h.floor, true);
 for (const h of houses) pin(h.x0 - 1, h.z0 - 1, h.x1 + 1, h.z1 + 1, h.floor);
+for (const k of stream) if (!road.has(k)) fixed.set(k, Math.min(...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => { const [x, z] = k.split(',').map(Number), n = col(x + i, z + j); return stream.has(n) && i | j ? 99 : fixed.get(n) ?? 99; })));
 pin(-45, 37, -7, 48, 0); pin(-7, 40, 7, 48, 0); pin(38, 42, 43, 46, 1); pin(21, 41, 26, 43, 0); for (let z = -48; z <= 48; z++) pin(-64, z, shore(z) + 2, z, 0, true);
 /* montes: [x, z, altura, raio] */
-const HILLS = [[-9, -39, 7, 8], [6, -34, 5, 5], [26, -46, 6, 8], [-43, -36, 7, 6], [49, -28, 6, 6], [50, 12, 5, 5], [48, 26, 6, 4], [-33, 10, 6, 4], [-14, -11, 4, 3], [29, -10, 5, 3], [29, 10, 5, 3], [26, 24, 4, 3], [-31, 15, 3, 3], [13, 11, 4, 3], [-12, 12, 4, 3], [16, 43, 4, 4], [33, 40, 4, 4], [-47, 13, 1, 3], [-31, -10, 4, 3], [5, 20, 3, 2]];
+const HILLS = [[-9, -39, 7, 8], [6, -34, 5, 5], [26, -46, 6, 8], [-43, -36, 7, 6], [49, -28, 6, 6], [50, 12, 5, 5], [48, 26, 6, 4], [-14, -11, 4, 3], [29, -10, 5, 3], [29, 10, 5, 3], [26, 24, 4, 3], [-29, -29, 0, 3], [13, 11, 4, 3], [-12, 12, 4, 3], [16, 43, 4, 4], [33, 40, 4, 4], [-47, 13, 1, 3], [-31, -10, 4, 3], [5, 20, 3, 2]];
 const X1 = -48, X2 = 52, Z1 = -48, Z2 = 48, soft = new Map(), wish = (x, z) => { let h = z < -18 ? 4 : z < 8 ? 2 : 1; for (const [a, b, k, r] of HILLS) h += k * Math.exp(-((x - a) ** 2 + (z - b) ** 2) / (r * r)); return h * Math.min(1, (X2 + 1 - x) / 5, (z - Z1 + 1) / 5, (Z2 + 1 - z) / 5); };
 for (let x = -52; x <= X2; x++) for (let z = Z1; z <= Z2; z++) soft.set(col(x, z), fixed.get(col(x, z)) ?? wish(x, z));
 for (let n = 0; n < 60; n++) for (let x = -52; x <= X2; x++) for (let z = Z1; z <= Z2; z++) { const k = col(x, z); if (fixed.has(k)) continue; const around = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => soft.get(col(x + i, z + j)) ?? 0); soft.set(k, 0.8 * (around[0] + around[1] + around[2] + around[3]) / 4 + 0.2 * wish(x, z)); }
 for (const [k, h] of soft) { const [x, z] = k.split(',').map(Number); level.set(k, fixed.get(k) ?? Math.max(0, Math.round(h + 0.28 * Math.sin(x / 2.3 + z / 3.7) + 0.22 * Math.sin(z / 1.9 - x / 4.1)))); }
+
+for (const k of stream) { const [x, z] = k.split(',').map(Number); if (!road.has(k)) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = col(x + i, z + j); if (!stream.has(n) && !fixed.has(n)) level.set(n, Math.max(G(x, z), level.get(n) ?? 0)); } }
+for (const k of [...edge.keys()]) if (road.has(k) || stream.has(k) || plaza(...k.split(',').map(Number))) edge.delete(k);
 
 /* ---------- 1. marcação e rio ---------- */
 step('Limpar e marcar o terreno', 'Corte as árvores da clareira e guarde a madeira. Marque os cantos das casas com lã, contando a partir do centro da praça. A água do desenho é o rio que já existe à esquerda.');
@@ -93,14 +105,28 @@ for (const [k, h] of level) {
   put(x, h, z, 'grass_block', true); for (let y = Math.max(1, low + 1); y < h; y++) put(x, y, z, mistura(x, y, z, 'dirt', 'dirt', 'coarse_dirt', h > 6 ? 'stone' : 'dirt'), true);
 }
 
+step('Riacho', 'Cave um riacho de 2 blocos de largura, do morro até o rio. Em cada degrau do terreno a água cai e forma uma pequena cascata. Ponha pedras e cana-de-açúcar na margem.');
+for (const k of stream) { const [x, z] = k.split(',').map(Number); if (road.has(k)) continue; const low = Math.min(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => G(x + i, z + j))); for (let y = Math.max(0, low); y <= G(x, z); y++) put(x, y, z, 'water');
+  for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + i, b = z + j, n = col(a, b); if (stream.has(n) || road.has(n) || taken.has(n) || has(a, 0, b)) continue; const m = mistura(a, 7, b, 'gravel', 'mossy_cobblestone', 'grass_block', 'grass_block', 'moss_block', 'stone'); put(a, G(a, b), b, m, true); if (G(a, b) === G(x, z) && mistura(a, 8, b, 1, 0, 0, 0, 0)) set(a, 1, b, 'sugar_cane'); } }
+
 /* ---------- 2. ruas ---------- */
-step('Ruas e caminhos', 'Avenida com 5 blocos de largura, da entrada até a praça. As duas ruas da praça têm 4, os caminhos do campo têm 3 e as trilhas da mata são mais estreitas. Misture os blocos, para a rua parecer usada. Onde o chão sobe 1 bloco, ponha uma fileira de lajes antes do degrau, para subir sem pular.');
-const MIX = { avenida: ['gravel', 'cobblestone', 'andesite', 'gravel', 'stone_bricks', 'dirt_path'], rua: ['dirt_path', 'gravel', 'cobblestone', 'dirt_path', 'andesite'], caminho: ['dirt_path', 'dirt_path', 'coarse_dirt', 'dirt_path', 'gravel'], trilha: ['dirt_path', 'coarse_dirt', 'podzol', 'dirt_path'], entrada: ['cobblestone', 'gravel', 'dirt_path'] };
-for (const [k, kind] of road) { const [x, z] = k.split(',').map(Number); if (!plaza(x, z) && !(has(x, 0, z) && map.get(key(x, 0, z)).b === 'water')) set(x, 0, z, mistura(x, 3, z, ...MIX[kind])); }
+step('Ruas e caminhos', 'Nada de linha reta: siga as curvas do mapa. Junte os blocos em manchas, misturando caminho de terra, terra grossa, terra enraizada e barro compactado. A avenida ganha pedras conforme chega na praça. Deixe a borda irregular, entrando na grama. Onde o chão sobe 1 bloco, ponha lajes antes do degrau, para subir sem pular.');
+const patch = (x, z) => Math.sin(x * 0.9 + z * 0.45) + Math.sin(z * 0.8 - x * 0.5) + mistura(x, 3, z, -0.9, -0.4, 0, 0.4, 0.9);
+const SOIL = { avenida: ['packed_mud', 'dirt_path', 'dirt_path', 'gravel', 'coarse_dirt'], rua: ['coarse_dirt', 'dirt_path', 'dirt_path', 'packed_mud', 'gravel'], caminho: ['coarse_dirt', 'packed_mud', 'dirt_path', 'dirt_path', 'rooted_dirt'], trilha: ['podzol', 'coarse_dirt', 'rooted_dirt', 'packed_mud', 'dirt_path'], entrada: ['cobblestone', 'gravel', 'dirt_path', 'gravel', 'andesite'] };
+const wet = (x, z) => stream.has(col(x, z)), bridges = [];
+for (const [k, kind] of road) {
+  const [x, z] = k.split(',').map(Number); if (plaza(x, z) || (has(x, 0, z) && at0(x, 0, z).b === 'water')) continue;
+  if (wet(x, z)) { bridges.push([x, z]); set(x, 0, z, 'spruce_planks'); continue; }
+  const stony = kind === 'avenida' ? (30 - z) / 22 : kind === 'rua' ? (22 - Math.abs(x)) / 20 : 0, v = patch(x, z);
+  set(x, 0, z, stony > 0 && mistura(x, 4, z, 0.1, 0.3, 0.5, 0.7, 0.9) < stony ? mistura(x, 2, z, 'cobblestone', 'andesite', 'stone_bricks', 'mossy_cobblestone', 'gravel') : SOIL[kind][Math.max(0, Math.min(4, Math.floor((v + 2.4) / 0.96)))]);
+}
+for (const [k, kind] of edge) { const [x, z] = k.split(',').map(Number); if (!has(x, 0, z) && !taken.has(k) && mistura(x, 6, z, 1, 1, 0, 0, 0)) put(x, G(x, z), z, kind === 'trilha' ? mistura(x, 1, z, 'podzol', 'moss_block', 'coarse_dirt') : mistura(x, 1, z, 'coarse_dirt', 'rooted_dirt', 'moss_block'), true); }
+/* pontes: corrimão nas duas beiras, na altura da rua */
+for (const [x, z] of bridges) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + i, b = z + j; if (road.has(col(a, b)) || taken.has(col(a, b)) || !wet(a, b)) continue; const y = G(x, z); put(a, y + (y > G(a, b) ? 0 : 1), b, y > G(a, b) ? 'spruce_log' : 'spruce_slab'); put(a, y + (y > G(a, b) ? 1 : 2), b, 'spruce_fence'); if (y <= G(a, b)) put(a, y + 1, b, 'spruce_log'); }
 
 /* lajes na subida */
 let ramps = 0; const walk = (x, z) => road.has(col(x, z)) || plaza(x, z);
-for (const [k, kind] of road) { const [x, z] = k.split(',').map(Number); if (plaza(x, z) || has(x, 1, z)) continue; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => walk(x + i, z + j) && G(x + i, z + j) > G(x, z))) { set(x, 1, z, kind === 'trilha' ? 'spruce_slab' : kind === 'caminho' ? 'cobblestone_slab' : 'stone_brick_slab'); ramps++; } }
+for (const [k, kind] of road) { const [x, z] = k.split(',').map(Number); if (plaza(x, z) || has(x, 1, z) || wet(x, z)) continue; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => walk(x + i, z + j) && G(x + i, z + j) > G(x, z))) { set(x, 1, z, kind === 'trilha' ? 'spruce_slab' : kind === 'caminho' ? 'cobblestone_slab' : 'stone_brick_slab'); ramps++; } }
 
 /* ---------- 3. praça ---------- */
 step('Praça e poço', 'Faça um círculo com 11 blocos de raio. A borda é de tijolos de pedra e o miolo mistura pedra e cascalho. No centro vai um poço coberto, e em volta ficam quatro canteiros e os bancos.');
@@ -148,16 +174,34 @@ for (let x = -5; x <= 5; x++) { set(x, 6, 44, 'spruce_log[axis=x]'); set(x, 7, 4
 for (const x of [-2, 2]) set(x, 5, 44, 'lantern[hanging=true]');
 
 const free = (x, z, r = 0) => { for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { const k = col(x + i, z + j); if (taken.has(k) || road.has(k) || plaza(x + i, z + j) || has(x + i, 0, z + j) || has(x + i, 1, z + j)) return false; } return true; };
-step('Postes de luz', 'Um poste a cada 8 ou 9 blocos, na beira das ruas. A luz também impede que monstros nasçam dentro da vila.');
-const lamps = [], lamp = (x, z) => { if (!free(x, z) || lamps.some(([a, b]) => Math.hypot(a - x, b - z) < 7)) return; lamps.push([x, z]); set(x, 1, z, 'cobblestone_wall'); set(x, 2, z, 'spruce_fence'); set(x, 3, z, 'spruce_fence'); set(x, 4, z, 'lantern'); };
-for (let z = 41; z > 12; z -= 9) for (const x of [-4, 4]) lamp(x, z);
-for (let x = 13; x < 50; x += 8) for (const s of [-1, 1]) for (const z of [-3, 3]) lamp(s * x, z);
-for (let x = 9; x < 46; x += 9) for (const s of [-1, 1]) lamp(s * x, 35);
-for (const s of [-1, 1]) for (const [x, z] of [[8, -13], [12, -18], [21, -19], [30, -19], [39, -23], [44, -14], [44, -7]]) lamp(s * x, z);
+/* anda pela rua e oferece um lugar de cada lado: f(x, z, para onde fica a rua, número da parada) */
+const roadside = (kinds, gap, off, start, f) => { for (const [kind, r, pts] of lines) if (kinds.includes(kind)) { let run = start, n = 0; for (let i = 1; i < pts.length; i++) { const dx = pts[i][0] - pts[i - 1][0], dz = pts[i][1] - pts[i - 1][1], len = Math.hypot(dx, dz) || 1; run += len; if (run < gap) continue; run = 0; n++; for (const side of n % 2 ? [1, -1] : [-1, 1]) for (const extra of [0, 1]) { const x = Math.round(pts[i][0] - (dz / len) * side * (r + off + extra)), z = Math.round(pts[i][1] + (dx / len) * side * (r + off + extra)); if (!free(x, z)) continue; const to = Math.abs(dx) > Math.abs(dz) ? [0, Math.sign(pts[i][1] - z)] : [Math.sign(pts[i][0] - x), 0]; if (f(x, z, to, n, kind) !== false) break; } } } };
+step('Postes de luz', 'Na avenida e nas ruas da praça, postes com pé de pedra. Nos caminhos e trilhas, postes de abeto com um braço e a lanterna pendurada sobre a rua. Um a cada 8 ou 9 blocos, alternando os lados.');
+const lamps = [], dark = (x, z) => !lamps.some(([a, b]) => Math.hypot(a - x, b - z) < 8.5);
+const clear = (x, z, to, h) => { for (let y = 1; y <= h; y++) if (map.has(key(x + to[0], G(x, z) + y, z + to[1])) && y > 2) return false; return true; };
+roadside(['avenida', 'rua', 'caminho', 'trilha'], 4, 0.9, 1, (x, z, to, n, kind) => {
+  if (!dark(x, z) || !clear(x, z, to, 5)) return false; lamps.push([x, z]);
+  if (kind === 'avenida' || kind === 'rua') { set(x, 1, z, 'cobblestone_wall'); set(x, 2, z, 'spruce_fence'); set(x, 3, z, 'spruce_fence'); set(x, 4, z, 'lantern'); return; }
+  const o = G(x, z); for (let y = 1; y <= 4; y++) put(x, o + y, z, y === 1 ? 'spruce_log' : 'spruce_fence'); put(x, o + 5, z, 'spruce_slab'); put(x + to[0], o + 4, z + to[1], 'spruce_fence'); put(x + to[0], o + 3, z + to[1], 'lantern[hanging=true]'); put(x - to[0], o + 4, z - to[1], `spruce_trapdoor[facing=${to[0] ? (to[0] > 0 ? 'west' : 'east') : to[1] > 0 ? 'north' : 'south'},open=true]`);
+});
+step('Beira das ruas', 'O segredo do caminho natural está aqui. Faça grupinhos na borda, nunca em fila: duas ou três folhas, uma pedra com musgo do lado, um pedaço de cerca e uma samambaia. Deixe vãos vazios entre um grupo e outro. Na trilha, ponha alçapões de abeto deitados no barro, como tábuas para não atolar.');
+const put1 = (x, z, b) => { if (free(x, z)) set(x, 1, z, b); }, LEAF = ['oak_leaves', 'azalea_leaves', 'oak_leaves', 'spruce_leaves'], ROCK = ['mossy_cobblestone', 'cobblestone', 'andesite', 'stone'], corner = (x, z) => [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([i, j]) => [x + i, z + j]).filter(([a, b]) => free(a, b) && G(a, b) === G(x, z));
+let groups = 0;
+roadside(['avenida', 'rua', 'caminho', 'trilha'], 2.2, 0.7, 0, (x, z, to, n, kind) => {
+  const pick = mistura(x, 11, z, 0, 1, 2, 3, 4, 5, 6, 7), around = corner(x, z); if (pick === 7) return; groups++;
+  if (pick <= 2) { set(x, 1, z, mistura(x, 1, z, ...LEAF)); if (pick === 0 && kind !== 'caminho') set(x, 2, z, mistura(x, 2, z, ...LEAF)); around.slice(0, 2).forEach(([a, b], i) => put1(a, b, i ? mistura(a, 1, b, 'fern', 'short_grass', 'azure_bluet') : pick === 1 ? mistura(a, 1, b, ...ROCK) : mistura(a, 1, b, ...LEAF))); }
+  else if (pick === 3) { set(x, 1, z, mistura(x, 1, z, ...ROCK)); if (around[0]) put1(...around[0], mistura(x, 5, z, 'cobblestone_slab', 'stone_brick_slab', 'andesite_slab')); if (around[1]) put1(...around[1], 'fern'); }
+  else if (pick === 4) { const along = to[0] ? [0, 1] : [1, 0]; for (const i of [-1, 0, 1]) if (i === 0 || free(x + along[0] * i, z + along[1] * i)) set(x + along[0] * i, 1, z + along[1] * i, 'spruce_fence'); }
+  else if (pick === 5) { set(x, 1, z, kind === 'caminho' ? 'hay_block' : kind === 'trilha' ? 'spruce_log[axis=' + (to[0] ? 'z' : 'x') + ']' : mistura(x, 12, z, 'barrel', 'mossy_cobblestone', 'azalea_leaves')); if (around[0]) put1(...around[0], kind === 'trilha' ? 'brown_mushroom' : 'fern'); }
+  else { set(x, 1, z, mistura(x, 1, z, 'fern', 'short_grass', 'oxeye_daisy', 'cornflower', 'poppy')); if (around[0]) put1(...around[0], mistura(x, 2, z, 'short_grass', 'fern', 'dandelion')); }
+});
+/* tábuas no barro */
+for (const [kind, , pts] of lines) if (kind === 'trilha') for (let i = 9; i < pts.length - 6; i += 11) for (const s of [0, 1]) { const x = Math.round(pts[i + s * 2][0]), z = Math.round(pts[i + s * 2][1]), k = col(x, z); if (road.get(k) === 'trilha' && !has(x, 1, z) && !wet(x, z)) set(x, 1, z, `spruce_trapdoor[facing=${s ? 'north' : 'east'}]`); }
+/* bancos de tronco e uma fogueira onde a trilha faz curva */
+for (const [x, z] of [[-14, -28], [5, -31]]) if (free(x, z, 2)) { set(x, 1, z, 'campfire'); for (const [i, j, a] of [[2, 0, 'z'], [-2, 0, 'z'], [0, 2, 'x']]) set(x + i, 1, z + j, `spruce_log[axis=${a}]`); }
 
 /* ---------- jardins e árvores ---------- */
-step('Jardins', 'Flores, capim e cercas vivas nos espaços entre as casas. Na avenida, dois jardins com árvores pequenas fazem o corredor até a praça.');
-for (const s of [-1, 1]) for (let z = 14; z <= 29; z++) if (free(s * 4, z)) set(s * 4, 1, z, z % 4 === 1 ? 'azure_bluet' : mistura(s * 4, 1, z, 'oak_leaves', 'azalea_leaves', 'oak_leaves'));
+step('Jardins', 'Flores, capim e cercas vivas nos espaços entre as casas. Plante mais perto das casas e do riacho.');
 for (let i = 0; i < 420; i++) { const a = Math.sin(i * 91.7) * 1e4, b = Math.sin(i * 37.3) * 1e4, x = Math.round((a - Math.floor(a)) * 100 - 49), z = Math.round((b - Math.floor(b)) * 92 - 45); if (free(x, z)) set(x, 1, z, mistura(x, 5, z, 'short_grass', 'short_grass', 'fern', 'short_grass', 'poppy', 'dandelion', 'oxeye_daisy', 'fern')); }
 for (const [x, z] of [[-20, -30], [2, -31], [24, -42], [48, -6], [27, 14], [-33, 6], [-15, -13], [46, 18], [12, 40], [-47, -27]]) if (free(x, z, 1)) { for (const [i, j] of [[0, 0], [1, 0], [0, 1]]) set(x + i, 1, z + j, mistura(x + i, 1, z + j, 'mossy_cobblestone', 'cobblestone', 'andesite')); put(x, G(x, z) + 2, z, 'cobblestone_slab'); }
 step('Árvores', 'Não corte tudo: deixe abetos em volta da vila e plante alguns carvalhos entre as casas. O morro do fundo continua como mata.');
@@ -174,6 +218,6 @@ const pal = [], at = new Map(), out = [];
 for (const { x, y, z, b, s } of map.values()) { if (!at.has(b)) { at.set(b, pal.length); pal.push(b); } out.push(x, y, z, at.get(b), s); }
 const n = out.length / 5; if (n > MAX_BLOCKS) throw new Error(`Passou do limite de blocos: ${n}`);
 writeFileSync(new URL('../src/gallery/vila.json', import.meta.url), JSON.stringify({ ordem: 21, id: 'vila', title: 'Vila completa', summary: 'Esboço de uma vila com 16 casas, navio, praça, feira, plantação, porto e ruas. Cada etapa é uma casa ou um pedaço da vila.', steps, pal, b: out }));
-console.log('vila', n, 'blocos', steps.length, 'etapas', trees.length, 'árvores', lamps.length, 'postes', ramps, 'lajes na subida; nível mais alto', Math.max(...level.values()));
+console.log('vila', n, 'blocos', steps.length, 'etapas', trees.length, 'árvores', lamps.length, 'postes', ramps, 'lajes na subida,', groups, 'grupos na beira,', bridges.length, 'blocos de ponte; nível mais alto', Math.max(...level.values()));
 for (const [k] of road) { const [x, z] = k.split(',').map(Number); for (const [i, j] of [[1, 0], [0, 1]]) if (walk(x + i, z + j) && Math.abs(G(x, z) - G(x + i, z + j)) > 1) console.log('degrau alto na rua', x, z, G(x, z), G(x + i, z + j)); }
-if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify({ houses: houses.map(({ blocks, ...h }) => h), road: [...road], level: [...level], trees, lamps, shore: Array.from({ length: 97 }, (_, i) => shore(i - 48)) }));
+if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify({ houses: houses.map(({ blocks, ...h }) => h), road: [...road], stream: [...stream], level: [...level], trees, lamps, shore: Array.from({ length: 97 }, (_, i) => shore(i - 48)) }));
