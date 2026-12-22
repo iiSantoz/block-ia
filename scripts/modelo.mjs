@@ -2,12 +2,18 @@
 import { writeFileSync } from 'node:fs';
 export function novoModelo(meta) {
   const steps = []; let c = [];
+  const set = (x, y, z, b) => c.push(`set ${x} ${y} ${z} ${b}`);
   return {
     step: (title, text) => { c = []; steps.push({ title, text, commands: c }); },
-    set: (x, y, z, b) => c.push(`set ${x} ${y} ${z} ${b}`),
+    set,
     fill: (x1, y1, z1, x2, y2, z2, b) => c.push(`fill ${x1} ${y1} ${z1} ${x2} ${y2} ${z2} ${b}`),
     walls: (x1, y1, z1, x2, y2, z2, b) => c.push(`walls ${x1} ${y1} ${z1} ${x2} ${y2} ${z2} ${b}`),
     gable: (x1, y, z1, x2, z2, eixo, b) => c.push(`gable ${x1} ${y} ${z1} ${x2} ${z2} ${eixo} ${b}`),
     salvar: () => { writeFileSync(new URL(`../src/gallery/${meta.id}.json`, import.meta.url), JSON.stringify({ ...meta, steps })); console.log(meta.id, steps.length, 'etapas', steps.reduce((n, s) => n + s.commands.length, 0), 'comandos'); },
   };
 }
+
+/** escolhe um material de uma lista sempre do mesmo jeito para a mesma posição (parede misturada) */
+export const mistura = (x, y, z, ...m) => { const h = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; return m[Math.floor((h - Math.floor(h)) * m.length)]; };
+/** copa arredondada; não apaga o que já existe se "livre" devolver false */
+export function copa(set, cx, cy, cz, rx, ry, rz, folha = 'oak_leaves', livre = () => true) { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) for (let z = -rz; z <= rz; z++) if ((x / (rx + .4)) ** 2 + (y / (ry + .4)) ** 2 + (z / (rz + .4)) ** 2 <= 1 && livre(cx + x, cy + y, cz + z)) set(cx + x, cy + y, cz + z, folha); }

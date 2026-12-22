@@ -24,7 +24,7 @@ function pattern(kind: Pattern, c: string, p: Pen, g: Ctx, R: () => number) {
 }
 const LEAF: Record<string, string> = { spruce: '#4d7a4f', birch: '#6d9a45', cherry: '#e8a9c6', dark_oak: '#3f7a2a', mangrove: '#5c8f2f', pale_oak: '#8c948a', azalea: '#5e7a2c' };
 const FLOWER: Record<string, string> = { dandelion: '#f3c81f', poppy: '#d3271c', blue_orchid: '#2fa6d8', allium: '#b878d8', azure_bluet: '#e8ecf0', cornflower: '#466aeb', lily_of_the_valley: '#f4f4f4', oxeye_daisy: '#eeeeee', red_tulip: '#c0301c', orange_tulip: '#dd7722', white_tulip: '#e2e2e2', pink_tulip: '#e3b3e0' };
-const FACE: Record<string, [string, Pattern]> = { grass_block_top: ['#6fa843', 'noise'], barrel_side: ['#7a5a34', 'planks'], barrel_top: ['#866440', 'planks'], barrel_bottom: ['#735431', 'planks'], pumpkin_side: ['#cf7c1e', 'log'], pumpkin_top: ['#c4771e', 'noise'], melon_side: ['#6f9022', 'log'], melon_top: ['#738f26', 'noise'], hay_block_top: ['#b3932a', 'noise'], dirt_path_top: ['#94793f', 'noise'], dirt_path_side: ['#866043', 'noise'], composter_top: ['#5f3c20', 'noise'], composter_bottom: ['#70472a', 'planks'], crafting_table_side: ['#8a6238', 'planks'], furnace_side: ['#7a7a7a', 'polished'], furnace_top: ['#808080', 'polished'], campfire_log: ['#5f4a2c', 'log'], campfire_log_lit: ['#7a4a24', 'log'], note_block: ['#5e3d28', 'polished'], lectern_base: ['#b08f55', 'planks'], lectern_top: ['#b8965b', 'planks'], lectern_sides: ['#a98a52', 'planks'], jukebox_side: ['#6a4632', 'polished'], ladder: ['#7d6237', 'noise'], iron_door_top: ['#c9c9c9', 'polished'], iron_door_bottom: ['#c0c0c0', 'polished'], iron_trapdoor: ['#cacaca', 'polished'], bed_down: ['#b08f55', 'planks'] };
+const FACE: Record<string, [string, Pattern]> = { grass_block_top: ['#6fa843', 'noise'], barrel_side: ['#7a5a34', 'planks'], barrel_top: ['#866440', 'planks'], barrel_bottom: ['#735431', 'planks'], pumpkin_side: ['#cf7c1e', 'log'], pumpkin_top: ['#c4771e', 'noise'], melon_side: ['#6f9022', 'log'], melon_top: ['#738f26', 'noise'], hay_block_top: ['#b3932a', 'noise'], dirt_path_top: ['#94793f', 'noise'], dirt_path_side: ['#866043', 'noise'], composter_top: ['#5f3c20', 'noise'], composter_bottom: ['#70472a', 'planks'], composter_compost: ['#5a4326', 'noise'], crafting_table_side: ['#8a6238', 'planks'], furnace_side: ['#7a7a7a', 'polished'], furnace_top: ['#808080', 'polished'], campfire_log: ['#5f4a2c', 'log'], campfire_log_lit: ['#7a4a24', 'log'], note_block: ['#5e3d28', 'polished'], lectern_base: ['#b08f55', 'planks'], lectern_top: ['#b8965b', 'planks'], lectern_sides: ['#a98a52', 'planks'], jukebox_side: ['#6a4632', 'polished'], ladder: ['#7d6237', 'noise'], iron_door_top: ['#c9c9c9', 'polished'], iron_door_bottom: ['#c0c0c0', 'polished'], iron_trapdoor: ['#cacaca', 'polished'], bed_down: ['#b08f55', 'planks'] };
 
 function paint(name: string): HTMLCanvasElement {
   const R = seeded(name);
@@ -38,6 +38,7 @@ function paint(name: string): HTMLCanvasElement {
       if (!m[3]) return use(m[1] ? 'smooth' : 'log', m[1] ? wood : bark);
       p(0, 0, m[1] ? tone(wood, 0.95) : bark, 16, 16); [1, 3, 4, 6, 7].forEach((i, k) => p(i, i, tone(wood, k % 2 ? 0.86 : 1.06), 16 - 2 * i, 16 - 2 * i)); return;
     }
+    if (name === 'vine') { use('leaves', '#4f8a2c'); for (let i = 0; i < 22; i++) g.clearRect((R() * 15) | 0, (R() * 15) | 0, 2, 2); return; }
     if ((m = /^(.+)_leaves$/.exec(name))) return use('leaves', LEAF[m[1]] ?? '#4a8a31');
     if (name === 'glass') return use('glass', '#cfe8f2');
     if ((m = /^(.+)_stained_glass$/.exec(name))) return use('glass', COLORS[m[1]][2]);
@@ -74,7 +75,7 @@ function paint(name: string): HTMLCanvasElement {
   });
 }
 
-const TINT: Record<string, string> = { grass_block_top: '#91bd59', short_grass: '#91bd59', fern: '#91bd59', oak_leaves: '#77ab2f', jungle_leaves: '#77ab2f', acacia_leaves: '#77ab2f', dark_oak_leaves: '#77ab2f', mangrove_leaves: '#77ab2f', birch_leaves: '#80a755', spruce_leaves: '#619961', water_still: '#3f76e4' };
+const TINT: Record<string, string> = { grass_block_top: '#91bd59', short_grass: '#91bd59', fern: '#91bd59', vine: '#77ab2f', oak_leaves: '#77ab2f', jungle_leaves: '#77ab2f', acacia_leaves: '#77ab2f', dark_oak_leaves: '#77ab2f', mangrove_leaves: '#77ab2f', birch_leaves: '#80a755', spruce_leaves: '#619961', water_still: '#3f76e4' };
 const tint = (im: CanvasImageSource, col: string) => canvas((p, g) => { g.drawImage(im, 0, 0); g.globalCompositeOperation = 'multiply'; p(0, 0, col, 16, 16); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); });
 
 const made = new Map<string, HTMLCanvasElement>(), urls = new Map<string, string>();

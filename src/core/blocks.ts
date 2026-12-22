@@ -56,7 +56,7 @@ const CROPS: Record<string, string> = { wheat: 'Trigo', carrots: 'Cenouras', pot
 const MISC: Record<string, [string, Shape]> = {
   glass_pane: ['Painel de vidro', 'pane'], iron_bars: ['Barras de ferro (grade)', 'pane'], glass: ['Vidro', 'glass'], lantern: ['Lanterna', 'lantern'], soul_lantern: ['Lanterna das almas', 'lantern'], torch: ['Tocha', 'torch'], wall_torch: ['Tocha', 'torch'],
   chest: ['Baú', 'chest'], trapped_chest: ['Baú com armadilha', 'chest'], ender_chest: ['Baú do End', 'chest'], campfire: ['Fogueira', 'campfire'], water: ['Água', 'water'], farmland: ['Terra arada', 'low'], dirt_path: ['Caminho de terra', 'low'],
-  flower_pot: ['Vaso', 'pot'], armor_stand: ['Suporte de armadura', 'stand'], ladder: ['Escada de mão', 'ladder'], lectern: ['Atril', 'lectern'], iron_chain: ['Corrente', 'chain'], chain: ['Corrente', 'chain'], iron_door: ['Porta de ferro', 'door'], iron_trapdoor: ['Alçapão de ferro', 'trapdoor'],
+  flower_pot: ['Vaso', 'pot'], armor_stand: ['Suporte de armadura', 'stand'], ladder: ['Escada de mão', 'ladder'], lectern: ['Atril', 'lectern'], vine: ['Trepadeira', 'ladder'], iron_chain: ['Corrente', 'chain'], chain: ['Corrente', 'chain'], iron_door: ['Porta de ferro', 'door'], iron_trapdoor: ['Alçapão de ferro', 'trapdoor'],
 };
 const SUFFIX: [string, Shape, string][] = [
   ['_stairs', 'stairs', 'Escada de'], ['_slab', 'slab', 'Laje de'], ['_fence_gate', 'gate', 'Portão de'], ['_fence', 'fence', 'Cerca de'], ['_wall', 'wall', 'Muro de'], ['_trapdoor', 'trapdoor', 'Alçapão de'],

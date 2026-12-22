@@ -69,9 +69,10 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
     case 'pot': return [box(5, 0, 5, 11, 6, 11, 'flower_pot')];
     case 'stand': return [box(2, 0, 2, 14, 1, 14, 'smooth_stone'), box(7, 1, 7, 9, 16, 9, t), box(3, 11, 7, 13, 13, 9, t), box(5, 14, 5, 11, 16, 11, 'brown_wool')];
     case 'lectern': { const w = [0, 1, 2, 3].map(k => (k === FI[OPPOSITE[f] ?? 'north'] ? 'lectern_front' : 'lectern_sides')); return [box(0, 0, 0, 16, 2, 16, [...Array(4).fill('lectern_base'), 'lectern_base', 'oak_planks']), box(4, 2, 4, 12, 13, 12, [...w, 'lectern_top', 'lectern_top']), box(1, 12, 1, 15, 16, 15, 'lectern_top')]; }
-    case 'chain': return [box(7, 0, 7, 9, 16, 9, 'iron_chain')];
+    case 'chain': { const A: UV = [0, 0, 3, 16], B: UV = [3, 0, 6, 16]; return [box(6.5, 0, 8, 9.5, 16, 8, 'iron_chain', [A, A, A, A, A, A]), box(8, 0, 6.5, 8, 16, 9.5, 'iron_chain', [B, B, B, B, B, B])]; }
     case 'cross': case 'crop': return [];
   }
+  if (id === 'composter') return [box(0, 0, 0, 16, 16, 16, ['composter_side', 'composter_side', 'composter_side', 'composter_side', 'composter_top', 'composter_bottom']), box(1, 1, 1, 15, 13, 15, 'composter_compost')];
   const sp = SPECIAL[id]; if (sp) { const w = [1, 1, 1, 1].map((_, k) => (sp[4] && k === (FI[f] ?? 2) ? sp[4] : sp[1])); return [box(0, 0, 0, 16, 16, 16, [...w, sp[2], sp[3]])]; }
   return [box(0, 0, 0, 16, 16, 16, t)];
 }

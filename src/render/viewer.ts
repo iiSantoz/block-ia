@@ -51,6 +51,7 @@ export class Viewer {
     this.cam.position.copy(this.ctl.target).addScaledVector(new THREE.Vector3(...VIEWS[v]).normalize(), (r * 0.92) / Math.sin(Math.atan(half)));
     this.ctl.minDistance = 3; this.ctl.maxDistance = r * 9; this.ctl.update(); this.draw();
   }
+  from(eye: Vec, target: Vec) { this.moved = true; this.cam.position.set(...eye); this.ctl.target.set(...target); this.ctl.update(); this.draw(); }
   setNight(n: boolean) { if (n !== this.night) { this.night = n; this.redo(); } }
   /** redesenha tudo, por exemplo depois de trocar as texturas */
   redo(textures = false) { if (textures) { this.mats.forEach(m => { m.map?.dispose(); m.dispose(); }); this.mats.clear(); } if (this.last) this.show(...this.last); }

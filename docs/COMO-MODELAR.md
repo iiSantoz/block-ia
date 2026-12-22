@@ -30,6 +30,6 @@ Modelo de partida: `scripts/navio.mjs`.
 
 ## 3. Conferir e enviar
 1. `node scripts/<id>.mjs`, `npm test` e `npm run build`.
-2. Compare com o vídeo dos mesmos ângulos, por dentro e em cada etapa.
+2. Compare com o vídeo dos mesmos ângulos e por dentro. Na versão local, pelo console: `(await import('/src/render/inspect.ts')).ver('id', 2, [[20,10,25],[4,4,3]], [[4,14,12],[4,2,3], b => b.y < 5])` (olho, alvo e filtro).
 3. Marque o vídeo em `docs/FILA.md`, dizendo o que foi deduzido.
 4. Commit e push: o site atualiza sozinho.
