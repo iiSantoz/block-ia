@@ -38,3 +38,13 @@ export function telhados(set, lista) {
   }
   return (x, z) => base.get(x + ',' + z);
 }
+
+/**
+ * Telhado só de lajes. h(x, z) = altura do topo em meios blocos (ou null para não cobrir). mat(x, z) = madeira.
+ * parede(x, z) = true onde há parede embaixo: ali o meio bloco que sobraria é fechado com tábua.
+ * Devolve ate(x, z): a altura do último bloco inteiro que cabe embaixo do telhado.
+ */
+export function lajes(set, x1, z1, x2, z2, h, mat, parede = () => false) {
+  for (let x = x1; x <= x2; x++) for (let z = z1; z <= z2; z++) { const t = h(x, z); if (t === null) continue; const m = mat(x, z); set(x, Math.ceil(t / 2), z, t % 2 ? `${m}_slab` : parede(x, z) ? `${m}_planks` : `${m}_slab[type=top]`); }
+  return (x, z) => Math.ceil(h(x, z) / 2) - 1;
+}
