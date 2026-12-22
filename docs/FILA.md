@@ -18,7 +18,7 @@ https://www.youtube.com/playlist?list=PLJ5BtGlxsh7mhu2nZfK7Fty37habL_r9m (34 ví
 | 3 | pronta | Casas pequenas 7 e 8 | Peachester | 8:10 | https://www.youtube.com/watch?v=oZ1sC-WolrE | Interior e canteiro simplificados |
 | 4 | falta | Vila das planícies 1 | PinguCrafts | 52:06 | https://www.youtube.com/watch?v=hfhDuqoV-6c | Vila inteira: fazer por último, um script por prédio |
 | 5 | pronta | Casa do cartógrafo | ItsMarloe | 17:13 | https://www.youtube.com/watch?v=QhHmDZB4oyA | Posição exata da chaminé e interior aproximados |
-| 6 | fazendo | Casa do fazendeiro | ItsMarloe | 18:26 | https://www.youtube.com/watch?v=rKsHSub5Z7s | Medidas prontas em docs/RETOMAR.md |
+| 6 | pronta | Casa do fazendeiro | ItsMarloe | 18:26 | https://www.youtube.com/watch?v=rKsHSub5Z7s | Camadas do telhado, andar da varanda e interior aproximados |
 | 7 | falta | Casa medieval pequena | Mechitect | 6:24 | https://www.youtube.com/watch?v=hSUb5OwTJ0A | |
 | 8 | falta | Casa do bobo (nitwit) | ItsMarloe | 12:27 | https://www.youtube.com/watch?v=rYLKzZVQ5Hs | |
 | 9 | falta | Casa do ferreiro de armas | ItsMarloe | 19:25 | https://www.youtube.com/watch?v=VmAi1wOeVpQ | |
@@ -44,3 +44,21 @@ https://www.youtube.com/playlist?list=PLJ5BtGlxsh7mhu2nZfK7Fty37habL_r9m (34 ví
 | 29 | falta | Reforma da ferraria | Mr Mirror | 11:43 | https://www.youtube.com/watch?v=FA-TNK4-ybo | |
 | 30 | falta | Planejar uma vila | ItsMarloe | 9:22 | https://www.youtube.com/watch?v=RlJ1AJSi2RA | |
 | 31 | falta | O ferreiro de ferramentas | TheMythicalSausage | 20:15 | https://www.youtube.com/watch?v=Cjg7aBhiPZo | |
+
+## Playlist do ItsMarloe (prioridade atual)
+
+https://www.youtube.com/playlist?list=PLEIKo1ue4fgE7gmb7Ho0NZy_jxgsPeqF- (15 vídeos)
+
+Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6), bobo (nº 8), ferreiro de armas (nº 9), bibliotecário (nº 11) e pescador (nº 12). Os outros:
+
+| Nº | Estado | Construção | Canal | Duração | Vídeo | Observações |
+|---|---|---|---|---|---|---|
+| 32 | falta | Casa do clérigo | ItsMarloe | 22:55 | https://www.youtube.com/watch?v=i6gbfrqtGS4 | |
+| 33 | falta | Casa do pastor | ItsMarloe | 14:41 | https://www.youtube.com/watch?v=YWsnUTvFpYI | |
+| 34 | falta | Casa do açougueiro | ItsMarloe | 23:02 | https://www.youtube.com/watch?v=AcSAxyDfPo4 | |
+| 35 | falta | Casa do coureiro | ItsMarloe | 17:31 | https://www.youtube.com/watch?v=0JQn74UIh70 | |
+| 36 | falta | Casa do armeiro | ItsMarloe | 16:15 | https://www.youtube.com/watch?v=kvieZFq3nGc | |
+| 37 | falta | Casa do flecheiro | ItsMarloe | 16:29 | https://www.youtube.com/watch?v=nW07D4eQ1qM | |
+| 38 | falta | Casa do pedreiro | ItsMarloe | 19:25 | https://www.youtube.com/watch?v=SwPbTfGCmeY | |
+| 39 | falta | Casa do ferreiro de ferramentas | ItsMarloe | 18:09 | https://www.youtube.com/watch?v=KtAgUAG5LEY | |
+| 40 | falta | Vila com todas as casas | ItsMarloe | 11:18 | https://www.youtube.com/watch?v=7Cbsq83rJJw | Não é tutorial de uma casa: conferir no fim |
