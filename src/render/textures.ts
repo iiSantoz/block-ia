@@ -8,34 +8,67 @@ const hex = (c: string) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const tone = (c: string, k: number) => `rgb(${hex(c).map(v => Math.max(0, Math.min(255, Math.round(k > 1 ? v + (255 - v) * (k - 1) : v * k)))).join()})`;
 const seeded = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 2147483647; return () => (h = (h * 16807 + 11) % 2147483647) / 2147483647; };
 
-function pattern(kind: Pattern, c: string, p: Pen, g: Ctx, R: () => number) {
+/** ruído macio que emenda nas bordas: nx por ny manchas no bloco */
+function lumps(R: () => number, nx: number, ny: number) {
+  const v = Array.from({ length: nx * ny }, R), at = (i: number, j: number) => v[(j % ny) * nx + (i % nx)];
+  return (x: number, y: number) => { const a = (x * nx) / 16, b = (y * ny) / 16, i = a | 0, j = b | 0, s = a - i, t = b - j; return (at(i, j) * (1 - s) + at(i + 1, j) * s) * (1 - t) + (at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s) * t; };
+}
+/** grão em poucos tons, como desenho de pixel: [força, manchas na largura, manchas na altura, quanto é ponto solto] */
+type Grain = [number, number, number, number];
+const GRAIN: Record<string, Grain> = {
+  dirt: [0.24, 8, 8, 0.55], coarse_dirt: [0.3, 8, 8, 0.5], rooted_dirt: [0.26, 8, 8, 0.5], podzol: [0.24, 8, 8, 0.6], gravel: [0.3, 7, 7, 0.35], grass_block_top: [0.17, 8, 8, 0.9], moss_block: [0.2, 5, 5, 0.5],
+  dirt_path_top: [0.17, 7, 7, 0.5], dirt_path_side: [0.24, 8, 8, 0.55], sand: [0.08, 5, 8, 0.6], red_sand: [0.1, 5, 8, 0.6], stone: [0.13, 3, 8, 0.25], andesite: [0.18, 7, 7, 0.45], diorite: [0.22, 7, 7, 0.45], granite: [0.2, 7, 7, 0.45], tuff: [0.18, 5, 8, 0.4],
+};
+const grain = (p: Pen, c: string, R: () => number, [k, nx, ny, loose]: Grain) => { const l = lumps(R, nx, ny); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p(x, y, tone(c, 1 + k * (Math.round((l(x, y) * (1 - loose) + R() * loose - 0.5) * 6) / 3))); };
+/** desenho por linhas: cada letra é uma cor da paleta, ponto é vazio */
+const sprite = (p: Pen, rows: string, pal: Record<string, string>, ox = 0, oy = 0) => rows.split('/').forEach((r, y) => [...r].forEach((k, x) => { if (pal[k]) p(ox + x, oy + y, pal[k]); }));
+
+type Kind = Pattern | 'veio';
+function pattern(kind: Kind, c: string, p: Pen, g: Ctx, R: () => number, fine: Grain = [0.15, 6, 6, 0.5]) {
   const noise = (a = 0.08) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p(x, y, tone(c, 1 + (R() - 0.5) * 2 * a)); };
   const dark = tone(c, 0.68), light = tone(c, 1.16);
-  if (kind === 'planks') { for (let y = 0; y < 16; y++) { let k = 1; for (let x = 0; x < 16; x++) { if (R() < 0.3) k = 0.94 + R() * 0.13; p(x, y, tone(c, k)); } } for (let r = 0; r < 4; r++) { p(0, r * 4 + 3, dark, 16); p(r % 2 ? 3 : 11, r * 4, dark, 1, 3); } }
-  else if (kind === 'log') { for (let x = 0; x < 16; x++) { p(x, 0, tone(c, 0.88 + R() * 0.22), 1, 16); for (let k = 0; k < 3; k++) p(x, (R() * 14) | 0, tone(c, R() < 0.5 ? 0.7 : 1.13), 1, 3); } }
-  else if (kind === 'cobble') { noise(0.05); p(0, 0, tone(c, 0.66), 16, 16); for (const [x, y, w, h] of [[0, 0, 5, 4], [6, 1, 6, 4], [13, 0, 3, 5], [1, 5, 4, 4], [6, 6, 4, 4], [11, 6, 5, 4], [0, 10, 6, 5], [7, 11, 5, 4], [13, 11, 3, 4]]) { p(x, y, tone(c, 0.96 + R() * 0.14), w, h); p(x, y, light, w, 1); p(x, y + h - 1, tone(c, 0.84), w, 1); } }
-  else if (kind === 'bricks') { noise(0.05); for (const y of [0, 8]) { p(0, y, light, 16, 1); p(0, y + 7, dark, 16, 1); } p(7, 0, dark, 1, 8); p(15, 8, dark, 1, 8); }
-  else if (kind === 'tiles') { noise(0.08); for (let r = 0; r < 4; r++) { p(0, r * 4 + 3, tone(c, 1.25), 16); p(r % 2 ? 3 : 7, r * 4, tone(c, 1.25), 1, 3); p(r % 2 ? 11 : 15, r * 4, tone(c, 1.25), 1, 3); } }
+  if (kind === 'planks') for (let r = 0; r < 4; r++) {
+    const base = 0.97 + R() * 0.07, joint = [11, 3, 14, 6][r];
+    for (let y = 0; y < 3; y++) for (let x = 0; x < 16;) { const w = 2 + ((R() * 6) | 0), k = base * [0.9, 0.96, 1, 1, 1.05][(R() * 5) | 0]; for (let i = 0; i < w && x < 16; i++, x++) p(x, r * 4 + y, tone(c, k)); }
+    for (let x = 0; x < 16; x++) p(x, r * 4 + 3, tone(c, 0.72 + R() * 0.08));
+    p(joint, r * 4, tone(c, 0.8), 1, 3);
+  }
+  else if (kind === 'veio') for (let x = 0; x < 16; x++) { const base = 0.94 + R() * 0.12; for (let y = 0; y < 16;) { const h = 3 + ((R() * 8) | 0), k = base * [0.95, 1, 1, 1.04][(R() * 4) | 0]; for (let i = 0; i < h && y < 16; i++, y++) p(x, y, tone(c, k)); } }
+  else if (kind === 'log') { for (let x = 0; x < 16; x++) { const ridge = [1.08, 1, 0.92, 0.78][x % 4]; for (let y = 0; y < 16;) { const h = 2 + ((R() * 5) | 0), k = ridge * (0.92 + R() * 0.2); for (let i = 0; i < h && y < 16; i++, y++) p(x, y, tone(c, k)); } } for (let i = 0; i < 5; i++) p(((R() * 4) | 0) * 4 + 1, (R() * 14) | 0, tone(c, 0.7), 2); }
+  else if (kind === 'cobble') {
+    /* pedras irregulares: cada ponto pertence ao centro mais próximo, e a divisa vira rejunte */
+    const mid = Array.from({ length: 9 }, (_, i) => [(i % 3) * 5.33 + ((i / 3) | 0) * 1.8 + R() * 2, ((i / 3) | 0) * 5.33 + R() * 2, 0.9 + R() * 0.22]), far = (a: number, b: number) => { const d = Math.abs(a - b) % 16; return Math.min(d, 16 - d); };
+    const who = (x: number, y: number) => { const o = mid.map(([a, b], i) => [Math.hypot(far(x, a), far(y, b) * 1.1), i]).sort((a, b) => a[0] - b[0]); return [o[0][1], o[1][0] - o[0][0]]; };
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const [i, gap] = who(x, y), up = who(x, (y + 15) % 16), down = who(x, (y + 1) % 16); p(x, y, tone(c, gap < 0.75 ? 0.62 + R() * 0.08 : mid[i][2] * (up[1] < 0.75 ? 1.14 : down[1] < 0.75 ? 0.86 : 1) * (0.96 + R() * 0.08))); }
+  }
+  else if (kind === 'bricks') { grain(p, c, R, [0.09, 4, 6, 0.45]); for (const y of [0, 8]) { p(0, y, tone(c, 1.13), 16); p(0, y + 6, tone(c, 0.88), 16); p(0, y + 7, tone(c, 0.68), 16); } p(7, 0, tone(c, 0.7), 1, 7); p(8, 1, tone(c, 1.1), 1, 5); p(15, 8, tone(c, 0.7), 1, 7); p(0, 9, tone(c, 1.1), 1, 5); }
+  else if (kind === 'tiles') for (let r = 0; r < 4; r++) for (const x0 of r % 2 ? [4, 12] : [0, 8]) { const k = 0.9 + R() * 0.2; for (let i = 0; i < 8; i++) for (let y = 0; y < 4; y++) p((x0 + i) % 16, r * 4 + y, tone(c, y === 3 || i === 7 ? 1.24 : k * (y === 2 ? 0.88 : 1) * (0.95 + R() * 0.1))); }
   else if (kind === 'polished') { noise(0.03); p(0, 0, light, 16, 1); p(0, 0, light, 1, 16); p(0, 15, dark, 16, 1); p(15, 0, dark, 1, 16); }
   else if (kind === 'wool') { noise(0.05); for (let i = 0; i < 16; i += 4) for (let j = 0; j < 16; j += 4) p((i + (j % 8 ? 2 : 0)) % 16, j, tone(c, 0.965), 2, 1); }
   else if (kind === 'leaves') { g.clearRect(0, 0, 16, 16); for (let i = 0; i < 210; i++) p((R() * 16) | 0, (R() * 16) | 0, tone(c, 0.75 + R() * 0.45), R() < 0.4 ? 2 : 1); }
   else if (kind === 'glass') { p(0, 0, `rgba(${hex(c).join()},.3)`, 16, 16); p(0, 0, light, 16, 1); p(0, 15, tone(c, 0.85), 16, 1); p(0, 0, light, 1, 16); p(15, 0, tone(c, 0.85), 1, 16); for (let i = 0; i < 4; i++) p(3 + i, 6 - i, '#fff'); }
-  else noise(kind === 'smooth' ? 0.025 : 0.09);
+  else if (kind === 'smooth') noise(0.025); else grain(p, c, R, fine);
 }
 const LEAF: Record<string, string> = { spruce: '#4d7a4f', birch: '#6d9a45', cherry: '#e8a9c6', dark_oak: '#3f7a2a', mangrove: '#5c8f2f', pale_oak: '#8c948a', azalea: '#5e7a2c' };
 const FLOWER: Record<string, string> = { dandelion: '#f3c81f', poppy: '#d3271c', blue_orchid: '#2fa6d8', allium: '#b878d8', azure_bluet: '#e8ecf0', cornflower: '#466aeb', lily_of_the_valley: '#f4f4f4', oxeye_daisy: '#eeeeee', red_tulip: '#c0301c', orange_tulip: '#dd7722', white_tulip: '#e2e2e2', pink_tulip: '#e3b3e0' };
-const FACE: Record<string, [string, Pattern]> = { grass_block_top: ['#6fa843', 'noise'], barrel_side: ['#7a5a34', 'planks'], barrel_top: ['#866440', 'planks'], barrel_bottom: ['#735431', 'planks'], pumpkin_side: ['#cf7c1e', 'log'], pumpkin_top: ['#c4771e', 'noise'], melon_side: ['#6f9022', 'log'], melon_top: ['#738f26', 'noise'], hay_block_top: ['#b3932a', 'noise'], dirt_path_top: ['#94793f', 'noise'], dirt_path_side: ['#866043', 'noise'], composter_top: ['#5f3c20', 'noise'], composter_bottom: ['#70472a', 'planks'], composter_compost: ['#5a4326', 'noise'], crafting_table_side: ['#8a6238', 'planks'], furnace_side: ['#7a7a7a', 'polished'], furnace_top: ['#808080', 'polished'], campfire_log: ['#5f4a2c', 'log'], campfire_log_lit: ['#7a4a24', 'log'], note_block: ['#5e3d28', 'polished'], lectern_base: ['#b08f55', 'planks'], lectern_top: ['#b8965b', 'planks'], lectern_sides: ['#a98a52', 'planks'], jukebox_side: ['#6a4632', 'polished'], ladder: ['#7d6237', 'noise'], iron_door_top: ['#c9c9c9', 'polished'], iron_door_bottom: ['#c0c0c0', 'polished'], iron_trapdoor: ['#cacaca', 'polished'], bed_down: ['#b08f55', 'planks'] };
+/* flores: desenho, x e y do canto. a cor da flor é "a", clara "b", escura "c" */
+const BLOOM: Record<string, [string, number, number]> = {
+  dandelion: ['.bab./babab/ababa/cabac/.cac.', 5, 5], poppy: ['.aba.a./aabaaaa/abaddac/aaaddac/.caaac./..ccc..', 4, 4], tulip: ['a.b.a/abbaa/abaac/abaac/.aac.', 5, 4],
+  cornflower: ['b.a.b/.aba./aacaa/.aca./a.c.a', 5, 4], blue_orchid: ['.b...b./bab.bab/.a.b.a./.hbab../..ha.b./.bahbab/..a..a.', 4, 1], allium: ['..bab../.babab./babacab/abacaba/bacabac/.cacac./..cac..', 4, 1],
+  azure_bluet: ['.b...../bob..b./.b..bob/...b.b./.bbob../bob.b../.b.....', 4, 4], lily_of_the_valley: ['..hh.../.h..h../bb..bb./bb.h.bb/..bb.../..bb...', 4, 4], oxeye_daisy: ['.b.b.b./..bbb../bboooab/.boooa./abooobb/..bba../.b.a.b.', 4, 3],
+};
+const FACE: Record<string, [string, Pattern]> = { grass_block_top: ['#5d863b', 'noise'], pumpkin_side: ['#cf7c1e', 'log'], pumpkin_top: ['#c4771e', 'noise'], melon_side: ['#6f9022', 'log'], melon_top: ['#738f26', 'noise'], hay_block_top: ['#b3932a', 'noise'], dirt_path_top: ['#94793f', 'noise'], dirt_path_side: ['#866043', 'noise'], composter_top: ['#5f3c20', 'noise'], composter_bottom: ['#70472a', 'planks'], composter_compost: ['#5a4326', 'noise'], crafting_table_side: ['#8a6238', 'planks'], furnace_side: ['#7a7a7a', 'polished'], furnace_top: ['#808080', 'polished'], campfire_log: ['#5f4a2c', 'log'], campfire_log_lit: ['#7a4a24', 'log'], note_block: ['#5e3d28', 'polished'], lectern_base: ['#b08f55', 'planks'], lectern_top: ['#b8965b', 'planks'], lectern_sides: ['#a98a52', 'planks'], jukebox_side: ['#6a4632', 'polished'], ladder: ['#7d6237', 'noise'], iron_door_top: ['#c9c9c9', 'polished'], iron_door_bottom: ['#c0c0c0', 'polished'], iron_trapdoor: ['#cacaca', 'polished'], bed_down: ['#b08f55', 'planks'] };
 
 function paint(name: string): HTMLCanvasElement {
   const R = seeded(name);
   return canvas((p, g) => {
-    const use = (k: Pattern, c: string) => pattern(k, c, p, g, R); let m: RegExpExecArray | null;
+    const use = (k: Kind, c: string) => pattern(k, c, p, g, R, GRAIN[name]); let m: RegExpExecArray | null;
     if (FACE[name]) return use(FACE[name][1], FACE[name][0]);
     if (MATS[name]) return use(MATS[name][2], MATS[name][1]);
     if ((m = /^(.+)_planks$/.exec(name))) return use('planks', WOODS[m[1]]?.[1] ?? '#b08f55');
     if ((m = /^(stripped_)?(.+?)_(?:log|stem|block)(_top)?$/.exec(name)) && WOODS[m[2]]) {
       const [, wood, bark] = WOODS[m[2]];
-      if (!m[3]) return use(m[1] ? 'smooth' : 'log', m[1] ? wood : bark);
+      if (!m[3]) return use(m[1] ? 'veio' : 'log', m[1] ? wood : bark);
       p(0, 0, m[1] ? tone(wood, 0.95) : bark, 16, 16); [1, 3, 4, 6, 7].forEach((i, k) => p(i, i, tone(wood, k % 2 ? 0.86 : 1.06), 16 - 2 * i, 16 - 2 * i)); return;
     }
     if (name === 'vine') { use('leaves', '#4f8a2c'); for (let i = 0; i < 22; i++) g.clearRect((R() * 15) | 0, (R() * 15) | 0, 2, 2); return; }
@@ -45,29 +78,55 @@ function paint(name: string): HTMLCanvasElement {
     if ((m = /^(.+)_(wool|concrete|concrete_powder|terracotta)$/.exec(name)) && COLORS[m[1]]) return use(m[2] === 'wool' ? 'wool' : m[2] === 'concrete_powder' ? 'noise' : 'smooth', m[2] === 'terracotta' ? COLORS[m[1]][2].replace(/^#(..)(..)(..)$/, (_, r, gg, b) => '#' + [[r, 152], [gg, 94], [b, 67]].map(([v, t]) => Math.round((parseInt(v as string, 16) + (t as number)) / 2).toString(16).padStart(2, '0')).join('')) : COLORS[m[1]][2]);
     if ((m = /^(.+)_bed_(head|foot)_(up|east|west|south)$/.exec(name))) { use('wool', COLORS[m[1]]?.[2] ?? '#a02722'); if (m[2] === 'head' && m[3] === 'up') p(1, 0, '#eef0f0', 14, 7); p(0, 13, '#8a6f42', 16, 3); return; }
     if (name === 'bed_head_north') { use('wool', '#e0e3e3'); p(0, 13, '#8a6f42', 16, 3); return; }
-    if ((m = /^(.+)_(door_top|door_bottom|trapdoor)$/.exec(name))) { const c = WOODS[m[1]]?.[1] ?? '#b08f55'; use('planks', c); const d = tone(c, 0.62); p(0, 0, d, 16, 1); p(0, 0, d, 1, 16); p(15, 0, d, 1, 16); p(0, 15, d, 16, 1); if (name === 'oak_trapdoor') { for (const x of [3, 9]) for (const y of [3, 9]) g.clearRect(x, y, 4, 4); } else if (m[2] === 'trapdoor') { p(1, 4, tone(c, 0.8), 14, 1); p(1, 11, tone(c, 0.8), 14, 1); } else { p(7, 1, d, 1, 14); if (m[2] === 'door_bottom') p(12, 1, '#d8d8d8', 2, 2); else p(3, 3, tone(c, 0.5), 3, 4), p(9, 3, tone(c, 0.5), 3, 4); } return; }
-    if (FLOWER[name]) { p(7, 8, '#3f7a2a', 1, 8); p(8, 12, '#3f7a2a', 2, 1); p(5, 4, FLOWER[name], 6, 4); p(6, 3, tone(FLOWER[name], 1.2), 4, 1); p(7, 5, tone(FLOWER[name], 0.6), 2, 2); return; }
+    if ((m = /^(.+)_(door_top|door_bottom|trapdoor)$/.exec(name))) {
+      const c = WOODS[m[1]]?.[1] ?? '#b08f55', d = tone(c, 0.62), rim = () => { p(0, 0, d, 16); p(0, 15, d, 16); p(0, 0, d, 1, 16); p(15, 0, d, 1, 16); };
+      if (m[2] === 'trapdoor') {
+        use('planks', c); rim(); p(1, 1, tone(c, 1.1), 14); p(1, 14, tone(c, 0.8), 14);
+        if (name === 'oak_trapdoor') { for (const x of [3, 9]) for (const y of [3, 9]) { p(x - 1, y - 1, tone(c, 0.75), 6, 6); g.clearRect(x, y, 4, 4); } }
+        else for (const y of [3, 11]) { p(1, y, tone(c, 1.08), 14, 2); p(1, y + 2, tone(c, 0.7), 14); for (const x of [2, 13]) p(x, y, '#4a4a4c'); }
+        return;
+      }
+      const top = m[2] === 'door_top', iron = '#46474b', shine = '#77797f';
+      use('veio', c); for (const x of [4, 8, 12]) p(x, 0, tone(c, 0.74), 1, 16);
+      p(0, 0, d, 1, 16); p(15, 0, d, 1, 16); p(1, 0, tone(c, 1.1), 1, 16); p(0, top ? 0 : 15, d, 16);
+      const y = top ? 3 : 10; p(1, y, iron, 9, 2); p(1, y, shine, 8); p(10, y, iron); p(2, y, '#a4a6ab'); p(6, y, '#a4a6ab');
+      if (top) { p(6, 7, d, 5, 5); p(7, 8, '#a9cfdd', 3, 3); p(7, 8, '#d5edf5', 2); p(8, 8, tone(c, 0.7), 1, 3); } else { p(12, 1, iron, 2, 4); p(12, 2, '#c4c6ca', 2); p(13, 3, '#8e9096'); }
+      return;
+    }
+    if (FLOWER[name]) {
+      const c = FLOWER[name], pal = { a: c, b: tone(c, 1.35), c: tone(c, 0.72), o: '#e9b52c', d: '#3a2a18', g: '#3f7a2a', h: '#5b9a3a', w: '#f6f7f4' };
+      const [rows, x, y] = BLOOM[name] ?? BLOOM.tulip; p(7, y + 3, pal.g, 1, 13 - y); p(8, y + 5, '#2f6322', 1, 11 - y); sprite(p, 'h...h/hg.gh/.ggg.', pal, 5, 12); sprite(p, rows, pal, x, y); return;
+    }
     switch (name) {
-      case 'short_grass': case 'fern': case 'sugar_cane': for (let x = 1; x < 16; x += 2) { const h = name === 'sugar_cane' ? 16 : 6 + ((R() * 8) | 0); p(x, 16 - h, R() < 0.5 ? '#6fa843' : '#7fb653', 1, h); } return;
+      case 'sugar_cane': for (const x of [2, 7, 12]) for (let y = 0; y < 16; y++) { p(x, y, y % 5 === x % 5 ? '#5f8a3c' : '#8fbf62', 2); p(x + 1, y, '#79a94f'); } return;
+      case 'fern': for (const [x0, h, lean] of [[7, 14, 0], [6, 11, -0.45], [9, 11, 0.45], [5, 7, -0.8], [10, 7, 0.8]]) for (let y = 0; y < h; y++) { const x = Math.round(x0 + lean * y), w = y < 2 ? 0 : Math.min(2, ((h - y) / 3) | 0), c = lean ? '#4d7431' : '#5f8d3b'; p(x, 15 - y, c); if (y % 2 && w) { p(x - w, 16 - y, tone(c, 1.12), w); p(x + 1, 16 - y, tone(c, 0.88), w); } } return;
+      case 'short_grass': for (let i = 0; i < 10; i++) { let x = 1 + i * 1.45; const h = 5 + ((R() * 8) | 0), lean = (R() - 0.5) * 0.5, c = ['#4d7431', '#5b8639', '#6c9a45'][(R() * 3) | 0]; for (let y = 0; y < h; y++, x += lean * (y / h) * 2) { p(Math.max(0, Math.min(15, Math.round(x))), 15 - y, y > h - 3 ? tone(c, 1.14) : c); } } return;
       case 'dead_bush': for (let i = 0; i < 26; i++) p((3 + R() * 10) | 0, (4 + R() * 12) | 0, '#8a6a34', 2, 1); return;
-      case 'sweet_berry_bush_stage3': case 'oak_sapling': for (let i = 0; i < 90; i++) { const y = (4 + R() * 12) | 0; p((2 + R() * 11) | 0, y, R() < 0.5 ? '#2f6a35' : '#3b7d40', 2, 1); } if (name[0] === 's') for (let i = 0; i < 7; i++) p((3 + R() * 10) | 0, (5 + R() * 8) | 0, '#d3271c', 2, 2); return;
+      case 'sweet_berry_bush_stage3': case 'oak_sapling': {
+        const berry = name[0] === 's', G = berry ? ['#28502c', '#356a38', '#478449'] : ['#3c6a24', '#4f8630', '#67a23f']; p(7, 10, '#5b4326', 2, 6);
+        for (let y = 3; y < 15; y++) for (let x = 1; x < 15; x++) if (Math.hypot((x - 7.5) / 6.8, (y - 8.5) / 5.8) < 0.72 + R() * 0.42) p(x, y, G[(R() * 3) | 0]);
+        if (berry) for (const [x, y] of [[3, 6], [9, 5], [6, 9], [11, 9], [4, 12], [9, 12]]) { p(x, y, '#b3201c', 2, 2); p(x, y, '#ef6a5a'); } return;
+      }
       case 'brown_mushroom': case 'red_mushroom': p(7, 10, '#e4dccf', 2, 6); p(4, 7, name[0] === 'r' ? '#d3271c' : '#9a7557', 8, 3); return;
-      case 'wheat_stage7': case 'carrots_stage3': case 'potatoes_stage3': case 'beetroots_stage3': for (const x of [2, 5, 8, 11, 14]) { p(x, 5, '#8a9a34', 1, 11); p(x - 1, 2, name[0] === 'w' ? '#d9b84a' : '#4a8a31', 2, 6); } return;
+      case 'wheat_stage7': for (let x = 0; x < 16; x++) { const y0 = 1 + ((R() * 4) | 0); if (x % 4 === 3 && R() < 0.6) continue; for (let y = y0; y < 16; y++) p(x, y, y < y0 + 6 ? ['#e2c766', '#cfae48', '#b8943a'][(y + x) % 3] : y > 12 ? ['#7f7a33', '#96893a'][x % 2] : ['#b39a42', '#9c8538'][(R() * 2) | 0]); } return;
+      case 'carrots_stage3': case 'potatoes_stage3': case 'beetroots_stage3': { const c = name[0] === 'b' ? '#a3303a' : '#3f7a2a'; for (const x of [2, 7, 12]) { p(x, 7, c, 1, 9); p(x + 1, 9, c, 1, 7); for (let i = 0; i < 14; i++) p(Math.max(0, x - 2 + ((R() * 6) | 0)), 4 + ((R() * 8) | 0), ['#3f7a2a', '#559638', '#6cb04a'][(R() * 3) | 0]); p(x, 14, name[0] === 'c' ? '#e8842a' : name[0] === 'p' ? '#c9a55a' : '#8f2433', 2, 2); } return; }
       case 'water_still': use('noise', '#3566d6'); g.globalCompositeOperation = 'destination-in'; p(0, 0, 'rgba(0,0,0,.75)', 16, 16); return;
       case 'farmland_moist': for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p(x, y, tone(y % 4 < 2 ? '#3f2412' : '#54331b', 0.95 + R() * 0.12)); return;
-      case 'grass_block_side': use('noise', '#866043'); for (let x = 0; x < 16; x++) p(x, 0, '#6fa843', 1, 2 + ((R() * 3) | 0)); return;
+      case 'grass_block_side': pattern('noise', '#866043', p, g, R, GRAIN.dirt); for (let x = 0; x < 16; x++) { const h = 2 + ((R() * 3.4) | 0); for (let y = 0; y < h; y++) p(x, y, tone('#5d863b', y === h - 1 ? 0.76 : 0.9 + R() * 0.2)); } return;
+      case 'barrel_side': use('veio', '#7a5a34'); for (const x of [0, 3, 7, 11, 15]) p(x, 0, '#4f3819', 1, 16); for (const y of [2, 12]) { p(0, y, '#5c5e63', 16, 2); p(0, y, '#8a8d93', 16); for (const x of [1, 9]) p(x, y + 1, '#3d3e42'); } p(0, 0, '#5d4424', 16); p(0, 15, '#4a3417', 16); return;
+      case 'barrel_top': case 'barrel_bottom': use('planks', '#866440'); p(0, 0, '#5d4424', 16, 2); p(0, 14, '#5d4424', 16, 2); p(0, 0, '#5d4424', 2, 16); p(14, 0, '#5d4424', 2, 16); p(1, 1, '#8a6a40', 14); p(1, 1, '#8a6a40', 1, 14); if (name === 'barrel_top') { p(6, 6, '#3b2912', 4, 4); p(7, 7, '#1f1509', 2, 2); } return;
       case 'bookshelf': use('planks', '#b08f55'); for (const y of [2, 9]) { p(1, y, '#3a2613', 14, 5); for (let x = 1; x < 15; x += 2) p(x, y, ['#a33', '#37629b', '#4a7a3a', '#b98a2e', '#6c3f86'][(R() * 5) | 0], 2, 5); } return;
       case 'crafting_table_top': case 'cartography_table_top': case 'fletching_table_top': case 'smithing_table_top': case 'loom_top': use('planks', '#a9794a'); p(0, 0, '#5d4020', 16, 1); p(0, 0, '#5d4020', 1, 16); p(15, 0, '#5d4020', 1, 16); p(0, 15, '#5d4020', 16, 1); p(5, 2, '#7d5a30', 1, 12); p(10, 2, '#7d5a30', 1, 12); p(2, 5, '#7d5a30', 12, 1); p(2, 10, '#7d5a30', 12, 1); return;
       case 'lectern_front': use('planks', '#a98a52'); for (const [x, y] of [[5, 5], [5, 9]]) { p(x - 1, y - 1, '#3a2613', 8, 4); ['#a33', '#37629b', '#4a7a3a'].forEach((k, i) => p(x + i * 2, y - 1, k, 2, 3)); } return;
       case 'crafting_table_front': use('planks', '#8a6238'); p(4, 4, '#9a9a9a', 2, 7); p(9, 4, '#4a3018', 4, 2); p(10, 6, '#9a9a9a', 2, 6); return;
       case 'furnace_front': case 'smoker_front': case 'blast_furnace_front': use('polished', '#7a7a7a'); p(3, 3, '#3c3c3c', 10, 3); p(3, 9, '#222', 10, 5); return;
-      case 'hay_block_side': use('log', '#c9a51f'); p(0, 3, '#a5451e', 16, 1); p(0, 12, '#a5451e', 16, 1); return;
+      case 'hay_block_side': use('veio', '#c4a233'); for (let i = 0; i < 34; i++) p((R() * 16) | 0, (R() * 14) | 0, R() < 0.5 ? '#a18222' : '#dcc05a', 1, 2); for (const y of [3, 11]) { p(0, y, '#a5451e', 16, 2); p(0, y + 1, '#7f3214', 16); } return;
       case 'composter_side': use('noise', '#7b4f2a'); for (const y of [0, 5, 10, 15]) p(0, y, '#9a6a3c', 16, 1); return;
       case 'carved_pumpkin': case 'jack_o_lantern': { use('log', '#cf7c1e'); const c = name[0] === 'j' ? '#ffe27a' : '#3a1d05'; p(3, 4, c, 3, 3); p(10, 4, c, 3, 3); p(3, 10, c, 10, 3); p(5, 10, '#cf7c1e', 2, 1); p(9, 12, '#cf7c1e', 2, 1); return; }
       case 'chest_front': case 'chest_side': case 'chest_top': use('smooth', '#a5722c'); p(1, 2, '#3f2a10', 14, 1); p(1, 2, '#3f2a10', 1, 14); p(14, 2, '#3f2a10', 1, 14); p(1, 15, '#3f2a10', 14, 1); if (name !== 'chest_top') p(1, 6, '#3f2a10', 14, 1); if (name === 'chest_front') p(7, 5, '#d8d8d8', 2, 4); return;
       case 'lantern': case 'soul_lantern': { const c = name[0] === 's' ? '#7fe3ea' : '#ffb648'; p(0, 2, '#3b4150', 6, 13); p(1, 3, c, 4, 5); p(2, 4, '#fff1c0', 2, 3); p(1, 0, '#474e60', 4, 2); p(1, 10, '#474e60', 4, 4); p(11, 1, '#474e60', 3, 11); return; }
       case 'torch': p(7, 6, '#ffd34d', 2, 2); p(7, 8, '#7d6237', 2, 8); return;
-      case 'campfire_fire': [[7, 2], [6, 4], [9, 5], [5, 7], [7, 7], [10, 8], [4, 10], [8, 10], [6, 12], [10, 12]].forEach(([x, y]) => p(x, y, '#ff7a1a', 3, 4)); p(6, 9, '#ffd34d', 4, 6); p(7, 7, '#ffe9a3', 2, 6); return;
+      case 'campfire_fire': [2, 4, 7, 9, 8, 12, 15, 13, 11, 14, 10, 7, 8, 5, 3].forEach((h, x) => { for (let y = 0; y < h; y++) { const k = y / h + Math.abs(x - 7) / 11; p(x, 15 - y, k < 0.42 ? '#fff0b0' : k < 0.72 ? '#ffc93f' : k < 1.02 ? '#fb8f22' : '#de5716'); } }); p(4, 2, '#fb8f22', 1, 2); p(10, 0, '#de5716'); return;
       case 'iron_bars': case 'iron_chain': for (const x of [1, 5, 7, 8, 10, 14]) p(x, 0, '#8d9094', 1, 16); p(0, 3, '#777a7e', 16, 1); p(0, 12, '#777a7e', 16, 1); return;
       case 'flower_pot': use('smooth', '#8a4a36'); return;
     }
