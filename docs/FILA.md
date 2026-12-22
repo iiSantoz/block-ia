@@ -14,7 +14,7 @@ https://www.youtube.com/playlist?list=PLJ5BtGlxsh7mhu2nZfK7Fty37habL_r9m (34 ví
 | Nº | Estado | Construção | Canal | Duração | Vídeo | Observações |
 |---|---|---|---|---|---|---|
 | 1 | pronta | Casa de fazendeiro | SheraNom | 13:06 | https://www.youtube.com/watch?v=WLNoQNabowM | Miolo do telhado e jardim aproximados; interior simplificado |
-| 2 | falta | Casa de vila japonesa | Cortezerino | 25:22 | https://www.youtube.com/watch?v=PBDFe8ItpEk | |
+| 2 | pronta | Casa de vila japonesa | Cortezerino | 25:22 | https://www.youtube.com/watch?v=PBDFe8ItpEk | Encaixes do telhado cruzado e interior aproximados |
 | 3 | falta | Casas pequenas 7 e 8 | Peachester | 8:10 | https://www.youtube.com/watch?v=oZ1sC-WolrE | |
 | 4 | falta | Vila das planícies 1 | PinguCrafts | 52:06 | https://www.youtube.com/watch?v=hfhDuqoV-6c | |
 | 5 | falta | Casa do cartógrafo | ItsMarloe | 17:13 | https://www.youtube.com/watch?v=QhHmDZB4oyA | |
