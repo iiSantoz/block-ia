@@ -57,7 +57,7 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 | 33 | pronta | Casa do pastor | ItsMarloe | 14:41 | https://www.youtube.com/watch?v=YWsnUTvFpYI | Traçado exato do cercado e interior aproximados |
 | 34 | pronta | Casa do açougueiro | ItsMarloe | 23:02 | https://www.youtube.com/watch?v=AcSAxyDfPo4 | Fundos do açougue, sótão e interior aproximados |
 | 35 | pronta | Casa do coureiro | ItsMarloe | 17:31 | https://www.youtube.com/watch?v=0JQn74UIh70 | Curva do telhado, lado esquerdo e interior aproximados |
-| 36 | falta | Casa do armeiro | ItsMarloe | 16:15 | https://www.youtube.com/watch?v=kvieZFq3nGc | |
+| 36 | pronta | Casa do armeiro | ItsMarloe | 16:15 | https://www.youtube.com/watch?v=kvieZFq3nGc | Pontas do telhado, cobertura de pedra e fundos aproximados |
 | 37 | falta | Casa do flecheiro | ItsMarloe | 16:29 | https://www.youtube.com/watch?v=nW07D4eQ1qM | |
 | 38 | falta | Casa do pedreiro | ItsMarloe | 19:25 | https://www.youtube.com/watch?v=SwPbTfGCmeY | |
 | 39 | falta | Casa do ferreiro de ferramentas | ItsMarloe | 18:09 | https://www.youtube.com/watch?v=KtAgUAG5LEY | |
