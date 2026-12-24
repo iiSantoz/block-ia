@@ -18,6 +18,8 @@ export const Icon = ({ id }: { id: string }) => <img className="icon" src={iconU
 function Blocks({ blocks }: { blocks: Block[] }) { return <ul className="blocks">{countBlocks(blocks).map(([id, n]) => <li key={id}><Icon id={id} /><span>{nameOf(id)}</span><b>{n}</b></li>)}</ul>; }
 
 /** numa etapa feita dentro da casa, esconde o que cobre e a parede da frente */
+/** o que já existe na etapa; a grama que só vai ser trocada mais tarde ainda aparece como grama */
+const built = (blocks: Block[], step: number, lawn: { g: number; from: number } | null) => blocks.flatMap(b => (b.s <= step ? [b] : lawn && b.y === lawn.g && step >= lawn.from ? [{ ...b, b: 'grass_block[natural=true]', s: lawn.from }] : []));
 function hiderFor(blocks: Block[], s: number): ((b: Block) => boolean) | null {
   const mine = blocks.filter(b => b.s === s), tops = new Map<string, number>(); for (const b of blocks) if (b.s < s) { const k = `${b.x},${b.z}`; tops.set(k, Math.max(tops.get(k) ?? -1, b.y)); }
   const under = mine.filter(b => (tops.get(`${b.x},${b.z}`) ?? -1) > b.y + 1).length; if (under < mine.length * 0.6) return null;
@@ -32,10 +34,16 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
   useEffect(() => { panel.current?.scrollTo(0, 0); setCursor(null); }, [tab]);
   useEffect(() => { document.title = `${p.title} no Block IA`; return () => { document.title = 'Block IA: construções de Minecraft bloco por bloco'; }; }, [p.title]);
   const hide = useMemo(() => (tab === 'passos' ? hiderFor(p.blocks, step) : null), [tab, step, p.blocks]);
-  const view = useMemo(() => tab === 'casa' ? p.blocks.filter(b => b.y <= cut) : tab === 'camadas' ? p.blocks.filter(b => (only ? b.y === layer : b.y <= layer)) : tab === 'passos' ? p.blocks.filter(b => b.s <= step && !hide?.(b)) : p.blocks, [tab, p.blocks, cut, layer, only, step, hide]);
+  /* farm no subsolo: as etapas da máquina miram a sala, as da casa mostram só o que está da grama para cima */
+  const under = useMemo(() => { if (p.ground !== 'pedra') return null; const lawn = p.blocks.filter(b => b.b.startsWith('grass_block')), g = Math.max(0, ...lawn.map(b => b.y)); return g ? { g, from: Math.min(...lawn.map(b => b.s)), ext: extentOf(p.blocks.filter(b => b.y < g - 1)) } : null; }, [p.blocks, p.ground]);
+  const above = useMemo(() => { if (!under || tab !== 'passos') return false; const mine = p.blocks.filter(b => b.s === step); return mine.length > 0 && mine.every(b => b.y >= under.g); }, [under, tab, step, p.blocks]);
+  const view = useMemo(() => tab === 'casa' ? p.blocks.filter(b => b.y <= cut) : tab === 'camadas' ? p.blocks.filter(b => (only ? b.y === layer : b.y <= layer)) : tab === 'passos' ? built(p.blocks, step, under).filter(b => !hide?.(b) && (!above || b.y >= under!.g - 1)) : p.blocks, [tab, p.blocks, cut, layer, only, step, hide, above, under]);
   /* nas etapas e camadas, a câmera mira só a altura já construída */
-  const seen = useMemo(() => (tab === 'passos' || tab === 'camadas' ? { min: ext.min, max: [ext.max[0], Math.max(4, ...view.map(b => b.y)), ext.max[2]] as [number, number, number] } : ext), [tab, view, ext]);
-  const options = useMemo<ShowOptions>(() => ({ extent: seen, sea: p.ground === 'agua', rock: p.ground === 'pedra', ground: !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [seen, tab, only, layer, step, p.ground]);
+  const seen = useMemo(() => {
+    if (tab !== 'passos' && tab !== 'camadas') return ext; if (above) { const e = extentOf(view.filter(b => !/natural=true/.test(b.b))); return { min: [e.min[0], under!.g - 1, e.min[2]] as [number, number, number], max: e.max }; }
+    const high = Math.max(4, ...view.map(b => b.y)), e = under && high < under.g ? under.ext : ext; return { min: e.min, max: [e.max[0], high, e.max[2]] as [number, number, number] };
+  }, [tab, view, ext, above, under]);
+  const options = useMemo<ShowOptions>(() => ({ extent: seen, sea: p.ground === 'agua', rock: p.ground === 'pedra', ground: !above && !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [seen, tab, only, layer, step, p.ground, above]);
   const change = (blocks: Block[], remember = true) => {
     if (remember) { undo.current.push(p.blocks); if (undo.current.length > 100) undo.current.shift(); }
     /* exemplos e links viram uma cópia sua na primeira mudança */

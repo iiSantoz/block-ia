@@ -67,4 +67,4 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 
 | Estado | Farm | Canal | Vídeo | Observações |
 |---|---|---|---|---|
-| pronta | Farm automática de árvores | armun | https://www.youtube.com/watch?v=WNZx4N-0D68 | Só a máquina (até 22:30). A serraria decorativa de cima, do resto do vídeo, não foi feita. A contagem bate com a lista do vídeo, menos 1 vidro. Fontes de água da base e da fenda deduzidas; não testada no jogo |
+| pronta | Farm automática de árvores | armun | https://www.youtube.com/watch?v=WNZx4N-0D68 | Completa: máquina (parte 1), serraria e quintal (parte 2: https://www.youtube.com/watch?v=afOBPzVKd7k). A contagem da máquina bate com a lista do vídeo, menos 1 vidro. A da casa fica a poucas peças da lista, que o próprio autor diz ter falhas; as 14 lajes de abeto e 4 portões da lista não foram achados no vídeo. Deduzidos: fontes de água da base e da fenda, folhas, lanternas de dentro e o quintal. Não testada no jogo |

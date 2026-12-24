@@ -37,6 +37,8 @@ const PROPS: Record<string, [string, (x: boolean) => Box[]]> = {
   anvil: ['gray_concrete', x => [box(2, 0, 2, 14, 4, 14, 'gray_concrete'), x ? box(4, 4, 6, 12, 10, 10, 'gray_concrete') : box(6, 4, 4, 10, 10, 12, 'gray_concrete'), x ? box(0, 10, 3, 16, 16, 13, 'gray_concrete') : box(3, 10, 0, 13, 16, 16, 'gray_concrete')]],
   stonecutter: ['smooth_stone', x => [box(0, 0, 0, 16, 9, 16, ['stone_bricks', 'stone_bricks', 'stone_bricks', 'stone_bricks', 'smooth_stone', 'smooth_stone']), x ? box(1, 9, 7.5, 15, 15, 8.5, 'iron_block') : box(7.5, 9, 1, 8.5, 15, 15, 'iron_block')]],
   grindstone: ['smooth_stone', x => (x ? [box(2, 0, 6, 4, 10, 10, 'dark_oak_planks'), box(12, 0, 6, 14, 10, 10, 'dark_oak_planks'), box(4, 4, 2, 12, 16, 14, 'smooth_stone')] : [box(6, 0, 2, 10, 10, 4, 'dark_oak_planks'), box(6, 0, 12, 10, 10, 14, 'dark_oak_planks'), box(2, 4, 4, 14, 16, 12, 'smooth_stone')])],
+  flowering_azalea: ['flowering_azalea_leaves', () => [box(7, 0, 7, 9, 6, 9, 'spruce_log'), box(0, 6, 0, 16, 16, 16, 'flowering_azalea_leaves')]],
+  potted_flowering_azalea_bush: ['flowering_azalea_leaves', () => [box(5, 0, 5, 11, 6, 11, 'flower_pot'), box(7, 6, 7, 9, 8, 9, 'spruce_log'), box(3, 8, 3, 13, 16, 13, 'flowering_azalea_leaves')]],
   cauldron: ['gray_concrete', () => [box(0, 3, 0, 2, 16, 16, 'gray_concrete'), box(14, 3, 0, 16, 16, 16, 'gray_concrete'), box(2, 3, 0, 14, 16, 2, 'gray_concrete'), box(2, 3, 14, 14, 16, 16, 'gray_concrete'), box(2, 3, 2, 14, 4, 14, 'gray_concrete'), box(2, 11, 2, 14, 12, 14, 'water_still'), ...[[0, 0], [12, 0], [0, 12], [12, 12]].map(([a, b]) => box(a, 0, b, a + 4, 3, b + 4, 'gray_concrete'))]],
   bell: ['gold_block', () => [box(5, 6, 5, 11, 13, 11, 'gold_block'), box(4, 4, 4, 12, 6, 12, 'gold_block'), box(7, 13, 7, 9, 16, 9, 'dark_oak_planks')]],
   scaffolding: ['bamboo_planks', () => [box(0, 14, 0, 16, 16, 16, 'bamboo_planks'), ...[[0, 0], [14, 0], [0, 14], [14, 14]].map(([a, b]) => box(a, 0, b, a + 2, 14, b + 2, 'bamboo_planks'))]],
@@ -46,7 +48,7 @@ const FRONT: Record<string, [string, string, string, string, string]> = {
   piston: ['piston_top', 'piston_bottom', 'piston_side', 'piston_side', 'piston_top'], sticky_piston: ['piston_top_sticky', 'piston_bottom', 'piston_side', 'piston_side', 'piston_top_sticky'],
   observer: ['observer_front', 'observer_back', 'observer_side', 'observer_top', 'observer_front'], dispenser: ['dispenser_front', 'furnace_side', 'furnace_side', 'furnace_top', 'dispenser_front_vertical'], dropper: ['dropper_front', 'furnace_side', 'furnace_side', 'furnace_top', 'dropper_front_vertical'],
 };
-const PART: Record<string, string> = { redstone_wire: 'icone_po', repeater: 'icone_repetidor', comparator: 'icone_comparador', redstone_torch: 'redstone_torch', redstone_wall_torch: 'redstone_torch', lever: 'icone_alavanca', hopper: 'icone_funil', oak_wall_sign: 'icone_placa' };
+const PART: Record<string, string> = { redstone_wire: 'icone_po', repeater: 'icone_repetidor', comparator: 'icone_comparador', redstone_torch: 'redstone_torch', redstone_wall_torch: 'redstone_torch', lever: 'icone_alavanca', hopper: 'icone_funil', oak_wall_sign: 'icone_placa', item_frame: 'icone_moldura', rail: 'rail' };
 /* giro da textura do lado para o topo dela apontar para a frente, nas faces +x -x +z -z cima baixo */
 const SPIN: Record<string, number[]> = { up: [0, 0, 0, 0, 0, 0], down: [180, 180, 180, 180, 0, 0], east: [0, 0, 90, 270, 90, 90], west: [0, 0, 270, 90, 270, 270], south: [270, 90, 0, 0, 180, 0], north: [90, 270, 0, 0, 0, 180] };
 function pointed(id: string, f = 'up'): Box[] {
@@ -54,7 +56,7 @@ function pointed(id: string, f = 'up'): Box[] {
   return [box(0, 0, 0, 16, 16, 16, [0, 1, 2, 3, 4, 5].map(k => { if (k === at) return upright ? tall : front; if (k === (at ^ 1)) return upright && !turns ? cap : back; const t = !upright && k > 3 ? cap : upright && !turns ? cap : side, r = turns ? SPIN[f][k] : 0; return r ? `${t}@${r}` : t; }))];
 }
 /** gira caixas em volta do centro, de 90 em 90 graus; a 1ª posição olha para o norte */
-const spun = (o: Box[], dir: string): Box[] => { const n = ['north', 'east', 'south', 'west'].indexOf(dir); for (let i = 0; i < n; i++) o = o.map(({ a, b, t }) => ({ a: [1 - b[2], a[1], a[0]], b: [1 - a[2], b[1], b[0]], t: [t[3], t[2], t[0], t[1], t[4], t[5]] })); return n > 0 ? o.map(q => ({ ...q, t: q.t.map((t, k) => (k === 4 && /^(repeater|comparator)/.test(t) ? `${t}@${n * 90}` : t)) })) : o; };
+const spun = (o: Box[], dir: string): Box[] => { const n = ['north', 'east', 'south', 'west'].indexOf(dir); for (let i = 0; i < n; i++) o = o.map(({ a, b, t }) => ({ a: [1 - b[2], a[1], a[0]], b: [1 - a[2], b[1], b[0]], t: [t[3], t[2], t[0], t[1], t[4], t[5]], uv: o[0].uv })); return n > 0 ? o.map(q => ({ ...q, t: q.t.map((t, k) => (k === 4 && /^(repeater|comparator)/.test(t) ? `${t}@${n * 90}` : t)) })) : o; };
 function redstone(id: string, st: Record<string, string>, near: (dx: number, dz: number) => Info | undefined): Box[] {
   const f = st.facing ?? 'north', R = 'fio_redstone', stick = 'oak_planks', stone = 'cobblestone', tip = 'redstone_block';
   if (id === 'redstone_wire') {
@@ -68,7 +70,14 @@ function redstone(id: string, st: Record<string, string>, near: (dx: number, dz:
   if (id === 'redstone_wall_torch') return spun([box(7, 3, 12, 9, 11, 14, stick), box(7, 11, 12, 9, 13, 14, tip), box(7, 3, 14, 9, 5, 16, stick)], f);
   if (id === 'lever') { const on = st.powered === 'true'; if (st.face === 'ceiling') return spun([box(5, 13, 4, 11, 16, 12, stone), box(7, 5, on ? 9 : 5, 9, 13, on ? 11 : 7, stick)], f); if (st.face === 'floor') return spun([box(5, 0, 4, 11, 3, 12, stone), box(7, 3, on ? 9 : 5, 9, 11, on ? 11 : 7, stick)], f); return spun([box(5, 4, 13, 11, 12, 16, stone), box(7, on ? 4 : 10, 5, 9, on ? 6 : 12, 13, stick)], f); }
   if (id === 'hopper') { const H = 'gray_concrete'; return [box(0, 10, 0, 16, 11, 16, H), box(0, 11, 0, 2, 16, 16, H), box(14, 11, 0, 16, 16, 16, H), box(2, 11, 0, 14, 16, 2, H), box(2, 11, 14, 14, 16, 16, H), box(4, 4, 4, 12, 10, 12, H), ...(DIRS[f] && st.facing ? spun([box(6, 4, 0, 10, 8, 4, H)], f) : [box(6, 0, 6, 10, 4, 10, H)])]; }
+  if (id === 'item_frame') return spun([box(2, 2, 15, 14, 14, 16, 'birch_planks'), box(3, 3, 14.9, 13, 13, 15, ['moldura', 'moldura', 'moldura', st.item ? 'moldura_' + st.item : 'moldura', 'moldura', 'moldura'], Array(6).fill([0, 0, 16, 16]))], f);
   return spun([box(0, 4, 14, 16, 12, 16, 'oak_planks')], f);
+}
+/** metade alta da escada: reta, ou virando canto para fora (outer) e para dentro (inner), como no jogo */
+function corner(shape: string | undefined, dx: number, dz: number): [number, number, number, number][] {
+  const half = (x: number, z: number): [number, number, number, number] => [x > 0 ? 8 : 0, z > 0 ? 8 : 0, x < 0 ? 8 : 16, z < 0 ? 8 : 16], m = /^(inner|outer)_(left|right)$/.exec(shape ?? '');
+  if (!m) return [half(dx, dz)]; const k = m[2] === 'left' ? 1 : -1, sx = dz * k, sz = -dx * k;
+  return m[1] === 'outer' ? [half(dx + sx, dz + sz)] : [half(dx, dz), half(sx - dx, sz - dz)];
 }
 const LINKS: Shape[] = ['pane', 'fence', 'wall', 'gate', 'glass'];
 export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefined): Box[] {
@@ -78,7 +87,11 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
   const edge = (side: string, w: number, y = 0, Y = 16, m = 0) => { const [dx, dz] = DIRS[side] ?? DIRS.north; return box(dx > 0 ? 16 - w : m, y, dz > 0 ? 16 - w : m, dx < 0 ? w : 16 - m, Y, dz < 0 ? w : 16 - m, t); };
   switch (s) {
     case 'log': { const e = mainTexture(id, true), h = t + '@90'; return [box(0, 0, 0, 16, 16, 16, st.axis === 'x' ? [e, e, h, h, h, h] : st.axis === 'z' ? [h, h, e, e, t, t] : [t, t, t, t, e, e])]; }
-    case 'stairs': { const [dx, dz] = DIRS[f] ?? DIRS.north, u = st.half === 'top' ? 8 : 0; return [box(0, u, 0, 16, u + 8, 16, t), box(dx > 0 ? 8 : 0, 8 - u, dz > 0 ? 8 : 0, dx < 0 ? 8 : 16, 16 - u, dz < 0 ? 8 : 16, t), ...(st.waterlogged === 'true' ? [box(dx < 0 ? 8 : 0, 8 - u, dz < 0 ? 8 : 0, dx > 0 ? 8 : 16, 15 - u, dz > 0 ? 8 : 16, 'water_still')] : [])]; }
+    case 'stairs': { const [dx, dz] = DIRS[f] ?? DIRS.north, u = st.half === 'top' ? 8 : 0; return [box(0, u, 0, 16, u + 8, 16, t), ...corner(st.shape, dx, dz).map(([x, z, X, Z]) => box(x, 8 - u, z, X, 16 - u, Z, t)), ...(st.waterlogged === 'true' ? [box(dx < 0 ? 8 : 0, 8 - u, dz < 0 ? 8 : 0, dx > 0 ? 8 : 16, 15 - u, dz > 0 ? 8 : 16, 'water_still')] : [])]; }
+    case 'rail': { const up = /^ascending_(\w+)$/.exec(st.shape ?? '')?.[1], x = st.shape === 'east_west' || up === 'east' || up === 'west', T = x ? 'rail@90' : 'rail';
+      if (!up) return [box(0, 0, 0, 16, 0.6, 16, T)];
+      /* a subida é feita de degraus finos */
+      return Array.from({ length: 16 }, (_, k) => { const y = (up === 'east' || up === 'south' ? k : 15 - k) + 1; return x ? box(k, y - 1, 0, k + 1, y, 16, T, [[0, 0, 16, 1], [0, 0, 16, 1], [k, 0, k + 1, 1], [k, 0, k + 1, 1], [k, 0, k + 1, 16], [k, 0, k + 1, 16]]) : box(0, y - 1, k, 16, y, k + 1, T, [[k, 0, k + 1, 1], [k, 0, k + 1, 1], [0, k, 16, k + 1], [0, k, 16, k + 1], [0, k, 16, k + 1], [0, k, 16, k + 1]]); }); }
     case 'slab': return [st.type === 'double' ? box(0, 0, 0, 16, 16, 16, t) : box(0, st.type === 'top' ? 8 : 0, 0, 16, st.type === 'top' ? 16 : 8, 16, t), ...(st.waterlogged === 'true' && st.type !== 'top' ? [box(0, 8, 0, 16, 14, 16, 'water_still')] : [])];
     case 'trapdoor': return [st.open === 'true' ? edge(OPPOSITE[f] ?? 'south', 3) : st.half === 'top' ? box(0, 13, 0, 16, 16, 16, t) : box(0, 0, 0, 16, 3, 16, t)];
     case 'door': { t.length; const d = edge(OPPOSITE[f] ?? 'south', 3); d.t = all(id + (st.half === 'upper' ? '_top' : '_bottom')); return [d]; }
@@ -111,7 +124,7 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
     case 'pot': return [box(5, 0, 5, 11, 6, 11, 'flower_pot')];
     case 'stand': return [box(2, 0, 2, 14, 1, 14, 'smooth_stone'), box(7, 1, 7, 9, 16, 9, t), box(3, 11, 7, 13, 13, 9, t), box(5, 14, 5, 11, 16, 11, 'brown_wool')];
     case 'lectern': { const w = [0, 1, 2, 3].map(k => (k === FI[OPPOSITE[f] ?? 'north'] ? 'lectern_front' : 'lectern_sides')); return [box(0, 0, 0, 16, 2, 16, [...Array(4).fill('lectern_base'), 'lectern_base', 'oak_planks']), box(4, 2, 4, 12, 13, 12, [...w, 'lectern_top', 'lectern_top']), box(1, 12, 1, 15, 16, 15, 'lectern_top')]; }
-    case 'chain': { const A: UV = [0, 0, 3, 16], B: UV = [3, 0, 6, 16]; return [box(6.5, 0, 8, 9.5, 16, 8, 'iron_chain', [A, A, A, A, A, A]), box(8, 0, 6.5, 8, 16, 9.5, 'iron_chain', [B, B, B, B, B, B])]; }
+    case 'chain': { if (st.axis === 'x' || st.axis === 'z') { const H: UV = [0, 0, 16, 16], c = 'corrente'; return st.axis === 'x' ? [box(0, 6.5, 8, 16, 9.5, 8, c, Array(6).fill(H)), box(0, 8, 6.5, 16, 8, 9.5, c, Array(6).fill(H))] : [box(8, 6.5, 0, 8, 9.5, 16, c, Array(6).fill(H)), box(6.5, 8, 0, 9.5, 8, 16, c + '@90', Array(6).fill(H))]; } const A: UV = [0, 0, 3, 16], B: UV = [3, 0, 6, 16]; return [box(6.5, 0, 8, 9.5, 16, 8, 'iron_chain', [A, A, A, A, A, A]), box(8, 0, 6.5, 8, 16, 9.5, 'iron_chain', [B, B, B, B, B, B])]; }
     case 'prop': return PROPS[id][1](f !== 'east' && f !== 'west');
     case 'cross': case 'crop': return [];
   }

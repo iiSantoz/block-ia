@@ -97,7 +97,9 @@ export class Viewer {
     const grid: (Info | undefined)[] = new Array(nx * ny * nz), all: Block[] = [...list];
     for (const b of list) { const i = idx(b.x, b.y, b.z); if (i >= 0) grid[i] = info(b.b); }
     const pit = new Set(list.filter(b => b.y < 0).map(b => `${b.x},${b.z}`)); /* buraco no chão fica aberto */
-    if (o.ground !== false) for (let x = ox + 1; x < ox + nx - 1; x++) for (let z = oz + 1; z < oz + nz - 1; z++) { const i = idx(x, 0, z); const top = o.sea ? 'water' : o.rock ? 'stone' : 'grass_block'; if (!grid[i] && !pit.has(`${x},${z}`)) { grid[i] = info(top); all.push({ x, y: 0, z, b: top, s: -1 }); } if (o.sea) { const d = idx(x, -1, z); if (d >= 0 && !grid[d]) { grid[d] = info('sand'); all.push({ x, y: -1, z, b: 'sand', s: -1 }); } } }
+    /* no subsolo, o chão de pedra acompanha a sala e não o terreno lá de cima */
+    const low = o.rock ? list.filter(b => b.y <= 2) : [], room = low.length ? extentOf(low) : ext;
+    if (o.ground !== false) for (let x = Math.max(ox + 1, room.min[0] - pad); x < Math.min(ox + nx - 1, room.max[0] + pad + 1); x++) for (let z = Math.max(oz + 1, room.min[2] - pad); z < Math.min(oz + nz - 1, room.max[2] + pad + 1); z++) { const i = idx(x, 0, z); const top = o.sea ? 'water' : o.rock ? 'stone' : 'grass_block'; if (!grid[i] && !pit.has(`${x},${z}`)) { grid[i] = info(top); all.push({ x, y: 0, z, b: top, s: -1 }); } if (o.sea) { const d = idx(x, -1, z); if (d >= 0 && !grid[d]) { grid[d] = info('sand'); all.push({ x, y: -1, z, b: 'sand', s: -1 }); } } }
     const get = (x: number, y: number, z: number) => { const i = idx(x, y, z); return i < 0 ? undefined : grid[i]; }, solid = (x: number, y: number, z: number) => !!get(x, y, z)?.full;
     const light = this.night && !o.focus ? this.flood(list, grid, idx, nx, nz) : null;
     const amb = !this.night ? [1, 1, 1] : o.focus ? [0.86, 0.9, 1] : [0.3, 0.37, 0.6], G = new Map<THREE.MeshBasicMaterial, { p: number[]; u: number[]; c: number[]; i: number[] }>(), edges: number[] = [];

@@ -48,4 +48,6 @@ Modelo de partida: `scripts/navio.mjs`.
 - No `.json`, `farm: true` põe a construção na aba Farms e `ground: 'pedra'` troca a grama por pedra. Coluna com bloco abaixo de y = 0 vira buraco aberto no chão.
 - `natural=true` marca o que já existe no terreno e `water[level=1..8]` é água que escorre: os dois aparecem no 3D, mas ficam fora dos materiais.
 - `facing` de redstone é igual ao do jogo: pistão, ejetor e liberador apontam para lá, o observador olha para lá, repetidor e comparador recebem o sinal de lá.
+- Farm no subsolo com casa em cima: ponha a grama (`grass_block[natural=true]`) em uma etapa só. Nas etapas seguintes o site mostra apenas o que está da grama para cima, e nas anteriores mira a sala da máquina.
+- Telhados que se cruzam: `shape=inner_left`, `inner_right`, `outer_left` e `outer_right` desenham as escadas de canto.
 - Compare a contagem com a lista de materiais do vídeo, como no fim de `scripts/farm-arvores.mjs`. Para achar a posição exata de um bloco, calcule a câmera do quadro a partir de 6 ou mais cantos conhecidos e converta o pixel em coordenada.

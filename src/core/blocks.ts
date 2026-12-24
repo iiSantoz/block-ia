@@ -1,5 +1,5 @@
 export interface BlockState { id: string; st: Record<string, string> }
-export type Shape = 'cube' | 'log' | 'stairs' | 'slab' | 'fence' | 'gate' | 'wall' | 'pane' | 'trapdoor' | 'door' | 'button' | 'plate' | 'lantern' | 'torch' | 'chest' | 'bed' | 'carpet' | 'campfire' | 'cross' | 'crop' | 'low' | 'leaves' | 'glass' | 'water' | 'pot' | 'stand' | 'ladder' | 'chain' | 'lectern' | 'prop' | 'redstone';
+export type Shape = 'cube' | 'log' | 'stairs' | 'slab' | 'fence' | 'gate' | 'wall' | 'pane' | 'trapdoor' | 'door' | 'button' | 'plate' | 'lantern' | 'torch' | 'chest' | 'bed' | 'carpet' | 'campfire' | 'cross' | 'crop' | 'low' | 'leaves' | 'glass' | 'water' | 'pot' | 'stand' | 'ladder' | 'chain' | 'lectern' | 'prop' | 'redstone' | 'rail';
 /** padrão usado para desenhar a textura própria */
 export type Pattern = 'planks' | 'log' | 'cobble' | 'bricks' | 'tiles' | 'noise' | 'polished' | 'wool' | 'smooth' | 'glass' | 'leaves';
 
@@ -51,18 +51,18 @@ export const SPECIAL: Record<string, [string, string, string, string, string?]> 
 };
 const PLANTS: Record<string, string> = {
   short_grass: 'Grama', fern: 'Samambaia', dead_bush: 'Arbusto seco', dandelion: 'Dente-de-leão', poppy: 'Papoula', blue_orchid: 'Orquídea azul', allium: 'Allium', azure_bluet: 'Azulzinha', cornflower: 'Centáurea', lily_of_the_valley: 'Lírio-do-vale', oxeye_daisy: 'Margarida',
-  red_tulip: 'Tulipa vermelha', orange_tulip: 'Tulipa laranja', white_tulip: 'Tulipa branca', pink_tulip: 'Tulipa rosa', sweet_berry_bush: 'Arbusto de frutas doces', brown_mushroom: 'Cogumelo marrom', red_mushroom: 'Cogumelo vermelho', oak_sapling: 'Muda de carvalho', sugar_cane: 'Cana-de-açúcar',
+  red_tulip: 'Tulipa vermelha', orange_tulip: 'Tulipa laranja', white_tulip: 'Tulipa branca', pink_tulip: 'Tulipa rosa', sweet_berry_bush: 'Arbusto de frutas doces', brown_mushroom: 'Cogumelo marrom', red_mushroom: 'Cogumelo vermelho', oak_sapling: 'Muda de carvalho', birch_sapling: 'Muda de bétula', spruce_sapling: 'Muda de abeto', cherry_sapling: 'Muda de cerejeira', rose_bush: 'Roseira', sugar_cane: 'Cana-de-açúcar',
 };
 const CROPS: Record<string, string> = { wheat: 'Trigo', carrots: 'Cenouras', potatoes: 'Batatas', beetroots: 'Beterrabas' };
 const MISC: Record<string, [string, Shape]> = {
   glass_pane: ['Painel de vidro', 'pane'], iron_bars: ['Barras de ferro (grade)', 'pane'], glass: ['Vidro', 'glass'], lantern: ['Lanterna', 'lantern'], soul_lantern: ['Lanterna das almas', 'lantern'], torch: ['Tocha', 'torch'], wall_torch: ['Tocha', 'torch'],
   chest: ['Baú', 'chest'], trapped_chest: ['Baú com armadilha', 'chest'], ender_chest: ['Baú do End', 'chest'], campfire: ['Fogueira', 'campfire'], water: ['Água', 'water'], farmland: ['Terra arada', 'low'], dirt_path: ['Caminho de terra', 'low'],
-  brewing_stand: ['Suporte de poções', 'prop'], enchanting_table: ['Mesa de encantamentos', 'prop'], anvil: ['Bigorna', 'prop'], stonecutter: ['Cortador de pedra', 'prop'], grindstone: ['Rebolo', 'prop'], cauldron: ['Caldeirão', 'prop'], bell: ['Sino', 'prop'], scaffolding: ['Andaime', 'prop'],
+  brewing_stand: ['Suporte de poções', 'prop'], enchanting_table: ['Mesa de encantamentos', 'prop'], anvil: ['Bigorna', 'prop'], stonecutter: ['Cortador de pedra', 'prop'], grindstone: ['Rebolo', 'prop'], cauldron: ['Caldeirão', 'prop'], bell: ['Sino', 'prop'], scaffolding: ['Andaime', 'prop'], flowering_azalea: ['Azaleia florida', 'prop'], potted_flowering_azalea_bush: ['Vaso com azaleia florida', 'prop'],
   flower_pot: ['Vaso', 'pot'], armor_stand: ['Suporte de armadura', 'stand'], ladder: ['Escada de mão', 'ladder'], lectern: ['Atril', 'lectern'], vine: ['Trepadeira', 'ladder'], iron_chain: ['Corrente', 'chain'], chain: ['Corrente', 'chain'], iron_door: ['Porta de ferro', 'door'], iron_trapdoor: ['Alçapão de ferro', 'trapdoor'],
   /* redstone. "facing" como no jogo: pistão, ejetor e liberador apontam para lá; o observador olha para lá; repetidor e comparador recebem o sinal de lá */
   piston: ['Pistão', 'cube'], sticky_piston: ['Pistão grudento', 'cube'], observer: ['Observador', 'cube'], dispenser: ['Ejetor', 'cube'], dropper: ['Liberador', 'cube'],
   redstone_wire: ['Pó de redstone', 'redstone'], repeater: ['Repetidor de redstone', 'redstone'], comparator: ['Comparador de redstone', 'redstone'], redstone_torch: ['Tocha de redstone', 'redstone'], redstone_wall_torch: ['Tocha de redstone (na parede)', 'redstone'],
-  lever: ['Alavanca', 'redstone'], hopper: ['Funil', 'redstone'], oak_wall_sign: ['Placa de carvalho (na parede)', 'redstone'],
+  lever: ['Alavanca', 'redstone'], hopper: ['Funil', 'redstone'], oak_wall_sign: ['Placa de carvalho (na parede)', 'redstone'], item_frame: ['Moldura', 'redstone'], rail: ['Trilho', 'rail'],
 };
 const SUFFIX: [string, Shape, string][] = [
   ['_stairs', 'stairs', 'Escada de'], ['_slab', 'slab', 'Laje de'], ['_fence_gate', 'gate', 'Portão de'], ['_fence', 'fence', 'Cerca de'], ['_wall', 'wall', 'Muro de'], ['_trapdoor', 'trapdoor', 'Alçapão de'],
@@ -84,7 +84,7 @@ const colored = (id: string) => { const m = /^(.+?)_(wool|carpet|concrete|concre
 export function knownId(raw: string): string | null {
   const id = ALIAS[raw] ?? raw;
   if (MATS[id] || SPECIAL[id] || PLANTS[id] || CROPS[id] || MISC[id] || colored(id) || wood(id, LOG)) return id;
-  const w = /^()(.+)_(planks|leaves)$/.exec(id); if (w && (WOODS[w[2]] || id === 'azalea_leaves')) return id;
+  const w = /^()(.+)_(planks|leaves)$/.exec(id); if (w && (WOODS[w[2]] || /^(flowering_)?azalea_leaves$/.test(id))) return id;
   if (id.startsWith('potted_') && PLANTS[id.slice(7)]) return id;
   const s = split(id); return s && baseOf(s.root) ? id : null;
 }
@@ -102,7 +102,7 @@ export function nameOf(id: string): string {
   const c = colored(id);
   if (c) { const [m, f] = COLORS[c.c]; return ({ wool: `Lã ${f}`, carpet: `Carpete ${m}`, concrete: `Concreto ${m}`, concrete_powder: `Pó de concreto ${m}`, terracotta: `Terracota ${f}`, bed: `Cama ${f}`, stained_glass: `Vidro ${m}`, stained_glass_pane: `Painel de vidro ${m}` } as Record<string, string>)[c.k]; }
   const l = wood(id, LOG); if (l) return `Tronco de ${WOODS[l[2]][0]}${l[1] ? ' descascado' : ''}`;
-  const w = /^(.+)_(planks|leaves)$/.exec(id); if (w) return `${w[2] === 'planks' ? 'Tábuas' : 'Folhas'} de ${WOODS[w[1]]?.[0] ?? w[1]}`;
+  const w = /^(.+)_(planks|leaves)$/.exec(id); if (w) return `${w[2] === 'planks' ? 'Tábuas' : 'Folhas'} de ${WOODS[w[1]]?.[0] ?? (w[1] === 'azalea' ? 'azaleia' : w[1] === 'flowering_azalea' ? 'azaleia florida' : w[1])}`;
   const s = split(id); if (s) return `${s.label} ${WOODS[s.root]?.[0] ?? MATS[baseOf(s.root)!][0].toLowerCase()}`;
   return id;
 }

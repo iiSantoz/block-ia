@@ -49,7 +49,7 @@ function pattern(kind: Kind, c: string, p: Pen, g: Ctx, R: () => number, fine: G
   else if (kind === 'glass') { p(0, 0, `rgba(${hex(c).join()},.3)`, 16, 16); p(0, 0, light, 16, 1); p(0, 15, tone(c, 0.85), 16, 1); p(0, 0, light, 1, 16); p(15, 0, tone(c, 0.85), 1, 16); for (let i = 0; i < 4; i++) p(3 + i, 6 - i, '#fff'); }
   else if (kind === 'smooth') noise(0.025); else grain(p, c, R, fine);
 }
-const LEAF: Record<string, string> = { spruce: '#4d7a4f', birch: '#6d9a45', cherry: '#e8a9c6', dark_oak: '#3f7a2a', mangrove: '#5c8f2f', pale_oak: '#8c948a', azalea: '#5e7a2c' };
+const LEAF: Record<string, string> = { spruce: '#4d7a4f', birch: '#6d9a45', cherry: '#e8a9c6', dark_oak: '#3f7a2a', mangrove: '#5c8f2f', pale_oak: '#8c948a', azalea: '#5e7a2c', flowering_azalea: '#7d9436' };
 const FLOWER: Record<string, string> = { dandelion: '#f3c81f', poppy: '#d3271c', blue_orchid: '#2fa6d8', allium: '#b878d8', azure_bluet: '#e8ecf0', cornflower: '#466aeb', lily_of_the_valley: '#f4f4f4', oxeye_daisy: '#eeeeee', red_tulip: '#c0301c', orange_tulip: '#dd7722', white_tulip: '#e2e2e2', pink_tulip: '#e3b3e0' };
 /* flores: desenho, x e y do canto. a cor da flor é "a", clara "b", escura "c" */
 const BLOOM: Record<string, [string, number, number]> = {
@@ -72,7 +72,7 @@ function paint(name: string): HTMLCanvasElement {
       p(0, 0, m[1] ? tone(wood, 0.95) : bark, 16, 16); [1, 3, 4, 6, 7].forEach((i, k) => p(i, i, tone(wood, k % 2 ? 0.86 : 1.06), 16 - 2 * i, 16 - 2 * i)); return;
     }
     if (name === 'vine') { use('leaves', '#4f8a2c'); for (let i = 0; i < 22; i++) g.clearRect((R() * 15) | 0, (R() * 15) | 0, 2, 2); return; }
-    if ((m = /^(.+)_leaves$/.exec(name))) return use('leaves', LEAF[m[1]] ?? '#4a8a31');
+    if ((m = /^(.+)_leaves$/.exec(name))) { use('leaves', LEAF[m[1]] ?? '#4a8a31'); if (m[1] === 'flowering_azalea') for (const [x, y] of [[2, 2], [10, 1], [6, 6], [13, 7], [1, 10], [9, 11], [5, 13], [13, 13]]) { p(x, y, '#d98be0', 2, 2); p(x, y, '#f3c4f0'); } return; }
     if (name === 'glass') return use('glass', '#cfe8f2');
     if ((m = /^(.+)_stained_glass$/.exec(name))) return use('glass', COLORS[m[1]][2]);
     if ((m = /^(.+)_(wool|concrete|concrete_powder|terracotta)$/.exec(name)) && COLORS[m[1]]) return use(m[2] === 'wool' ? 'wool' : m[2] === 'concrete_powder' ? 'noise' : 'smooth', m[2] === 'terracotta' ? COLORS[m[1]][2].replace(/^#(..)(..)(..)$/, (_, r, gg, b) => '#' + [[r, 152], [gg, 94], [b, 67]].map(([v, t]) => Math.round((parseInt(v as string, 16) + (t as number)) / 2).toString(16).padStart(2, '0')).join('')) : COLORS[m[1]][2]);
@@ -102,7 +102,10 @@ function paint(name: string): HTMLCanvasElement {
       case 'fern': for (const [x0, h, lean] of [[7, 14, 0], [6, 11, -0.45], [9, 11, 0.45], [5, 7, -0.8], [10, 7, 0.8]]) for (let y = 0; y < h; y++) { const x = Math.round(x0 + lean * y), w = y < 2 ? 0 : Math.min(2, ((h - y) / 3) | 0), c = lean ? '#4d7431' : '#5f8d3b'; p(x, 15 - y, c); if (y % 2 && w) { p(x - w, 16 - y, tone(c, 1.12), w); p(x + 1, 16 - y, tone(c, 0.88), w); } } return;
       case 'short_grass': for (let i = 0; i < 10; i++) { let x = 1 + i * 1.45; const h = 5 + ((R() * 8) | 0), lean = (R() - 0.5) * 0.5, c = ['#4d7431', '#5b8639', '#6c9a45'][(R() * 3) | 0]; for (let y = 0; y < h; y++, x += lean * (y / h) * 2) { p(Math.max(0, Math.min(15, Math.round(x))), 15 - y, y > h - 3 ? tone(c, 1.14) : c); } } return;
       case 'dead_bush': for (let i = 0; i < 26; i++) p((3 + R() * 10) | 0, (4 + R() * 12) | 0, '#8a6a34', 2, 1); return;
-      case 'sweet_berry_bush_stage3': case 'oak_sapling': {
+      case 'spruce_sapling': p(7, 11, '#4a3520', 2, 5); for (let y = 1; y < 13; y++) { const w = 1 + ((y % 4) + y / 3 | 0); for (let x = 8 - w; x < 8 + w; x++) p(x, y, ['#2c4a2e', '#3a5f3b', '#466f45'][(R() * 3) | 0]); } return;
+      case 'cherry_sapling': p(7, 9, '#4a2a38', 2, 7); for (let y = 1; y < 11; y++) for (let x = 1; x < 15; x++) if (Math.hypot((x - 7.5) / 6.8, (y - 5.5) / 5) < 0.75 + R() * 0.4) p(x, y, ['#e8a9c6', '#f3cbdc', '#d487ad'][(R() * 3) | 0]); return;
+      case 'rose_bush': for (let i = 0; i < 90; i++) p((2 + R() * 12) | 0, (1 + R() * 15) | 0, ['#2f6322', '#3f7a2a', '#54933a'][(R() * 3) | 0], 1, 2); for (const [x, y] of [[3, 2], [10, 1], [6, 6], [12, 7], [2, 10], [9, 11]]) { p(x, y, '#c4261d', 3, 3); p(x + 1, y, '#ef5a48'); } return;
+      case 'sweet_berry_bush_stage3': case 'oak_sapling': case 'birch_sapling': {
         const berry = name[0] === 's', G = berry ? ['#28502c', '#356a38', '#478449'] : ['#3c6a24', '#4f8630', '#67a23f']; p(7, 10, '#5b4326', 2, 6);
         for (let y = 3; y < 15; y++) for (let x = 1; x < 15; x++) if (Math.hypot((x - 7.5) / 6.8, (y - 8.5) / 5.8) < 0.72 + R() * 0.42) p(x, y, G[(R() * 3) | 0]);
         if (berry) for (const [x, y] of [[3, 6], [9, 5], [6, 9], [11, 9], [4, 12], [9, 12]]) { p(x, y, '#b3201c', 2, 2); p(x, y, '#ef6a5a'); } return;
@@ -148,6 +151,14 @@ function paint(name: string): HTMLCanvasElement {
       case 'icone_repetidor': case 'icone_comparador': p(1, 9, '#b4b5b8', 14, 4); p(1, 13, '#8b8c90', 14, 2); for (const x of name === 'icone_repetidor' ? [4, 10] : [2, 7, 12]) { p(x, 5, '#7d6237', 2, 4); p(x, 3, '#e0301f', 2, 2); } return;
       case 'icone_funil': p(1, 2, '#4b4d52', 14, 6); p(3, 3, '#2a2b2e', 10, 2); p(4, 8, '#3e4044', 8, 4); p(6, 12, '#4b4d52', 4, 3); return;
       case 'icone_placa': p(1, 3, '#b08f55', 14, 8); p(1, 10, '#7a6236', 14); for (const y of [5, 7]) p(3, y, '#5d4424', 10); p(7, 11, '#7a6236', 2, 5); return;
+    }
+    if (name === 'rail') { for (const y of [1, 5, 9, 13]) { p(1, y, '#8a6a3c', 14, 2); p(1, y + 1, '#6b4f2a', 14); } for (const x of [2, 12]) { p(x, 0, '#c9cacd', 2, 16); p(x + 1, 0, '#8d8f94', 1, 16); } return; }
+    if (name === 'corrente') { for (let x = 0; x < 16; x += 4) { p(x, 6, '#5a6072', 3, 4); g.clearRect(x + 1, 7, 1, 2); p(x + 3, 7, '#474e60', 1, 2); } return; }
+    if (name === 'icone_moldura') { use('planks', '#c8b77a'); p(2, 2, '#a5562c', 12, 12); return; }
+    if (name.startsWith('moldura')) {
+      use('noise', '#a5562c'); const w = '#7a5a2c', i = '#e4e6e8', s = '#a8abb0'; if (name === 'moldura') return;
+      for (let k = 0; k < 9; k++) p(3 + k, 13 - k, w, 2, 1);
+      if (name.endsWith('iron_axe')) { p(8, 2, i, 4, 6); p(12, 3, s, 2, 4); } else if (name.endsWith('iron_shovel')) { p(10, 2, i, 4, 4); p(10, 5, s, 3, 1); } else { p(6, 2, i, 7, 2); p(11, 4, s, 2, 2); } return;
     }
     use('planks', '#9a7448');
   });

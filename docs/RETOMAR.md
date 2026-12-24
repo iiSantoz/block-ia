@@ -13,6 +13,7 @@
 - Responder em português do Brasil, simples e direto.
 - Colar link de vídeo com IA fica **só na versão local**. Os termos do Gemini exigem 18 anos e proíbem sites que menores podem acessar.
 - Texturas originais só na versão local, nunca no repositório nem no site.
+- Farms sempre completas: a máquina e a decoração (casa e área externa). Se faltar uma parte no vídeo, procurar a parte 2 no canal do autor.
 - A divulgação fica para depois: não puxar o assunto.
 - Commits com o e-mail `noreply` do GitHub, já configurado no repositório local. Num clone novo, configurar antes do primeiro commit.
 - As chaves internas `blocai:` do navegador ficam como estão, para ninguém perder construções salvas.
