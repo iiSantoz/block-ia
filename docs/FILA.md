@@ -68,3 +68,22 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 | Estado | Farm | Canal | Vídeo | Observações |
 |---|---|---|---|---|
 | pronta | Farm automática de árvores | armun | https://www.youtube.com/watch?v=WNZx4N-0D68 | Completa: máquina (parte 1), serraria e quintal (parte 2: https://www.youtube.com/watch?v=afOBPzVKd7k). A contagem da máquina bate com a lista do vídeo, menos 1 vidro. A da casa fica a poucas peças da lista, que o próprio autor diz ter falhas; as 14 lajes de abeto e 4 portões da lista não foram achados no vídeo. Deduzidos: fontes de água da base e da fenda, folhas, lanternas de dentro e o quintal. Não testada no jogo |
+| pronta | Farm de Enderman | ReytGood | https://www.youtube.com/watch?v=II9lQq1ffXw | Medidas tiradas do vídeo; altura da isca deduzida. Não testada no jogo |
+| fila | Farm de shulker | Furtadin | https://www.youtube.com/watch?v=9EvUoeyN5nI | 6:49, Bedrock |
+| fila | Farm de bruxa | Furtadin | https://www.youtube.com/watch?v=Xj2dDUod1tU | 7:22, Bedrock |
+| fila | Farm de guardião | Furtadin | https://www.youtube.com/watch?v=OfPBrEjXhqQ | 14:20, Bedrock |
+| fila | Farm de ferro infinita | Furtadin | https://www.youtube.com/watch?v=JdoBuNJz5as | 12:30, Bedrock |
+| fila | Farm de comida AFK | OinkOink | https://www.youtube.com/watch?v=KOnmk1gc0Cc | 8:59, Bedrock |
+| fila | Farm de invasão | Voltrox | https://www.youtube.com/watch?v=hrlo54uY5dw | 3:39, 1.21 |
+| fila | Salão de trocas com farm de ferro | EYE4STEEL | https://www.youtube.com/watch?v=dtMV3ulSQTg | 14:36, Java e Bedrock |
+| fila | Farm de papel | Kianix | https://www.youtube.com/watch?v=75cz9Ur4uBM | 30:33, 1.21 |
+| fila | Super fornalha | Kianix | https://www.youtube.com/watch?v=KokkkP3KSXU | 22:25, Java e Bedrock |
+| fila | Farm de abóbora e melancia | Nanaroid | https://www.youtube.com/watch?v=Hh9o3Mt4aJU | 30:10, Java e Bedrock |
+| fila | Casa de zumbificação | Kianix | https://www.youtube.com/watch?v=gBYNWOVMWdY | 28:02, Java e Bedrock |
+| fila | Farm de ouro | Adil Gamez | https://www.youtube.com/watch?v=VOb0dgRejqI | 8:41, Java |
+| fila | Farm automática de árvores com selva | Nuvola MC | https://www.youtube.com/watch?v=KNTa6GWzeRE | 25:00, Java 26.2 |
+| fila | Farm de aldeões | Tiãocraft | https://www.youtube.com/watch?v=zX7lJP3Fzv8 | 11:35, Java e Bedrock |
+| fila | Farm de creeper | Nuvola MC | https://www.youtube.com/watch?v=DDsZ3oftl7Y | 37:50, Java e Bedrock 26.2 |
+| fila | Farm de pedra | Kianix | https://www.youtube.com/watch?v=qfdg_fP7BJ8 | 38:03, 1.21 |
+| fila | Farm de árvores de vários troncos | Shulkercraft | https://www.youtube.com/watch?v=Bjg1_GEPdDk | 20:39, 1.21+ |
+| fila | Farm de mel | Kianix | https://www.youtube.com/watch?v=ge1A1ilKLvM | 40:21, Java e Bedrock 26.3 |

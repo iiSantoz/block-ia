@@ -158,7 +158,7 @@ export const forgetShots = () => { shots.clear(); putAway(); };
 export function snapshot(key: string, blocks: Block[], night: boolean, ground?: Project['ground']): string {
   const k = `${key}:${night}`, hit = shots.get(k); if (hit) return hit;
   let url = '';
-  try { camera ??= new Viewer(document.createElement('div'), { size: [560, 380] }); camera.setNight(night); camera.show(blocks, { sea: ground === 'agua', rock: ground === 'pedra' }); url = camera.image(); } catch { putAway(); /* sem WebGL: cartão sem foto */ }
+  try { camera ??= new Viewer(document.createElement('div'), { size: [560, 380] }); camera.setNight(night); camera.show(blocks, { sea: ground === 'agua', rock: ground === 'pedra', ground: ground !== 'vazio' }); url = camera.image(); } catch { putAway(); /* sem WebGL: cartão sem foto */ }
   clearTimeout(off); off = window.setTimeout(putAway, 4000);
   shots.set(k, url); return url;
 }
