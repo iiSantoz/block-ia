@@ -129,6 +129,25 @@ function paint(name: string): HTMLCanvasElement {
       case 'campfire_fire': [2, 4, 7, 9, 8, 12, 15, 13, 11, 14, 10, 7, 8, 5, 3].forEach((h, x) => { for (let y = 0; y < h; y++) { const k = y / h + Math.abs(x - 7) / 11; p(x, 15 - y, k < 0.42 ? '#fff0b0' : k < 0.72 ? '#ffc93f' : k < 1.02 ? '#fb8f22' : '#de5716'); } }); p(4, 2, '#fb8f22', 1, 2); p(10, 0, '#de5716'); return;
       case 'iron_bars': case 'iron_chain': for (const x of [1, 5, 7, 8, 10, 14]) p(x, 0, '#8d9094', 1, 16); p(0, 3, '#777a7e', 16, 1); p(0, 12, '#777a7e', 16, 1); return;
       case 'flower_pot': use('smooth', '#8a4a36'); return;
+      /* redstone */
+      case 'piston_top': case 'piston_top_sticky': use('planks', '#b59457'); p(0, 0, '#8d8f94', 3, 3); p(13, 0, '#8d8f94', 3, 3); p(0, 13, '#8d8f94', 3, 3); p(13, 13, '#8d8f94', 3, 3); if (name === 'piston_top_sticky') { p(3, 3, '#4f8f45', 10, 10); for (let i = 0; i < 26; i++) p((3 + R() * 9) | 0, (3 + R() * 9) | 0, R() < 0.5 ? '#7cc46d' : '#3b6e34', 2, 1); } return;
+      case 'piston_side': pattern('cobble', '#77787b', p, g, R); p(0, 0, '#b59457', 16, 4); p(0, 3, '#7a6236', 16); p(0, 0, '#8d8f94', 3, 4); p(13, 0, '#8d8f94', 3, 4); return;
+      case 'piston_bottom': pattern('cobble', '#77787b', p, g, R); p(0, 0, '#55565a', 16); p(0, 15, '#55565a', 16); p(0, 0, '#55565a', 1, 16); p(15, 0, '#55565a', 1, 16); return;
+      case 'observer_front': use('polished', '#8b8c8f'); p(2, 4, '#2d2e31', 4, 3); p(10, 4, '#2d2e31', 4, 3); p(3, 5, '#c23a30', 2); p(11, 5, '#c23a30', 2); p(4, 10, '#4a4b4f', 8, 2); return;
+      case 'observer_back': use('polished', '#5d5e62'); p(6, 6, '#3a1210', 4, 4); p(7, 7, '#d8382c', 2, 2); return;
+      case 'observer_side': use('noise', '#55565a'); p(0, 0, '#9a9b9e', 16, 3); p(0, 13, '#3d3e41', 16, 3); return;
+      case 'observer_top': use('noise', '#6c6d71'); for (let i = 0; i < 6; i++) p(7 - i, 13 - i, '#c9cacd', 2 + 2 * i); return;
+      case 'dispenser_front': case 'dispenser_front_vertical': use('polished', '#7a7a7a'); p(4, 4, '#4b4b4b', 8, 8); p(6, 6, '#141414', 4, 4); if (name === 'dispenser_front') { p(4, 2, '#4b4b4b', 2, 2); p(10, 2, '#4b4b4b', 2, 2); } return;
+      case 'dropper_front': case 'dropper_front_vertical': use('polished', '#7a7a7a'); p(5, 5, '#4b4b4b', 6, 6); p(6, 6, '#141414', 4, 4); if (name === 'dropper_front') p(4, 12, '#4b4b4b', 8); return;
+      case 'tnt_side': use('smooth', '#c8392b'); for (const x of [3, 7, 11, 15]) p(x, 0, '#8f2219', 1, 16); p(0, 5, '#eeeeec', 16, 6); sprite(p, 'kkk.k..k.kkk/.k..kk.k..k./.k..k.kk..k./.k..k..k..k.', { k: '#2a2a2a' }, 2, 6); return;
+      case 'tnt_top': case 'tnt_bottom': use('smooth', '#c8392b'); for (const x of [1, 6, 11]) for (const y of [1, 6, 11]) { p(x, y, '#e9dcc0', 4, 4); if (name === 'tnt_top') p(x + 1, y + 1, '#4a4a4a', 2, 2); } return;
+      case 'fio_redstone': use('noise', '#b3190f'); return;
+      case 'repeater': case 'comparator': use('smooth', '#b4b5b8'); p(0, 0, '#8b8c90', 16); p(0, 15, '#8b8c90', 16); p(0, 0, '#8b8c90', 1, 16); p(15, 0, '#8b8c90', 1, 16); if (name === 'repeater') p(7, 3, '#6f1510', 2, 11); else for (let i = 0; i < 5; i++) p(7 - i, 4 + i, '#6f1510', 2 + 2 * i); return;
+      case 'redstone_torch': case 'icone_alavanca': p(7, 6, '#7d6237', 2, 9); p(7, 4, name === 'redstone_torch' ? '#e0301f' : '#9c7a45', 2, 3); if (name === 'icone_alavanca') p(4, 12, '#7f7f7f', 8, 4); return;
+      case 'icone_po': for (let i = 0; i < 46; i++) { const a = R() * 6.28, r = R() * 6; p((8 + Math.cos(a) * r) | 0, (9 + Math.sin(a) * r * 0.7) | 0, R() < 0.5 ? '#b3190f' : '#e0301f'); } return;
+      case 'icone_repetidor': case 'icone_comparador': p(1, 9, '#b4b5b8', 14, 4); p(1, 13, '#8b8c90', 14, 2); for (const x of name === 'icone_repetidor' ? [4, 10] : [2, 7, 12]) { p(x, 5, '#7d6237', 2, 4); p(x, 3, '#e0301f', 2, 2); } return;
+      case 'icone_funil': p(1, 2, '#4b4d52', 14, 6); p(3, 3, '#2a2b2e', 10, 2); p(4, 8, '#3e4044', 8, 4); p(6, 12, '#4b4d52', 4, 3); return;
+      case 'icone_placa': p(1, 3, '#b08f55', 14, 8); p(1, 10, '#7a6236', 14); for (const y of [5, 7]) p(3, y, '#5d4424', 10); p(7, 11, '#7a6236', 2, 5); return;
     }
     use('planks', '#9a7448');
   });

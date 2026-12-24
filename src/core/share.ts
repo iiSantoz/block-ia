@@ -31,5 +31,5 @@ export async function decodeProject(data: string): Promise<Project> {
   }
   if (!blocks.length) throw new Error('Link inválido.');
   const yt = parseYouTube(txt(v.u, 300)), author = txt(v.a, 120), doubts = (Array.isArray(v.d) ? v.d : []).map((d: unknown) => txt(d, 300)).filter(Boolean).slice(0, 10);
-  return { v: 1, id: 'link', title: txt(v.t, 120) || 'Construção', summary: txt(v.m, 600), made: v.k === 'mao' ? 'mao' : 'ia', ...(v.g === 'agua' ? { ground: 'agua' as const } : {}), ...(yt ? { source: { url: yt.url, ...(author ? { author } : {}) } } : {}), steps, blocks, ...(doubts.length ? { doubts } : {}) };
+  return { v: 1, id: 'link', title: txt(v.t, 120) || 'Construção', summary: txt(v.m, 600), made: v.k === 'mao' ? 'mao' : 'ia', ...(v.g === 'agua' || v.g === 'pedra' ? { ground: v.g as 'agua' | 'pedra' } : {}), ...(yt ? { source: { url: yt.url, ...(author ? { author } : {}) } } : {}), steps, blocks, ...(doubts.length ? { doubts } : {}) };
 }

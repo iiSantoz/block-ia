@@ -1,5 +1,5 @@
 export interface BlockState { id: string; st: Record<string, string> }
-export type Shape = 'cube' | 'log' | 'stairs' | 'slab' | 'fence' | 'gate' | 'wall' | 'pane' | 'trapdoor' | 'door' | 'button' | 'plate' | 'lantern' | 'torch' | 'chest' | 'bed' | 'carpet' | 'campfire' | 'cross' | 'crop' | 'low' | 'leaves' | 'glass' | 'water' | 'pot' | 'stand' | 'ladder' | 'chain' | 'lectern' | 'prop';
+export type Shape = 'cube' | 'log' | 'stairs' | 'slab' | 'fence' | 'gate' | 'wall' | 'pane' | 'trapdoor' | 'door' | 'button' | 'plate' | 'lantern' | 'torch' | 'chest' | 'bed' | 'carpet' | 'campfire' | 'cross' | 'crop' | 'low' | 'leaves' | 'glass' | 'water' | 'pot' | 'stand' | 'ladder' | 'chain' | 'lectern' | 'prop' | 'redstone';
 /** padrão usado para desenhar a textura própria */
 export type Pattern = 'planks' | 'log' | 'cobble' | 'bricks' | 'tiles' | 'noise' | 'polished' | 'wool' | 'smooth' | 'glass' | 'leaves';
 
@@ -31,7 +31,7 @@ export const MATS: Record<string, Mat> = {
   nether_bricks: ['Tijolos do Nether', '#2c1518', 'tiles'], red_nether_bricks: ['Tijolos vermelhos do Nether', '#450709', 'tiles'], blackstone: ['Rocha-negra', '#2a2328', 'noise'], polished_blackstone: ['Rocha-negra polida', '#353038', 'polished'], polished_blackstone_bricks: ['Tijolos de rocha-negra polida', '#302a31', 'bricks'],
   basalt: ['Basalto', '#49484d', 'noise'], end_stone_bricks: ['Tijolos de pedra do End', '#dae0a2', 'bricks'], purpur_block: ['Bloco de púrpura', '#a97da9', 'tiles'], obsidian: ['Obsidiana', '#0f0a18', 'noise'],
   dirt: ['Terra', '#866043', 'noise'], coarse_dirt: ['Terra grossa', '#77553b', 'noise'], podzol: ['Podzol', '#5b3f18', 'noise'], grass_block: ['Bloco de grama', '#6fa843', 'noise'], moss_block: ['Bloco de musgo', '#596d2d', 'noise'], rooted_dirt: ['Terra enraizada', '#90674c', 'noise'],
-  gravel: ['Cascalho', '#837f7e', 'noise'], sand: ['Areia', '#dbcfa3', 'noise'], red_sand: ['Areia vermelha', '#be6621', 'noise'], clay: ['Argila', '#a0a6b3', 'smooth'], snow_block: ['Bloco de neve', '#f9fefe', 'smooth'], ice: ['Gelo', '#91b7fd', 'smooth'], packed_ice: ['Gelo compactado', '#8db4fa', 'smooth'],
+  gravel: ['Cascalho', '#837f7e', 'noise'], sand: ['Areia', '#dbcfa3', 'noise'], red_sand: ['Areia vermelha', '#be6621', 'noise'], clay: ['Argila', '#a0a6b3', 'smooth'], snow_block: ['Bloco de neve', '#f9fefe', 'smooth'], ice: ['Gelo', '#91b7fd', 'smooth'], packed_ice: ['Gelo compactado', '#8db4fa', 'smooth'], blue_ice: ['Gelo azul', '#74a8f5', 'smooth'],
   iron_block: ['Bloco de ferro', '#dcdcdc', 'polished'], gold_block: ['Bloco de ouro', '#f6d03d', 'polished'], diamond_block: ['Bloco de diamante', '#62ede4', 'polished'], emerald_block: ['Bloco de esmeralda', '#2acb57', 'polished'], coal_block: ['Bloco de carvão', '#101010', 'noise'], lapis_block: ['Bloco de lápis-lazúli', '#1e438c', 'noise'], redstone_block: ['Bloco de redstone', '#af1805', 'polished'],
   copper_block: ['Bloco de cobre', '#c06b4f', 'polished'], cut_copper: ['Cobre cortado', '#bf6a50', 'tiles'], oxidized_copper: ['Cobre oxidado', '#52a284', 'polished'], oxidized_cut_copper: ['Cobre oxidado cortado', '#4f997e', 'tiles'],
   glowstone: ['Pedra luminosa', '#ab8354', 'noise'], sea_lantern: ['Lanterna do mar', '#acc7be', 'polished'], shroomlight: ['Cogumeluz', '#f09246', 'noise'], redstone_lamp: ['Lâmpada de redstone', '#5f361e', 'tiles'],
@@ -46,6 +46,7 @@ export const SPECIAL: Record<string, [string, string, string, string, string?]> 
   carved_pumpkin: ['Abóbora esculpida', 'pumpkin_side', 'pumpkin_top', 'pumpkin_top', 'carved_pumpkin'], jack_o_lantern: ['Abóbora iluminada', 'pumpkin_side', 'pumpkin_top', 'pumpkin_top', 'jack_o_lantern'],
   cartography_table: ['Mesa de cartografia', 'cartography_table_side1', 'cartography_table_top', 'dark_oak_planks'], loom: ['Tear', 'loom_side', 'loom_top', 'loom_bottom', 'loom_front'], fletching_table: ['Mesa de arqueiro', 'fletching_table_side', 'fletching_table_top', 'birch_planks'],
   smithing_table: ['Mesa de ferraria', 'smithing_table_side', 'smithing_table_top', 'smithing_table_bottom'], jukebox: ['Jukebox', 'jukebox_side', 'jukebox_top', 'jukebox_side'], note_block: ['Bloco musical', 'note_block', 'note_block', 'note_block'],
+  tnt: ['TNT', 'tnt_side', 'tnt_top', 'tnt_bottom'],
   grass_block: ['Bloco de grama', 'grass_block_side', 'grass_block_top', 'dirt'], bee_nest: ['Ninho de abelhas', 'bee_nest_side', 'bee_nest_top', 'bee_nest_bottom', 'bee_nest_front'],
 };
 const PLANTS: Record<string, string> = {
@@ -58,6 +59,10 @@ const MISC: Record<string, [string, Shape]> = {
   chest: ['Baú', 'chest'], trapped_chest: ['Baú com armadilha', 'chest'], ender_chest: ['Baú do End', 'chest'], campfire: ['Fogueira', 'campfire'], water: ['Água', 'water'], farmland: ['Terra arada', 'low'], dirt_path: ['Caminho de terra', 'low'],
   brewing_stand: ['Suporte de poções', 'prop'], enchanting_table: ['Mesa de encantamentos', 'prop'], anvil: ['Bigorna', 'prop'], stonecutter: ['Cortador de pedra', 'prop'], grindstone: ['Rebolo', 'prop'], cauldron: ['Caldeirão', 'prop'], bell: ['Sino', 'prop'], scaffolding: ['Andaime', 'prop'],
   flower_pot: ['Vaso', 'pot'], armor_stand: ['Suporte de armadura', 'stand'], ladder: ['Escada de mão', 'ladder'], lectern: ['Atril', 'lectern'], vine: ['Trepadeira', 'ladder'], iron_chain: ['Corrente', 'chain'], chain: ['Corrente', 'chain'], iron_door: ['Porta de ferro', 'door'], iron_trapdoor: ['Alçapão de ferro', 'trapdoor'],
+  /* redstone. "facing" como no jogo: pistão, ejetor e liberador apontam para lá; o observador olha para lá; repetidor e comparador recebem o sinal de lá */
+  piston: ['Pistão', 'cube'], sticky_piston: ['Pistão grudento', 'cube'], observer: ['Observador', 'cube'], dispenser: ['Ejetor', 'cube'], dropper: ['Liberador', 'cube'],
+  redstone_wire: ['Pó de redstone', 'redstone'], repeater: ['Repetidor de redstone', 'redstone'], comparator: ['Comparador de redstone', 'redstone'], redstone_torch: ['Tocha de redstone', 'redstone'], redstone_wall_torch: ['Tocha de redstone (na parede)', 'redstone'],
+  lever: ['Alavanca', 'redstone'], hopper: ['Funil', 'redstone'], oak_wall_sign: ['Placa de carvalho (na parede)', 'redstone'],
 };
 const SUFFIX: [string, Shape, string][] = [
   ['_stairs', 'stairs', 'Escada de'], ['_slab', 'slab', 'Laje de'], ['_fence_gate', 'gate', 'Portão de'], ['_fence', 'fence', 'Cerca de'], ['_wall', 'wall', 'Muro de'], ['_trapdoor', 'trapdoor', 'Alçapão de'],
@@ -116,5 +121,5 @@ export const CATALOG: string[] = [
   ...Object.keys(WOODS).flatMap(w => [`${w}_planks`, ...(w === 'bamboo' ? [] : [w === 'crimson' || w === 'warped' ? `${w}_stem` : `${w}_log`]), `${w}_stairs`, `${w}_slab`, `${w}_fence`, `${w}_fence_gate`, `${w}_trapdoor`, `${w}_door`]),
   'stripped_oak_log', 'stripped_spruce_log', 'oak_leaves', 'spruce_leaves', 'birch_leaves', 'cherry_leaves', ...Object.keys(MATS).filter(m => m !== 'grass_block'), ...Object.keys(SPECIAL),
   ...['cobblestone', 'stone_brick', 'brick', 'deepslate_brick', 'andesite', 'sandstone'].flatMap(m => [`${m}_stairs`, `${m}_slab`, `${m}_wall`]), 'stone_button', 'oak_pressure_plate',
-  ...Object.keys(MISC).filter(m => !['wall_torch', 'chain', 'water'].includes(m)), 'water', ...Object.keys(PLANTS), 'potted_blue_orchid', 'wheat', ...Object.keys(COLORS).flatMap(c => [`${c}_wool`, `${c}_carpet`, `${c}_concrete`, `${c}_terracotta`, `${c}_bed`, `${c}_stained_glass`]),
+  ...Object.keys(MISC).filter(m => !['wall_torch', 'redstone_wall_torch', 'chain', 'water'].includes(m)), 'water', ...Object.keys(PLANTS), 'potted_blue_orchid', 'wheat', ...Object.keys(COLORS).flatMap(c => [`${c}_wool`, `${c}_carpet`, `${c}_concrete`, `${c}_terracotta`, `${c}_bed`, `${c}_stained_glass`]),
 ];

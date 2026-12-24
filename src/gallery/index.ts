@@ -8,7 +8,7 @@ export type Written = Meta & { steps: RawStep[] };
 export const isWritten = (f: Packed | Written): f is Written => !('pal' in f);
 
 function open(f: Packed | Written): Project {
-  const { id, title, summary, ground, source } = f, base = { v: 1 as const, made: 'mao' as const, id, title, summary, ...(ground ? { ground } : {}), ...(source ? { source } : {}) };
+  const { id, title, summary, ground, source, farm, doubts } = f, base = { v: 1 as const, made: 'mao' as const, id, title, summary, ...(ground ? { ground } : {}), ...(source ? { source } : {}), ...(farm ? { farm } : {}), ...(doubts ? { doubts } : {}) };
   const steps = f.steps.map(({ title, text }) => ({ title, text }));
   if (isWritten(f)) return { ...base, steps, blocks: runSteps(f.steps).blocks };
   const blocks: Block[] = [];

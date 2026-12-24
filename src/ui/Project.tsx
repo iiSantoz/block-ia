@@ -35,7 +35,7 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
   const view = useMemo(() => tab === 'casa' ? p.blocks.filter(b => b.y <= cut) : tab === 'camadas' ? p.blocks.filter(b => (only ? b.y === layer : b.y <= layer)) : tab === 'passos' ? p.blocks.filter(b => b.s <= step && !hide?.(b)) : p.blocks, [tab, p.blocks, cut, layer, only, step, hide]);
   /* nas etapas e camadas, a câmera mira só a altura já construída */
   const seen = useMemo(() => (tab === 'passos' || tab === 'camadas' ? { min: ext.min, max: [ext.max[0], Math.max(4, ...view.map(b => b.y)), ext.max[2]] as [number, number, number] } : ext), [tab, view, ext]);
-  const options = useMemo<ShowOptions>(() => ({ extent: seen, sea: p.ground === 'agua', ground: !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [seen, tab, only, layer, step, p.ground]);
+  const options = useMemo<ShowOptions>(() => ({ extent: seen, sea: p.ground === 'agua', rock: p.ground === 'pedra', ground: !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [seen, tab, only, layer, step, p.ground]);
   const change = (blocks: Block[], remember = true) => {
     if (remember) { undo.current.push(p.blocks); if (undo.current.length > 100) undo.current.shift(); }
     /* exemplos e links viram uma cópia sua na primeira mudança */

@@ -24,7 +24,7 @@ export function mainTexture(id: string, top = false): string {
   if (s === 'door') return id + '_bottom'; if (s === 'trapdoor' || s === 'leaves' || s === 'ladder') return id;
   if (s === 'chest') return top ? 'chest_top' : 'chest_front'; if (s === 'bed') return id + '_head_up'; if (s === 'carpet') return id.replace('_carpet', '_wool');
   if (s === 'campfire') return 'campfire_fire'; if (s === 'crop') return id + (id === 'wheat' ? '_stage7' : '_stage3'); if (id === 'sweet_berry_bush') return id + '_stage3';
-  if (s === 'prop') return PROPS[id][0];
+  if (s === 'prop') return PROPS[id][0]; if (FRONT[id]) return top ? FRONT[id][3] : FRONT[id][0]; if (PART[id]) return PART[id];
   if (s === 'lantern') return id + '_icone';
   if (s === 'pot') return id === 'flower_pot' ? id : id.slice(7); if (s === 'stand') return 'oak_planks'; if (s === 'lectern') return 'lectern_front'; if (s === 'torch') return 'torch'; if (s === 'water') return 'water_still';
   if (id === 'farmland') return 'farmland_moist'; if (id === 'dirt_path') return 'dirt_path_top'; if (id === 'glass_pane') return 'glass'; if (id.endsWith('_stained_glass_pane')) return id.slice(0, -5);
@@ -41,6 +41,35 @@ const PROPS: Record<string, [string, (x: boolean) => Box[]]> = {
   bell: ['gold_block', () => [box(5, 6, 5, 11, 13, 11, 'gold_block'), box(4, 4, 4, 12, 6, 12, 'gold_block'), box(7, 13, 7, 9, 16, 9, 'dark_oak_planks')]],
   scaffolding: ['bamboo_planks', () => [box(0, 14, 0, 16, 16, 16, 'bamboo_planks'), ...[[0, 0], [14, 0], [0, 14], [14, 14]].map(([a, b]) => box(a, 0, b, a + 2, 14, b + 2, 'bamboo_planks'))]],
 };
+/* peças que apontam para um lado: [frente, trás, lados, cima e baixo, frente quando aponta para cima ou para baixo] */
+const FRONT: Record<string, [string, string, string, string, string]> = {
+  piston: ['piston_top', 'piston_bottom', 'piston_side', 'piston_side', 'piston_top'], sticky_piston: ['piston_top_sticky', 'piston_bottom', 'piston_side', 'piston_side', 'piston_top_sticky'],
+  observer: ['observer_front', 'observer_back', 'observer_side', 'observer_top', 'observer_front'], dispenser: ['dispenser_front', 'furnace_side', 'furnace_side', 'furnace_top', 'dispenser_front_vertical'], dropper: ['dropper_front', 'furnace_side', 'furnace_side', 'furnace_top', 'dropper_front_vertical'],
+};
+const PART: Record<string, string> = { redstone_wire: 'icone_po', repeater: 'icone_repetidor', comparator: 'icone_comparador', redstone_torch: 'redstone_torch', redstone_wall_torch: 'redstone_torch', lever: 'icone_alavanca', hopper: 'icone_funil', oak_wall_sign: 'icone_placa' };
+/* giro da textura do lado para o topo dela apontar para a frente, nas faces +x -x +z -z cima baixo */
+const SPIN: Record<string, number[]> = { up: [0, 0, 0, 0, 0, 0], down: [180, 180, 180, 180, 0, 0], east: [0, 0, 90, 270, 90, 90], west: [0, 0, 270, 90, 270, 270], south: [270, 90, 0, 0, 180, 0], north: [90, 270, 0, 0, 0, 180] };
+function pointed(id: string, f = 'up'): Box[] {
+  const [front, back, side, cap, tall] = FRONT[id], at = ({ ...FI, up: 4, down: 5 } as Record<string, number>)[f] ?? 4, upright = at > 3, turns = id.endsWith('piston') || id === 'observer';
+  return [box(0, 0, 0, 16, 16, 16, [0, 1, 2, 3, 4, 5].map(k => { if (k === at) return upright ? tall : front; if (k === (at ^ 1)) return upright && !turns ? cap : back; const t = !upright && k > 3 ? cap : upright && !turns ? cap : side, r = turns ? SPIN[f][k] : 0; return r ? `${t}@${r}` : t; }))];
+}
+/** gira caixas em volta do centro, de 90 em 90 graus; a 1ª posição olha para o norte */
+const spun = (o: Box[], dir: string): Box[] => { const n = ['north', 'east', 'south', 'west'].indexOf(dir); for (let i = 0; i < n; i++) o = o.map(({ a, b, t }) => ({ a: [1 - b[2], a[1], a[0]], b: [1 - a[2], b[1], b[0]], t: [t[3], t[2], t[0], t[1], t[4], t[5]] })); return n > 0 ? o.map(q => ({ ...q, t: q.t.map((t, k) => (k === 4 && /^(repeater|comparator)/.test(t) ? `${t}@${n * 90}` : t)) })) : o; };
+function redstone(id: string, st: Record<string, string>, near: (dx: number, dz: number) => Info | undefined): Box[] {
+  const f = st.facing ?? 'north', R = 'fio_redstone', stick = 'oak_planks', stone = 'cobblestone', tip = 'redstone_block';
+  if (id === 'redstone_wire') {
+    const on = Object.keys(DIRS).filter(k => (st[k] ? st[k] !== 'none' : near(...DIRS[k])?.shape === 'redstone')), o = on.length === 2 && OPPOSITE[on[0]] === on[1] ? [] : [box(5, 0, 5, 11, 0.6, 11, R)];
+    const lines = on.length === 1 ? [on[0], OPPOSITE[on[0]]] : on;
+    for (const k of lines) o.push(...spun([box(7, 0, 0, 9, 0.5, 8, R), ...(st[k] === 'up' ? [box(7, 0, 0, 9, 16, 0.5, R)] : [])], k)); return o;
+  }
+  if (id === 'repeater') { const z = 4 + 2 * Number(st.delay ?? 1); return spun([box(0, 0, 0, 16, 2, 16, ['smooth_stone', 'smooth_stone', 'smooth_stone', 'smooth_stone', 'repeater', 'smooth_stone']), box(7, 2, 2, 9, 6, 4, stick), box(7, 6, 2, 9, 8, 4, tip), box(7, 2, z, 9, 6, z + 2, stick), box(7, 6, z, 9, 8, z + 2, tip)], OPPOSITE[f]); }
+  if (id === 'comparator') return spun([box(0, 0, 0, 16, 2, 16, ['smooth_stone', 'smooth_stone', 'smooth_stone', 'smooth_stone', 'comparator', 'smooth_stone']), box(7, 2, 2, 9, 5, 4, tip), ...[4, 10].flatMap(x => [box(x, 2, 11, x + 2, 6, 13, stick), box(x, 6, 11, x + 2, 8, 13, tip)])], OPPOSITE[f]);
+  if (id === 'redstone_torch') return [box(7, 0, 7, 9, 8, 9, stick), box(7, 8, 7, 9, 10, 9, tip)];
+  if (id === 'redstone_wall_torch') return spun([box(7, 3, 12, 9, 11, 14, stick), box(7, 11, 12, 9, 13, 14, tip), box(7, 3, 14, 9, 5, 16, stick)], f);
+  if (id === 'lever') { const on = st.powered === 'true'; if (st.face === 'ceiling') return spun([box(5, 13, 4, 11, 16, 12, stone), box(7, 5, on ? 9 : 5, 9, 13, on ? 11 : 7, stick)], f); if (st.face === 'floor') return spun([box(5, 0, 4, 11, 3, 12, stone), box(7, 3, on ? 9 : 5, 9, 11, on ? 11 : 7, stick)], f); return spun([box(5, 4, 13, 11, 12, 16, stone), box(7, on ? 4 : 10, 5, 9, on ? 6 : 12, 13, stick)], f); }
+  if (id === 'hopper') { const H = 'gray_concrete'; return [box(0, 10, 0, 16, 11, 16, H), box(0, 11, 0, 2, 16, 16, H), box(14, 11, 0, 16, 16, 16, H), box(2, 11, 0, 14, 16, 2, H), box(2, 11, 14, 14, 16, 16, H), box(4, 4, 4, 12, 10, 12, H), ...(DIRS[f] && st.facing ? spun([box(6, 4, 0, 10, 8, 4, H)], f) : [box(6, 0, 6, 10, 4, 10, H)])]; }
+  return spun([box(0, 4, 14, 16, 12, 16, 'oak_planks')], f);
+}
 const LINKS: Shape[] = ['pane', 'fence', 'wall', 'gate', 'glass'];
 export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefined): Box[] {
   const { id, st, shape: s } = i, t = mainTexture(id), f = st.facing;
@@ -49,7 +78,7 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
   const edge = (side: string, w: number, y = 0, Y = 16, m = 0) => { const [dx, dz] = DIRS[side] ?? DIRS.north; return box(dx > 0 ? 16 - w : m, y, dz > 0 ? 16 - w : m, dx < 0 ? w : 16 - m, Y, dz < 0 ? w : 16 - m, t); };
   switch (s) {
     case 'log': { const e = mainTexture(id, true), h = t + '@90'; return [box(0, 0, 0, 16, 16, 16, st.axis === 'x' ? [e, e, h, h, h, h] : st.axis === 'z' ? [h, h, e, e, t, t] : [t, t, t, t, e, e])]; }
-    case 'stairs': { const [dx, dz] = DIRS[f] ?? DIRS.north, u = st.half === 'top' ? 8 : 0; return [box(0, u, 0, 16, u + 8, 16, t), box(dx > 0 ? 8 : 0, 8 - u, dz > 0 ? 8 : 0, dx < 0 ? 8 : 16, 16 - u, dz < 0 ? 8 : 16, t)]; }
+    case 'stairs': { const [dx, dz] = DIRS[f] ?? DIRS.north, u = st.half === 'top' ? 8 : 0; return [box(0, u, 0, 16, u + 8, 16, t), box(dx > 0 ? 8 : 0, 8 - u, dz > 0 ? 8 : 0, dx < 0 ? 8 : 16, 16 - u, dz < 0 ? 8 : 16, t), ...(st.waterlogged === 'true' ? [box(dx < 0 ? 8 : 0, 8 - u, dz < 0 ? 8 : 0, dx > 0 ? 8 : 16, 15 - u, dz > 0 ? 8 : 16, 'water_still')] : [])]; }
     case 'slab': return [st.type === 'double' ? box(0, 0, 0, 16, 16, 16, t) : box(0, st.type === 'top' ? 8 : 0, 0, 16, st.type === 'top' ? 16 : 8, 16, t), ...(st.waterlogged === 'true' && st.type !== 'top' ? [box(0, 8, 0, 16, 14, 16, 'water_still')] : [])];
     case 'trapdoor': return [st.open === 'true' ? edge(OPPOSITE[f] ?? 'south', 3) : st.half === 'top' ? box(0, 13, 0, 16, 16, 16, t) : box(0, 0, 0, 16, 3, 16, t)];
     case 'door': { t.length; const d = edge(OPPOSITE[f] ?? 'south', 3); d.t = all(id + (st.half === 'upper' ? '_top' : '_bottom')); return [d]; }
@@ -59,7 +88,7 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
     case 'fence': { const r = [box(6, 0, 6, 10, 16, 10, t)]; for (const k in DIRS) if (link(k)) r.push(arm(k, 1, 6, 9, 2), arm(k, 1, 12, 15, 2)); return r; }
     case 'wall': { const r = [box(4, 0, 4, 12, 16, 12, t)]; for (const k in DIRS) if (link(k)) r.push(arm(k, 3, 0, 14, 4)); return r; }
     case 'pane': { const k = Object.keys(DIRS).filter(link); const use = k.length ? k : Object.keys(DIRS); return [box(7, 0, 7, 9, 16, 9, t), ...use.map(d => arm(d, 1, 0, 16, 1))]; }
-    case 'gate': { const x = f !== 'east' && f !== 'west', g = (a: number, y: number, A: number, Y: number) => (x ? box(a, y, 7, A, Y, 9, t) : box(7, y, a, 9, Y, A, t)); return [g(0, 5, 2, 16), g(14, 5, 16, 16), g(2, 6, 14, 9), g(2, 12, 14, 15), g(6, 9, 10, 12)]; }
+    case 'gate': { const x = f !== 'east' && f !== 'west', g = (a: number, y: number, A: number, Y: number) => (x ? box(a, y, 7, A, Y, 9, t) : box(7, y, a, 9, Y, A, t)); return [g(0, 5, 2, 16), g(14, 5, 16, 16), ...(st.open === 'true' ? (x ? [box(0, 6, 9, 2, 15, 16, t), box(14, 6, 9, 16, 15, 16, t)] : [box(9, 6, 0, 16, 15, 2, t), box(9, 6, 14, 16, 15, 16, t)]) : [g(2, 6, 14, 9), g(2, 12, 14, 15), g(6, 9, 10, 12)])]; }
     case 'lantern': { const y = st.hanging === 'true' ? 1 : 0, S: UV = [0, 2, 6, 9], U: UV = [0, 9, 6, 15], K: UV = [1, 0, 5, 2], V: UV = [1, 10, 5, 14], r = [box(5, y, 5, 11, y + 7, 11, id, [S, S, S, S, U, U]), box(6, y + 7, 6, 10, y + 9, 10, id, [K, K, K, K, V, V])]; if (y) { const c: UV = [11, 1, 14, 7], C = [c, c, c, c, c, c]; r.push(box(6.5, 10, 8, 9.5, 16, 8, id, C), box(8, 10, 6.5, 8, 16, 9.5, id, C)); } return r; }
     case 'torch': return [box(7, 0, 7, 9, 10, 9, 'torch', [[7, 6, 9, 16], [7, 6, 9, 16], [7, 6, 9, 16], [7, 6, 9, 16], [7, 6, 9, 8], [7, 14, 9, 16]])];
     case 'chest': { const w = [0, 1, 2, 3].map(k => (k === (FI[f] ?? 2) ? 'chest_front' : 'chest_side')); const x = f === 'east' || f === 'west', a = st.type === 'left' ? 1 : st.type === 'right' ? 0 : 1, b = st.type === 'left' ? 16 : 15; return [x ? box(1, 0, a, 15, 14, b, [...w, 'chest_top', 'chest_top']) : box(a, 0, 1, b, 14, 15, [...w, 'chest_top', 'chest_top'])]; }
@@ -77,7 +106,8 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
       const a: UV = [0, 15, 16, 16], g: UV = [0, 8, 16, 14]; o.push(box(0, 0, 5, 16, 1, 11, L, [a, a, a, a, g, g])); return o;
     }
     case 'low': { const side = id === 'dirt_path' ? 'dirt_path_side' : 'dirt'; return [box(0, 0, 0, 16, 15, 16, [side, side, side, side, t, 'dirt'])]; }
-    case 'water': return [box(0, 0, 0, 16, 14, 16, t)];
+    case 'water': return [box(0, 0, 0, 16, st.level === '8' ? 16 : 14 - 1.6 * Number(st.level ?? 0), 16, t)];
+    case 'redstone': return redstone(id, st, near);
     case 'pot': return [box(5, 0, 5, 11, 6, 11, 'flower_pot')];
     case 'stand': return [box(2, 0, 2, 14, 1, 14, 'smooth_stone'), box(7, 1, 7, 9, 16, 9, t), box(3, 11, 7, 13, 13, 9, t), box(5, 14, 5, 11, 16, 11, 'brown_wool')];
     case 'lectern': { const w = [0, 1, 2, 3].map(k => (k === FI[OPPOSITE[f] ?? 'north'] ? 'lectern_front' : 'lectern_sides')); return [box(0, 0, 0, 16, 2, 16, [...Array(4).fill('lectern_base'), 'lectern_base', 'oak_planks']), box(4, 2, 4, 12, 13, 12, [...w, 'lectern_top', 'lectern_top']), box(1, 12, 1, 15, 16, 15, 'lectern_top')]; }
@@ -86,6 +116,7 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
     case 'cross': case 'crop': return [];
   }
   if (id === 'composter') return [box(0, 0, 0, 16, 16, 16, ['composter_side', 'composter_side', 'composter_side', 'composter_side', 'composter_top', 'composter_bottom']), box(1, 1, 1, 15, 13, 15, 'composter_compost')];
+  if (FRONT[id]) return pointed(id, f);
   const sp = SPECIAL[id]; if (sp) { const w = [1, 1, 1, 1].map((_, k) => (sp[4] && k === (FI[f] ?? 2) ? sp[4] : sp[1])); return [box(0, 0, 0, 16, 16, 16, [...w, sp[2], sp[3]])]; }
   return [box(0, 0, 0, 16, 16, 16, t)];
 }

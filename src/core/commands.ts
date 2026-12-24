@@ -58,7 +58,8 @@ function gable(n: number[], axis: string, block: BlockState, put: (x: number, y:
     else { at(lo, { id: stairs, st: { facing: alongX ? 'south' : 'east' } }); at(hi, { id: stairs, st: { facing: alongX ? 'north' : 'west' } }); }
   }
 }
-export const isExtra = (b: string) => /half=upper|part=head/.test(b);
+/** não entra na lista de materiais: outra metade de porta e cama, água que escorre sozinha e o que já existe no terreno (natural=true) */
+export const isExtra = (b: string) => /half=upper|part=head|level=[1-8]|natural=true/.test(b);
 export function countBlocks(blocks: Block[]): [string, number][] {
   const m = new Map<string, number>();
   for (const b of blocks) if (!isExtra(b.b)) { const id = parseBlock(b.b)!.id; m.set(id, (m.get(id) ?? 0) + 1); }
