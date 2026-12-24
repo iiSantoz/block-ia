@@ -43,7 +43,7 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
     if (tab !== 'passos' && tab !== 'camadas') return ext; if (above) { const e = extentOf(view.filter(b => !/natural=true/.test(b.b))); return { min: [e.min[0], under!.g - 1, e.min[2]] as [number, number, number], max: e.max }; }
     const high = Math.max(4, ...view.map(b => b.y)), e = under && high < under.g ? under.ext : ext; return { min: e.min, max: [e.max[0], high, e.max[2]] as [number, number, number] };
   }, [tab, view, ext, above, under]);
-  const options = useMemo<ShowOptions>(() => ({ extent: seen, sea: p.ground === 'agua', rock: p.ground === 'pedra', ground: !above && p.ground !== 'vazio' && !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [seen, tab, only, layer, step, p.ground, above]);
+  const options = useMemo<ShowOptions>(() => ({ extent: seen, sea: p.ground === 'mar' ? 'fundo' : p.ground === 'agua', rock: p.ground === 'pedra', ground: !above && p.ground !== 'vazio' && !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [seen, tab, only, layer, step, p.ground, above]);
   const change = (blocks: Block[], remember = true) => {
     if (remember) { undo.current.push(p.blocks); if (undo.current.length > 100) undo.current.shift(); }
     /* exemplos e links viram uma cópia sua na primeira mudança */

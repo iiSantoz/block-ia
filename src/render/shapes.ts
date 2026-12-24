@@ -37,6 +37,8 @@ const PROPS: Record<string, [string, (x: boolean) => Box[]]> = {
   anvil: ['gray_concrete', x => [box(2, 0, 2, 14, 4, 14, 'gray_concrete'), x ? box(4, 4, 6, 12, 10, 10, 'gray_concrete') : box(6, 4, 4, 10, 10, 12, 'gray_concrete'), x ? box(0, 10, 3, 16, 16, 13, 'gray_concrete') : box(3, 10, 0, 13, 16, 16, 'gray_concrete')]],
   stonecutter: ['smooth_stone', x => [box(0, 0, 0, 16, 9, 16, ['stone_bricks', 'stone_bricks', 'stone_bricks', 'stone_bricks', 'smooth_stone', 'smooth_stone']), x ? box(1, 9, 7.5, 15, 15, 8.5, 'iron_block') : box(7.5, 9, 1, 8.5, 15, 15, 'iron_block')]],
   grindstone: ['smooth_stone', x => (x ? [box(2, 0, 6, 4, 10, 10, 'dark_oak_planks'), box(12, 0, 6, 14, 10, 10, 'dark_oak_planks'), box(4, 4, 2, 12, 16, 14, 'smooth_stone')] : [box(6, 0, 2, 10, 10, 4, 'dark_oak_planks'), box(6, 0, 12, 10, 10, 14, 'dark_oak_planks'), box(2, 4, 4, 14, 16, 12, 'smooth_stone')])],
+  /* fica no encontro de 4 blocos: o desenho começa neste e avança para +x e +z */
+  hopper_minecart: ['icone_funil', () => [box(9, 0, 8, 23, 2, 24, 'gray_concrete'), box(9, 2, 8, 23, 10, 10, 'iron_block'), box(9, 2, 22, 23, 10, 24, 'iron_block'), box(9, 2, 10, 11, 10, 22, 'iron_block'), box(21, 2, 10, 23, 10, 22, 'iron_block'), box(11, 5, 10, 21, 12, 22, 'gray_concrete')]],
   turtle_egg: ['ovo_tartaruga', () => [box(5, 0, 5, 10, 7, 10, 'ovo_tartaruga')]],
   flowering_azalea: ['flowering_azalea_leaves', () => [box(7, 0, 7, 9, 6, 9, 'spruce_log'), box(0, 6, 0, 16, 16, 16, 'flowering_azalea_leaves')]],
   potted_flowering_azalea_bush: ['flowering_azalea_leaves', () => [box(5, 0, 5, 11, 6, 11, 'flower_pot'), box(7, 6, 7, 9, 8, 9, 'spruce_log'), box(3, 8, 3, 13, 16, 13, 'flowering_azalea_leaves')]],
@@ -112,7 +114,13 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
     case 'gate': { const x = f !== 'east' && f !== 'west', g = (a: number, y: number, A: number, Y: number) => (x ? box(a, y, 7, A, Y, 9, t) : box(7, y, a, 9, Y, A, t)); return [g(0, 5, 2, 16), g(14, 5, 16, 16), ...(st.open === 'true' ? (x ? [box(0, 6, 9, 2, 15, 16, t), box(14, 6, 9, 16, 15, 16, t)] : [box(9, 6, 0, 16, 15, 2, t), box(9, 6, 14, 16, 15, 16, t)]) : [g(2, 6, 14, 9), g(2, 12, 14, 15), g(6, 9, 10, 12)])]; }
     case 'lantern': { const y = st.hanging === 'true' ? 1 : 0, S: UV = [0, 2, 6, 9], U: UV = [0, 9, 6, 15], K: UV = [1, 0, 5, 2], V: UV = [1, 10, 5, 14], r = [box(5, y, 5, 11, y + 7, 11, id, [S, S, S, S, U, U]), box(6, y + 7, 6, 10, y + 9, 10, id, [K, K, K, K, V, V])]; if (y) { const c: UV = [11, 1, 14, 7], C = [c, c, c, c, c, c]; r.push(box(6.5, 10, 8, 9.5, 16, 8, id, C), box(8, 10, 6.5, 8, 16, 9.5, id, C)); } return r; }
     case 'torch': return [box(7, 0, 7, 9, 10, 9, 'torch', [[7, 6, 9, 16], [7, 6, 9, 16], [7, 6, 9, 16], [7, 6, 9, 16], [7, 6, 9, 8], [7, 14, 9, 16]])];
-    case 'chest': { const w = [0, 1, 2, 3].map(k => (k === (FI[f] ?? 2) ? 'chest_front' : 'chest_side')); const x = f === 'east' || f === 'west', a = st.type === 'left' ? 1 : st.type === 'right' ? 0 : 1, b = st.type === 'left' ? 16 : 15; return [x ? box(1, 0, a, 15, 14, b, [...w, 'chest_top', 'chest_top']) : box(a, 0, 1, b, 14, 15, [...w, 'chest_top', 'chest_top'])]; }
+    case 'chest': {
+      const x = f === 'east' || f === 'west', dupla = st.type === 'left' || st.type === 'right', w = [0, 1, 2, 3].map(k => (k === (FI[f] ?? 2) && !dupla ? 'chest_front' : 'chest_side')), T = [...w, 'chest_top', 'chest_top'];
+      if (!dupla) return [box(1, 0, 1, 15, 14, 15, T)];
+      /* baú duplo, como no jogo: a metade esquerda se junta à do lado direito de quem abre. A emenda não tem beirada e o fecho fica no meio */
+      const max = (st.type === 'left') === (f === 'north' || f === 'east'), a = max ? 1 : 0, b = max ? 16 : 15, near: UV = [1, 2, 14, 16], far: UV = [2, 2, 15, 16], end: UV = [1, 2, 15, 16], m = max ? near : far, n = max ? far : near, h = max ? 15 : 0, F = f === 'south' || f === 'east' ? 15 : 0;
+      return x ? [box(1, 0, a, 15, 14, b, T, [n, m, end, end, max ? [1, 1, 15, 14] : [1, 2, 15, 15], end]), box(F, 7, h, F + 1, 11, h + 1, 'iron_block')] : [box(a, 0, 1, b, 14, 15, T, [end, end, m, n, max ? [1, 1, 14, 15] : [2, 1, 15, 15], end]), box(h, 7, F, h + 1, 11, F + 1, 'iron_block')];
+    }
     case 'bed': {
       const head = st.part === 'head', turn = ({ north: 0, east: 1, south: 2, west: 3 } as Record<string, number>)[f] ?? 0, p = id + (head ? '_head' : '_foot'), ring = ['north', 'east', 'south', 'west'], faces: string[] = [];
       const base: Record<string, string> = { north: head ? 'bed_head_north' : p + '_east', south: head ? p + '_east' : id + '_foot_south', east: p + '_east', west: p + '_west' };

@@ -47,7 +47,7 @@ M(7, 1, 8, 'piston[facing=west]'); M(7, 1, 9, V); M(7, 1, 10, 'observer[facing=s
 
 step('Farinha de osso', 'O baú duplo passa a farinha de osso por 3 funis e 3 liberadores até o ejetor, que aduba a muda. O primeiro liberador aponta para cima e os outros dois apontam para ele. A muda cresce em cima do bloco de terra. Atrás do ejetor vão um observador e um bloco musical.');
 M(7, 2, 8, 'dirt'); M(7, 2, 9, 'dropper[facing=up]'); M(7, 2, 10, 'dropper[facing=north]'); M(7, 2, 11, 'dropper[facing=north]'); M(7, 2, 12, 'hopper[facing=north]'); M(6, 2, 12, 'hopper[facing=north]'); M(6, 2, 11, 'hopper[facing=east]');
-M(6, 3, 12, 'chest[facing=south,type=left]'); M(7, 3, 12, 'chest[facing=south,type=right]'); M(7, 3, 9, 'dispenser[facing=north]'); M(7, 3, 10, 'observer[facing=south]'); M(7, 3, 11, 'note_block');
+M(6, 3, 12, 'chest[facing=south,type=right]'); M(7, 3, 12, 'chest[facing=south,type=left]'); M(7, 3, 9, 'dispenser[facing=north]'); M(7, 3, 10, 'observer[facing=south]'); M(7, 3, 11, 'note_block');
 
 step('Cabine do jogador', 'É aqui que você fica parado plantando. Uma laje com pó de redstone ao lado da terra, ligada por uma alavanca presa embaixo do bloco de cima: deixe essa alavanca sempre ligada. O baú simples guarda as mudas. Duas lajes e duas escadas fazem a subida, e a porta fica fechada.');
 M(7, 2, 7, LAJE); M(7, 3, 7, FIO); M(7, 1, 6, P); M(7, 3, 6, P); M(7, 2, 6, 'lever[face=ceiling,facing=west,powered=true]'); M(6, 1, 9, P); M(6, 1, 8, V); M(6, 1, 7, 'chest[facing=west]'); M(5, 1, 8, P); M(5, 1, 9, P); M(6, 1, 6, LAJE); M(6, 1, 5, LAJE); M(6, 1, 4, 'stone_brick_stairs[facing=south]'); M(6, 0, 3, 'stone_brick_stairs[facing=south]');

@@ -71,7 +71,7 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 | pronta | Farm de Enderman | ReytGood | https://www.youtube.com/watch?v=II9lQq1ffXw | Medidas tiradas do vídeo; altura da isca deduzida. Não testada no jogo |
 | pronta | Farm de shulker | Furtadin | https://www.youtube.com/watch?v=9EvUoeyN5nI | Bedrock. Tamanho da plataforma aproximado. Não testada no jogo |
 | pronta | Farm de bruxa | Furtadin | https://www.youtube.com/watch?v=Xj2dDUod1tU | Bedrock. Posição da água, chão de lajes e altura da torre estimados. Não testada no jogo |
-| fila | Farm de guardião | Furtadin | https://www.youtube.com/watch?v=OfPBrEjXhqQ | 14:20, Bedrock |
+| pronta | Farm de guardião | Furtadin | https://www.youtube.com/watch?v=OfPBrEjXhqQ | 14:20, Bedrock. Medidas da narração. O monumento não aparece |
 | pronta | Farm de ferro infinita | Furtadin | https://www.youtube.com/watch?v=JdoBuNJz5as | 12:30, Bedrock. Vídeo sem legenda: medidas contadas na imagem |
 | pronta | Farm de comida | OinkOink | https://www.youtube.com/watch?v=KOnmk1gc0Cc | Bedrock. Tochas, vidros, magma e funis iguais à lista do vídeo. A coluna de 100 blocos aparece só no fim. Não testada no jogo |
 | pronta | Farm de invasão | Voltrox | https://www.youtube.com/watch?v=hrlo54uY5dw | Contagem igual à lista do vídeo. Lugar da saída estimado. Não testada no jogo |

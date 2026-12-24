@@ -8,7 +8,7 @@ THREE.ColorManagement.enabled = false;
 export type View = 'frente' | 'tras' | 'lado' | 'cima';
 export type Vec = [number, number, number];
 export interface Extent { min: Vec; max: Vec }
-export interface ShowOptions { extent?: Extent; focus?: (b: Block) => boolean; ground?: boolean; sea?: boolean; rock?: boolean }
+export interface ShowOptions { extent?: Extent; focus?: (b: Block) => boolean; ground?: boolean; sea?: boolean | 'fundo'; rock?: boolean }
 export interface Hit { cell: Vec; next: Vec; face: Vec }
 
 const FACES: { n: Vec; u: [number, number]; v: [number, number]; s: number }[] = [
@@ -99,7 +99,7 @@ export class Viewer {
     const pit = new Set(list.filter(b => b.y < 0 && !b.b.includes('borda=true')).map(b => `${b.x},${b.z}`)); /* buraco no chão fica aberto; borda=true é a terra das paredes, que tem grama em cima */
     /* no subsolo, o chão de pedra acompanha a sala e não o terreno lá de cima */
     const low = o.rock ? list.filter(b => b.y <= 2) : [], room = low.length ? extentOf(low) : ext;
-    if (o.ground !== false) for (let x = Math.max(ox + 1, room.min[0] - pad); x < Math.min(ox + nx - 1, room.max[0] + pad + 1); x++) for (let z = Math.max(oz + 1, room.min[2] - pad); z < Math.min(oz + nz - 1, room.max[2] + pad + 1); z++) { const i = idx(x, 0, z); const top = o.sea ? 'water' : o.rock ? 'stone' : 'grass_block'; if (!grid[i] && !pit.has(`${x},${z}`)) { grid[i] = info(top); all.push({ x, y: 0, z, b: top, s: -1 }); } if (o.sea) { const d = idx(x, -1, z); if (d >= 0 && !grid[d]) { grid[d] = info('sand'); all.push({ x, y: -1, z, b: 'sand', s: -1 }); } } }
+    if (o.ground !== false) for (let x = Math.max(ox + 1, room.min[0] - pad); x < Math.min(ox + nx - 1, room.max[0] + pad + 1); x++) for (let z = Math.max(oz + 1, room.min[2] - pad); z < Math.min(oz + nz - 1, room.max[2] + pad + 1); z++) { const i = idx(x, 0, z); const top = o.sea ? 'water' : o.rock ? 'stone' : 'grass_block'; if (!grid[i] && (o.sea === 'fundo' || !pit.has(`${x},${z}`))) { grid[i] = info(top); all.push({ x, y: 0, z, b: top, s: -1 }); } if (o.sea === true) { const d = idx(x, -1, z); if (d >= 0 && !grid[d]) { grid[d] = info('sand'); all.push({ x, y: -1, z, b: 'sand', s: -1 }); } } }
     const get = (x: number, y: number, z: number) => { const i = idx(x, y, z); return i < 0 ? undefined : grid[i]; }, solid = (x: number, y: number, z: number) => !!get(x, y, z)?.full;
     const light = this.night && !o.focus ? this.flood(list, grid, idx, nx, nz) : null;
     const amb = !this.night ? [1, 1, 1] : o.focus ? [0.86, 0.9, 1] : [0.3, 0.37, 0.6], G = new Map<THREE.MeshBasicMaterial, { p: number[]; u: number[]; c: number[]; i: number[] }>(), edges: number[] = [];
@@ -158,7 +158,7 @@ export const forgetShots = () => { shots.clear(); putAway(); };
 export function snapshot(key: string, blocks: Block[], night: boolean, ground?: Project['ground']): string {
   const k = `${key}:${night}`, hit = shots.get(k); if (hit) return hit;
   let url = '';
-  try { camera ??= new Viewer(document.createElement('div'), { size: [560, 380] }); camera.setNight(night); camera.show(blocks, { sea: ground === 'agua', rock: ground === 'pedra', ground: ground !== 'vazio' }); url = camera.image(); } catch { putAway(); /* sem WebGL: cartão sem foto */ }
+  try { camera ??= new Viewer(document.createElement('div'), { size: [560, 380] }); camera.setNight(night); camera.show(blocks, { sea: ground === 'mar' ? 'fundo' : ground === 'agua', rock: ground === 'pedra', ground: ground !== 'vazio' }); url = camera.image(); } catch { putAway(); /* sem WebGL: cartão sem foto */ }
   clearTimeout(off); off = window.setTimeout(putAway, 4000);
   shots.set(k, url); return url;
 }

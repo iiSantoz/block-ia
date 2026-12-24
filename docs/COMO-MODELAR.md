@@ -51,3 +51,7 @@ Modelo de partida: `scripts/navio.mjs`.
 - Farm no subsolo com casa em cima: ponha a grama (`grass_block[natural=true]`) em uma etapa só. Nas etapas seguintes o site mostra apenas o que está da grama para cima, e nas anteriores mira a sala da máquina.
 - Telhados que se cruzam: `shape=inner_left`, `inner_right`, `outer_left` e `outer_right` desenham as escadas de canto.
 - Compare a contagem com a lista de materiais do vídeo, como no fim de `scripts/farm-arvores.mjs`. Para achar a posição exata de um bloco, calcule a câmera do quadro a partir de 6 ou mais cantos conhecidos e converta o pixel em coordenada.
+
+## Ler a narração do vídeo
+
+A narração quase sempre diz as medidas. No YouTube, espere a página carregar inteira, abra "...mais" na descrição e clique em "Mostrar transcrição". Os trechos ficam em `ytd-transcript-segment-renderer` ou `transcript-segment-view-model`: leia o `innerText` de todos de uma vez. Se o botão não aparecer, espere mais alguns segundos e tente de novo.
