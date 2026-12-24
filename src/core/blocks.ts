@@ -35,7 +35,7 @@ export const MATS: Record<string, Mat> = {
   iron_block: ['Bloco de ferro', '#dcdcdc', 'polished'], gold_block: ['Bloco de ouro', '#f6d03d', 'polished'], diamond_block: ['Bloco de diamante', '#62ede4', 'polished'], emerald_block: ['Bloco de esmeralda', '#2acb57', 'polished'], coal_block: ['Bloco de carvão', '#101010', 'noise'], lapis_block: ['Bloco de lápis-lazúli', '#1e438c', 'noise'], redstone_block: ['Bloco de redstone', '#af1805', 'polished'],
   copper_block: ['Bloco de cobre', '#c06b4f', 'polished'], cut_copper: ['Cobre cortado', '#bf6a50', 'tiles'], oxidized_copper: ['Cobre oxidado', '#52a284', 'polished'], oxidized_cut_copper: ['Cobre oxidado cortado', '#4f997e', 'tiles'],
   glowstone: ['Pedra luminosa', '#ab8354', 'noise'], sea_lantern: ['Lanterna do mar', '#acc7be', 'polished'], shroomlight: ['Cogumeluz', '#f09246', 'noise'], redstone_lamp: ['Lâmpada de redstone', '#5f361e', 'tiles'],
-  terracotta: ['Terracota', '#985e43', 'smooth'], netherrack: ['Netherrack', '#612626', 'noise'], soul_sand: ['Areia das almas', '#513e32', 'noise'], sponge: ['Esponja', '#c3c04a', 'noise'], bone_block: ['Bloco de osso', '#d1ceb3', 'smooth'],
+  terracotta: ['Terracota', '#985e43', 'smooth'], magma_block: ['Bloco de magma', '#8f3d1a', 'noise'], netherrack: ['Netherrack', '#612626', 'noise'], soul_sand: ['Areia das almas', '#513e32', 'noise'], sponge: ['Esponja', '#c3c04a', 'noise'], bone_block: ['Bloco de osso', '#d1ceb3', 'smooth'],
 };
 /* blocos com faces próprias: [nome, lados, topo, fundo, frente?] */
 export const SPECIAL: Record<string, [string, string, string, string, string?]> = {

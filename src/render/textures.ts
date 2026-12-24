@@ -17,7 +17,7 @@ function lumps(R: () => number, nx: number, ny: number) {
 type Grain = [number, number, number, number];
 const GRAIN: Record<string, Grain> = {
   dirt: [0.24, 8, 8, 0.55], coarse_dirt: [0.3, 8, 8, 0.5], rooted_dirt: [0.26, 8, 8, 0.5], podzol: [0.24, 8, 8, 0.6], gravel: [0.3, 7, 7, 0.35], grass_block_top: [0.17, 8, 8, 0.9], moss_block: [0.2, 5, 5, 0.5],
-  dirt_path_top: [0.17, 7, 7, 0.5], dirt_path_side: [0.24, 8, 8, 0.55], sand: [0.08, 5, 8, 0.6], red_sand: [0.1, 5, 8, 0.6], stone: [0.13, 3, 8, 0.25], andesite: [0.18, 7, 7, 0.45], diorite: [0.22, 7, 7, 0.45], granite: [0.2, 7, 7, 0.45], tuff: [0.18, 5, 8, 0.4],
+  dirt_path_top: [0.17, 7, 7, 0.5], dirt_path_side: [0.24, 8, 8, 0.55], sand: [0.08, 5, 8, 0.6], red_sand: [0.1, 5, 8, 0.6], stone: [0.13, 3, 8, 0.25], andesite: [0.18, 7, 7, 0.45], diorite: [0.22, 7, 7, 0.45], granite: [0.2, 7, 7, 0.45], tuff: [0.18, 5, 8, 0.4], magma_block: [0.75, 5, 5, 0.3],
 };
 const grain = (p: Pen, c: string, R: () => number, [k, nx, ny, loose]: Grain) => { const l = lumps(R, nx, ny); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p(x, y, tone(c, 1 + k * (Math.round((l(x, y) * (1 - loose) + R() * loose - 0.5) * 6) / 3))); };
 /** desenho por linhas: cada letra é uma cor da paleta, ponto é vazio */
