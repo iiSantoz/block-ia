@@ -85,5 +85,5 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 | pronta | Farm de aldeões | Tiãocraft | https://www.youtube.com/watch?v=zX7lJP3Fzv8 | 11:35, Java e Bedrock. Casa completa com decoração |
 | fila | Farm de creeper | Nuvola MC | https://www.youtube.com/watch?v=DDsZ3oftl7Y | 37:50, Java e Bedrock 26.2 |
 | fila | Farm de pedra | Kianix | https://www.youtube.com/watch?v=qfdg_fP7BJ8 | 38:03, 1.21 |
-| fila | Farm de árvores de vários troncos | Shulkercraft | https://www.youtube.com/watch?v=Bjg1_GEPdDk | 20:39, 1.21+ |
+| pronta | Farm de árvores de vários troncos | Shulkercraft | https://www.youtube.com/watch?v=Bjg1_GEPdDk | 20:39, Java. Copiada da vista 3D de villager.gg/maps/automatic-tree-farm. id farm-3-arvores |
 | fila | Farm de mel | Kianix | https://www.youtube.com/watch?v=ge1A1ilKLvM | 40:21, Java e Bedrock 26.3 |

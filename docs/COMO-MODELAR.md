@@ -55,3 +55,7 @@ Modelo de partida: `scripts/navio.mjs`.
 ## Ler a narração do vídeo
 
 A narração quase sempre diz as medidas. No YouTube, espere a página carregar inteira, abra "...mais" na descrição e clique em "Mostrar transcrição". Os trechos ficam em `ytd-transcript-segment-renderer` ou `transcript-segment-view-model`: leia o `innerText` de todos de uma vez. Se o botão não aparecer, espere mais alguns segundos e tente de novo.
+
+## Vista 3D do site villager.gg
+
+Farms do Shulkercraft costumam ter página em villager.gg, com o link na descrição do vídeo. O botão "Layer by layer" mostra a construção camada por camada, sem baixar nada. Pare o giro, incline com as setas até olhar de cima, gire até alinhar e mude a camada pelo controle. O mundo mostrado está em uso: troncos e folhas de árvore não fazem parte da máquina. Confira a contagem com a lista de peças do vídeo.
