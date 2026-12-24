@@ -75,7 +75,7 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 | pronta | Farm de ferro infinita | Furtadin | https://www.youtube.com/watch?v=JdoBuNJz5as | 12:30, Bedrock. Vídeo sem legenda: medidas contadas na imagem |
 | pronta | Farm de comida | OinkOink | https://www.youtube.com/watch?v=KOnmk1gc0Cc | Bedrock. Tochas, vidros, magma e funis iguais à lista do vídeo. A coluna de 100 blocos aparece só no fim. Não testada no jogo |
 | pronta | Farm de invasão | Voltrox | https://www.youtube.com/watch?v=hrlo54uY5dw | Contagem igual à lista do vídeo. Lugar da saída estimado. Não testada no jogo |
-| fila | Salão de trocas com farm de ferro | EYE4STEEL | https://www.youtube.com/watch?v=dtMV3ulSQTg | 14:36, Java e Bedrock |
+| pronta | Salão de trocas com farm de ferro | EYE4STEEL | https://www.youtube.com/watch?v=dtMV3ulSQTg | 14:36, Java e Bedrock. Prédio completo com decoração. id salao-de-trocas |
 | fila | Farm de papel | Kianix | https://www.youtube.com/watch?v=75cz9Ur4uBM | 30:33, 1.21 |
 | fila | Super fornalha | Kianix | https://www.youtube.com/watch?v=KokkkP3KSXU | 22:25, Java e Bedrock |
 | fila | Farm de abóbora e melancia | Nanaroid | https://www.youtube.com/watch?v=Hh9o3Mt4aJU | 30:10, Java e Bedrock |
