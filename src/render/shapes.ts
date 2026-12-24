@@ -50,7 +50,7 @@ const FRONT: Record<string, [string, string, string, string, string]> = {
   observer: ['observer_front', 'observer_back', 'observer_side', 'observer_top', 'observer_front'], dispenser: ['dispenser_front', 'furnace_side', 'furnace_side', 'furnace_top', 'dispenser_front_vertical'], dropper: ['dropper_front', 'furnace_side', 'furnace_side', 'furnace_top', 'dropper_front_vertical'],
 };
 PROPS.lava_cauldron = ['gray_concrete', x => PROPS.cauldron[1](x).map(b => (b.t[4] === 'water_still' ? box(2, 14, 2, 14, 15, 14, 'lava_still') : b))];
-const PART: Record<string, string> = { redstone_wire: 'icone_po', repeater: 'icone_repetidor', comparator: 'icone_comparador', redstone_torch: 'redstone_torch', redstone_wall_torch: 'redstone_torch', lever: 'icone_alavanca', hopper: 'icone_funil', oak_wall_sign: 'icone_placa', item_frame: 'icone_moldura', rail: 'rail' };
+const PART: Record<string, string> = { redstone_wire: 'icone_po', repeater: 'icone_repetidor', comparator: 'icone_comparador', redstone_torch: 'redstone_torch', redstone_wall_torch: 'redstone_torch', lever: 'icone_alavanca', hopper: 'icone_funil', oak_wall_sign: 'icone_placa', item_frame: 'icone_moldura', rail: 'rail', powered_rail: 'powered_rail' };
 /* giro da textura do lado para o topo dela apontar para a frente, nas faces +x -x +z -z cima baixo */
 const SPIN: Record<string, number[]> = { up: [0, 0, 0, 0, 0, 0], down: [180, 180, 180, 180, 0, 0], east: [0, 0, 90, 270, 90, 90], west: [0, 0, 270, 90, 270, 270], south: [270, 90, 0, 0, 180, 0], north: [90, 270, 0, 0, 0, 180] };
 function pointed(id: string, f = 'up'): Box[] {
@@ -90,7 +90,7 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
   switch (s) {
     case 'log': { const e = mainTexture(id, true), h = t + '@90'; return [box(0, 0, 0, 16, 16, 16, st.axis === 'x' ? [e, e, h, h, h, h] : st.axis === 'z' ? [h, h, e, e, t, t] : [t, t, t, t, e, e])]; }
     case 'stairs': { const [dx, dz] = DIRS[f] ?? DIRS.north, u = st.half === 'top' ? 8 : 0; return [box(0, u, 0, 16, u + 8, 16, t), ...corner(st.shape, dx, dz).map(([x, z, X, Z]) => box(x, 8 - u, z, X, 16 - u, Z, t)), ...(st.waterlogged === 'true' ? [box(dx < 0 ? 8 : 0, 8 - u, dz < 0 ? 8 : 0, dx > 0 ? 8 : 16, 15 - u, dz > 0 ? 8 : 16, 'water_still')] : [])]; }
-    case 'rail': { const up = /^ascending_(\w+)$/.exec(st.shape ?? '')?.[1], x = st.shape === 'east_west' || up === 'east' || up === 'west', T = x ? 'rail@90' : 'rail';
+    case 'rail': { const up = /^ascending_(\w+)$/.exec(st.shape ?? '')?.[1], x = st.shape === 'east_west' || up === 'east' || up === 'west', turn = ({ south_east: 0, south_west: 90, north_west: 180, north_east: 270 } as Record<string, number>)[st.shape ?? ''], T = turn !== undefined ? `rail_corner@${turn}` : x ? id + '@90' : id;
       if (!up) return [box(0, 0, 0, 16, 0.6, 16, T)];
       /* a subida é feita de degraus finos */
       return Array.from({ length: 16 }, (_, k) => { const y = (up === 'east' || up === 'south' ? k : 15 - k) + 1; return x ? box(k, y - 1, 0, k + 1, y, 16, T, [[0, 0, 16, 1], [0, 0, 16, 1], [k, 0, k + 1, 1], [k, 0, k + 1, 1], [k, 0, k + 1, 16], [k, 0, k + 1, 16]]) : box(0, y - 1, k, 16, y, k + 1, T, [[k, 0, k + 1, 1], [k, 0, k + 1, 1], [0, k, 16, k + 1], [0, k, 16, k + 1], [0, k, 16, k + 1], [0, k, 16, k + 1]]); }); }

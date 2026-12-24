@@ -47,7 +47,7 @@ export const SPECIAL: Record<string, [string, string, string, string, string?]> 
   cartography_table: ['Mesa de cartografia', 'cartography_table_side1', 'cartography_table_top', 'dark_oak_planks'], loom: ['Tear', 'loom_side', 'loom_top', 'loom_bottom', 'loom_front'], fletching_table: ['Mesa de arqueiro', 'fletching_table_side', 'fletching_table_top', 'birch_planks'],
   smithing_table: ['Mesa de ferraria', 'smithing_table_side', 'smithing_table_top', 'smithing_table_bottom'], jukebox: ['Jukebox', 'jukebox_side', 'jukebox_top', 'jukebox_side'], note_block: ['Bloco musical', 'note_block', 'note_block', 'note_block'],
   tnt: ['TNT', 'tnt_side', 'tnt_top', 'tnt_bottom'],
-  grass_block: ['Bloco de grama', 'grass_block_side', 'grass_block_top', 'dirt'], bee_nest: ['Ninho de abelhas', 'bee_nest_side', 'bee_nest_top', 'bee_nest_bottom', 'bee_nest_front'],
+  grass_block: ['Bloco de grama', 'grass_block_side', 'grass_block_top', 'dirt'], beehive: ['Colmeia', 'beehive_side', 'beehive_end', 'beehive_end', 'beehive_front'], bee_nest: ['Ninho de abelhas', 'bee_nest_side', 'bee_nest_top', 'bee_nest_bottom', 'bee_nest_front'],
 };
 const PLANTS: Record<string, string> = {
   short_grass: 'Grama', fern: 'Samambaia', dead_bush: 'Arbusto seco', dandelion: 'Dente-de-leão', poppy: 'Papoula', blue_orchid: 'Orquídea azul', allium: 'Allium', azure_bluet: 'Azulzinha', cornflower: 'Centáurea', lily_of_the_valley: 'Lírio-do-vale', oxeye_daisy: 'Margarida',
@@ -62,7 +62,7 @@ const MISC: Record<string, [string, Shape]> = {
   /* redstone. "facing" como no jogo: pistão, ejetor e liberador apontam para lá; o observador olha para lá; repetidor e comparador recebem o sinal de lá */
   piston: ['Pistão', 'cube'], sticky_piston: ['Pistão grudento', 'cube'], observer: ['Observador', 'cube'], dispenser: ['Ejetor', 'cube'], dropper: ['Liberador', 'cube'],
   redstone_wire: ['Pó de redstone', 'redstone'], repeater: ['Repetidor de redstone', 'redstone'], comparator: ['Comparador de redstone', 'redstone'], redstone_torch: ['Tocha de redstone', 'redstone'], redstone_wall_torch: ['Tocha de redstone (na parede)', 'redstone'],
-  lever: ['Alavanca', 'redstone'], hopper: ['Funil', 'redstone'], oak_wall_sign: ['Placa de carvalho (na parede)', 'redstone'], item_frame: ['Moldura', 'redstone'], rail: ['Trilho', 'rail'],
+  lever: ['Alavanca', 'redstone'], hopper: ['Funil', 'redstone'], oak_wall_sign: ['Placa de carvalho (na parede)', 'redstone'], item_frame: ['Moldura', 'redstone'], rail: ['Trilho', 'rail'], powered_rail: ['Trilho elétrico', 'rail'],
 };
 const SUFFIX: [string, Shape, string][] = [
   ['_stairs', 'stairs', 'Escada de'], ['_slab', 'slab', 'Laje de'], ['_fence_gate', 'gate', 'Portão de'], ['_fence', 'fence', 'Cerca de'], ['_wall', 'wall', 'Muro de'], ['_trapdoor', 'trapdoor', 'Alçapão de'],

@@ -82,7 +82,7 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 | fila | Casa de zumbificação | Kianix | https://www.youtube.com/watch?v=gBYNWOVMWdY | 28:02, Java e Bedrock |
 | pronta | Farm de ouro | Adil Gamez | https://www.youtube.com/watch?v=VOb0dgRejqI | Java. Medidas ditas no vídeo. Só os primeiros andaimes da torre de AFK aparecem. Não testada no jogo |
 | fila | Farm automática de árvores com selva | Nuvola MC | https://www.youtube.com/watch?v=KNTa6GWzeRE | 25:00, Java 26.2 |
-| fila | Farm de aldeões | Tiãocraft | https://www.youtube.com/watch?v=zX7lJP3Fzv8 | 11:35, Java e Bedrock |
+| pronta | Farm de aldeões | Tiãocraft | https://www.youtube.com/watch?v=zX7lJP3Fzv8 | 11:35, Java e Bedrock. Casa completa com decoração |
 | fila | Farm de creeper | Nuvola MC | https://www.youtube.com/watch?v=DDsZ3oftl7Y | 37:50, Java e Bedrock 26.2 |
 | fila | Farm de pedra | Kianix | https://www.youtube.com/watch?v=qfdg_fP7BJ8 | 38:03, 1.21 |
 | fila | Farm de árvores de vários troncos | Shulkercraft | https://www.youtube.com/watch?v=Bjg1_GEPdDk | 20:39, 1.21+ |
