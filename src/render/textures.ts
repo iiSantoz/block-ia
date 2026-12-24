@@ -17,7 +17,7 @@ function lumps(R: () => number, nx: number, ny: number) {
 type Grain = [number, number, number, number];
 const GRAIN: Record<string, Grain> = {
   dirt: [0.24, 8, 8, 0.55], coarse_dirt: [0.3, 8, 8, 0.5], rooted_dirt: [0.26, 8, 8, 0.5], podzol: [0.24, 8, 8, 0.6], gravel: [0.3, 7, 7, 0.35], grass_block_top: [0.17, 8, 8, 0.9], moss_block: [0.2, 5, 5, 0.5],
-  dirt_path_top: [0.17, 7, 7, 0.5], dirt_path_side: [0.24, 8, 8, 0.55], sand: [0.08, 5, 8, 0.6], red_sand: [0.1, 5, 8, 0.6], stone: [0.13, 3, 8, 0.25], andesite: [0.18, 7, 7, 0.45], diorite: [0.22, 7, 7, 0.45], granite: [0.2, 7, 7, 0.45], tuff: [0.18, 5, 8, 0.4], magma_block: [0.75, 5, 5, 0.3],
+  dirt_path_top: [0.17, 7, 7, 0.5], dirt_path_side: [0.24, 8, 8, 0.55], sand: [0.08, 5, 8, 0.6], red_sand: [0.1, 5, 8, 0.6], stone: [0.13, 3, 8, 0.25], andesite: [0.18, 7, 7, 0.45], diorite: [0.22, 7, 7, 0.45], granite: [0.2, 7, 7, 0.45], tuff: [0.18, 5, 8, 0.4],
 };
 const grain = (p: Pen, c: string, R: () => number, [k, nx, ny, loose]: Grain) => { const l = lumps(R, nx, ny); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p(x, y, tone(c, 1 + k * (Math.round((l(x, y) * (1 - loose) + R() * loose - 0.5) * 6) / 3))); };
 /** desenho por linhas: cada letra é uma cor da paleta, ponto é vazio */
@@ -64,6 +64,12 @@ function paint(name: string): HTMLCanvasElement {
   return canvas((p, g) => {
     const use = (k: Kind, c: string) => pattern(k, c, p, g, R, GRAIN[name]); let m: RegExpExecArray | null;
     if (FACE[name]) return use(FACE[name][1], FACE[name][0]);
+    if (name === 'magma_block') {
+      /* placas escuras com veios de lava entre elas */
+      const mid = Array.from({ length: 9 }, (_, i) => [(i % 3) * 5.33 + R() * 4, ((i / 3) | 0) * 5.33 + R() * 4]), far = (a: number, b: number) => { const d = Math.abs(a - b) % 16; return Math.min(d, 16 - d); };
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const o = mid.map(([a, b]) => Math.hypot(far(x, a), far(y, b))).sort((a, b) => a - b), gap = o[1] - o[0]; p(x, y, gap < 0.7 ? ['#f08a24', '#e8731a', '#ffab3d'][(R() * 3) | 0] : gap < 1.5 ? '#a8431a' : tone('#54211f', 0.85 + R() * 0.3)); }
+      return;
+    }
     if (MATS[name]) return use(MATS[name][2], MATS[name][1]);
     if ((m = /^(.+)_planks$/.exec(name))) return use('planks', WOODS[m[1]]?.[1] ?? '#b08f55');
     if ((m = /^(stripped_)?(.+?)_(?:log|stem|block)(_top)?$/.exec(name)) && WOODS[m[2]]) {
@@ -114,6 +120,7 @@ function paint(name: string): HTMLCanvasElement {
       case 'wheat_stage7': for (let x = 0; x < 16; x++) { const y0 = 1 + ((R() * 4) | 0); if (x % 4 === 3 && R() < 0.6) continue; for (let y = y0; y < 16; y++) p(x, y, y < y0 + 6 ? ['#e2c766', '#cfae48', '#b8943a'][(y + x) % 3] : y > 12 ? ['#7f7a33', '#96893a'][x % 2] : ['#b39a42', '#9c8538'][(R() * 2) | 0]); } return;
       case 'carrots_stage3': case 'potatoes_stage3': case 'beetroots_stage3': { const c = name[0] === 'b' ? '#a3303a' : '#3f7a2a'; for (const x of [2, 7, 12]) { p(x, 7, c, 1, 9); p(x + 1, 9, c, 1, 7); for (let i = 0; i < 14; i++) p(Math.max(0, x - 2 + ((R() * 6) | 0)), 4 + ((R() * 8) | 0), ['#3f7a2a', '#559638', '#6cb04a'][(R() * 3) | 0]); p(x, 14, name[0] === 'c' ? '#e8842a' : name[0] === 'p' ? '#c9a55a' : '#8f2433', 2, 2); } return; }
       case 'water_still': use('noise', '#3566d6'); g.globalCompositeOperation = 'destination-in'; p(0, 0, 'rgba(0,0,0,.75)', 16, 16); return;
+      case 'ovo_tartaruga': use('smooth', '#e4e2cf'); for (const [x, y] of [[2, 3], [9, 1], [6, 7], [12, 9], [3, 12], [10, 13]]) p(x, y, '#5f9a86', 3, 2); return;
       case 'lava_still': grain(p, '#d9611a', R, [0.55, 4, 4, 0.2]); return;
       case 'farmland_moist': for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p(x, y, tone(y % 4 < 2 ? '#3f2412' : '#54331b', 0.95 + R() * 0.12)); return;
       case 'grass_block_side': pattern('noise', '#866043', p, g, R, GRAIN.dirt); for (let x = 0; x < 16; x++) { const h = 2 + ((R() * 3.4) | 0); for (let y = 0; y < h; y++) p(x, y, tone('#5d863b', y === h - 1 ? 0.76 : 0.9 + R() * 0.2)); } return;
