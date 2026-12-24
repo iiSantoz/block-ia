@@ -69,7 +69,7 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 |---|---|---|---|---|
 | pronta | Farm automática de árvores | armun | https://www.youtube.com/watch?v=WNZx4N-0D68 | Completa: máquina (parte 1), serraria e quintal (parte 2: https://www.youtube.com/watch?v=afOBPzVKd7k). A contagem da máquina bate com a lista do vídeo, menos 1 vidro. A da casa fica a poucas peças da lista, que o próprio autor diz ter falhas; as 14 lajes de abeto e 4 portões da lista não foram achados no vídeo. Deduzidos: fontes de água da base e da fenda, folhas, lanternas de dentro e o quintal. Não testada no jogo |
 | pronta | Farm de Enderman | ReytGood | https://www.youtube.com/watch?v=II9lQq1ffXw | Medidas tiradas do vídeo; altura da isca deduzida. Não testada no jogo |
-| fila | Farm de shulker | Furtadin | https://www.youtube.com/watch?v=9EvUoeyN5nI | 6:49, Bedrock |
+| pronta | Farm de shulker | Furtadin | https://www.youtube.com/watch?v=9EvUoeyN5nI | Bedrock. Tamanho da plataforma aproximado. Não testada no jogo |
 | fila | Farm de bruxa | Furtadin | https://www.youtube.com/watch?v=Xj2dDUod1tU | 7:22, Bedrock |
 | fila | Farm de guardião | Furtadin | https://www.youtube.com/watch?v=OfPBrEjXhqQ | 14:20, Bedrock |
 | fila | Farm de ferro infinita | Furtadin | https://www.youtube.com/watch?v=JdoBuNJz5as | 12:30, Bedrock |
