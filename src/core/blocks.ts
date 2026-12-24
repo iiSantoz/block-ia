@@ -56,7 +56,7 @@ const PLANTS: Record<string, string> = {
 const CROPS: Record<string, string> = { wheat: 'Trigo', carrots: 'Cenouras', potatoes: 'Batatas', beetroots: 'Beterrabas' };
 const MISC: Record<string, [string, Shape]> = {
   glass_pane: ['Painel de vidro', 'pane'], iron_bars: ['Barras de ferro (grade)', 'pane'], glass: ['Vidro', 'glass'], lantern: ['Lanterna', 'lantern'], soul_lantern: ['Lanterna das almas', 'lantern'], torch: ['Tocha', 'torch'], wall_torch: ['Tocha', 'torch'],
-  chest: ['Baú', 'chest'], trapped_chest: ['Baú com armadilha', 'chest'], ender_chest: ['Baú do End', 'chest'], campfire: ['Fogueira', 'campfire'], water: ['Água', 'water'], farmland: ['Terra arada', 'low'], dirt_path: ['Caminho de terra', 'low'],
+  chest: ['Baú', 'chest'], trapped_chest: ['Baú com armadilha', 'chest'], ender_chest: ['Baú do End', 'chest'], campfire: ['Fogueira', 'campfire'], water: ['Água', 'water'], lava: ['Lava', 'water'], lava_cauldron: ['Caldeirão com lava', 'prop'], farmland: ['Terra arada', 'low'], dirt_path: ['Caminho de terra', 'low'],
   brewing_stand: ['Suporte de poções', 'prop'], enchanting_table: ['Mesa de encantamentos', 'prop'], anvil: ['Bigorna', 'prop'], stonecutter: ['Cortador de pedra', 'prop'], grindstone: ['Rebolo', 'prop'], cauldron: ['Caldeirão', 'prop'], bell: ['Sino', 'prop'], scaffolding: ['Andaime', 'prop'], flowering_azalea: ['Azaleia florida', 'prop'], potted_flowering_azalea_bush: ['Vaso com azaleia florida', 'prop'],
   flower_pot: ['Vaso', 'pot'], armor_stand: ['Suporte de armadura', 'stand'], ladder: ['Escada de mão', 'ladder'], lectern: ['Atril', 'lectern'], vine: ['Trepadeira', 'ladder'], iron_chain: ['Corrente', 'chain'], chain: ['Corrente', 'chain'], iron_door: ['Porta de ferro', 'door'], iron_trapdoor: ['Alçapão de ferro', 'trapdoor'],
   /* redstone. "facing" como no jogo: pistão, ejetor e liberador apontam para lá; o observador olha para lá; repetidor e comparador recebem o sinal de lá */
@@ -66,7 +66,7 @@ const MISC: Record<string, [string, Shape]> = {
 };
 const SUFFIX: [string, Shape, string][] = [
   ['_stairs', 'stairs', 'Escada de'], ['_slab', 'slab', 'Laje de'], ['_fence_gate', 'gate', 'Portão de'], ['_fence', 'fence', 'Cerca de'], ['_wall', 'wall', 'Muro de'], ['_trapdoor', 'trapdoor', 'Alçapão de'],
-  ['_door', 'door', 'Porta de'], ['_button', 'button', 'Botão de'], ['_pressure_plate', 'plate', 'Placa de pressão de'],
+  ['_door', 'door', 'Porta de'], ['_button', 'button', 'Botão de'], ['_pressure_plate', 'plate', 'Placa de pressão de'], ['_wall_sign', 'redstone', 'Placa de parede de'],
 ];
 const ALIAS: Record<string, string> = { grass: 'short_grass', tall_grass: 'short_grass', large_fern: 'fern', stone_brick: 'stone_bricks', brick: 'bricks', planks: 'oak_planks', log: 'oak_log', hay_bale: 'hay_block', cobble: 'cobblestone', wool: 'white_wool', bed: 'red_bed', path: 'dirt_path', grass_path: 'dirt_path', leaves: 'oak_leaves', chain: 'iron_chain', wheat_crops: 'wheat', soul_campfire: 'campfire', wall_lantern: 'lantern' };
 

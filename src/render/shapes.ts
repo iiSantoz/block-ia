@@ -24,9 +24,9 @@ export function mainTexture(id: string, top = false): string {
   if (s === 'door') return id + '_bottom'; if (s === 'trapdoor' || s === 'leaves' || s === 'ladder') return id;
   if (s === 'chest') return top ? 'chest_top' : 'chest_front'; if (s === 'bed') return id + '_head_up'; if (s === 'carpet') return id.replace('_carpet', '_wool');
   if (s === 'campfire') return 'campfire_fire'; if (s === 'crop') return id + (id === 'wheat' ? '_stage7' : '_stage3'); if (id === 'sweet_berry_bush') return id + '_stage3';
-  if (s === 'prop') return PROPS[id][0]; if (FRONT[id]) return top ? FRONT[id][3] : FRONT[id][0]; if (PART[id]) return PART[id];
+  if (s === 'prop') return PROPS[id][0]; if (FRONT[id]) return top ? FRONT[id][3] : FRONT[id][0]; if (PART[id]) return PART[id]; if (id.endsWith('_wall_sign')) return 'icone_placa';
   if (s === 'lantern') return id + '_icone';
-  if (s === 'pot') return id === 'flower_pot' ? id : id.slice(7); if (s === 'stand') return 'oak_planks'; if (s === 'lectern') return 'lectern_front'; if (s === 'torch') return 'torch'; if (s === 'water') return 'water_still';
+  if (s === 'pot') return id === 'flower_pot' ? id : id.slice(7); if (s === 'stand') return 'oak_planks'; if (s === 'lectern') return 'lectern_front'; if (s === 'torch') return 'torch'; if (s === 'water') return id === 'lava' ? 'lava_still' : 'water_still';
   if (id === 'farmland') return 'farmland_moist'; if (id === 'dirt_path') return 'dirt_path_top'; if (id === 'glass_pane') return 'glass'; if (id.endsWith('_stained_glass_pane')) return id.slice(0, -5);
   const root = id.replace(/_(stairs|slab|fence_gate|fence|wall|button|pressure_plate)$/, ''); return root === id ? id : baseOf(root) ?? id;
 }
@@ -48,6 +48,7 @@ const FRONT: Record<string, [string, string, string, string, string]> = {
   piston: ['piston_top', 'piston_bottom', 'piston_side', 'piston_side', 'piston_top'], sticky_piston: ['piston_top_sticky', 'piston_bottom', 'piston_side', 'piston_side', 'piston_top_sticky'],
   observer: ['observer_front', 'observer_back', 'observer_side', 'observer_top', 'observer_front'], dispenser: ['dispenser_front', 'furnace_side', 'furnace_side', 'furnace_top', 'dispenser_front_vertical'], dropper: ['dropper_front', 'furnace_side', 'furnace_side', 'furnace_top', 'dropper_front_vertical'],
 };
+PROPS.lava_cauldron = ['gray_concrete', x => PROPS.cauldron[1](x).map(b => (b.t[4] === 'water_still' ? box(2, 14, 2, 14, 15, 14, 'lava_still') : b))];
 const PART: Record<string, string> = { redstone_wire: 'icone_po', repeater: 'icone_repetidor', comparator: 'icone_comparador', redstone_torch: 'redstone_torch', redstone_wall_torch: 'redstone_torch', lever: 'icone_alavanca', hopper: 'icone_funil', oak_wall_sign: 'icone_placa', item_frame: 'icone_moldura', rail: 'rail' };
 /* giro da textura do lado para o topo dela apontar para a frente, nas faces +x -x +z -z cima baixo */
 const SPIN: Record<string, number[]> = { up: [0, 0, 0, 0, 0, 0], down: [180, 180, 180, 180, 0, 0], east: [0, 0, 90, 270, 90, 90], west: [0, 0, 270, 90, 270, 270], south: [270, 90, 0, 0, 180, 0], north: [90, 270, 0, 0, 0, 180] };
@@ -71,7 +72,7 @@ function redstone(id: string, st: Record<string, string>, near: (dx: number, dz:
   if (id === 'lever') { const on = st.powered === 'true'; if (st.face === 'ceiling') return spun([box(5, 13, 4, 11, 16, 12, stone), box(7, 5, on ? 9 : 5, 9, 13, on ? 11 : 7, stick)], f); if (st.face === 'floor') return spun([box(5, 0, 4, 11, 3, 12, stone), box(7, 3, on ? 9 : 5, 9, 11, on ? 11 : 7, stick)], f); return spun([box(5, 4, 13, 11, 12, 16, stone), box(7, on ? 4 : 10, 5, 9, on ? 6 : 12, 13, stick)], f); }
   if (id === 'hopper') { const H = 'gray_concrete'; return [box(0, 10, 0, 16, 11, 16, H), box(0, 11, 0, 2, 16, 16, H), box(14, 11, 0, 16, 16, 16, H), box(2, 11, 0, 14, 16, 2, H), box(2, 11, 14, 14, 16, 16, H), box(4, 4, 4, 12, 10, 12, H), ...(DIRS[f] && st.facing ? spun([box(6, 4, 0, 10, 8, 4, H)], f) : [box(6, 0, 6, 10, 4, 10, H)])]; }
   if (id === 'item_frame') return spun([box(2, 2, 15, 14, 14, 16, 'birch_planks'), box(3, 3, 14.9, 13, 13, 15, ['moldura', 'moldura', 'moldura', st.item ? 'moldura_' + st.item : 'moldura', 'moldura', 'moldura'], Array(6).fill([0, 0, 16, 16]))], f);
-  return spun([box(0, 4, 14, 16, 12, 16, 'oak_planks')], f);
+  return spun([box(0, 4, 14, 16, 12, 16, baseOf(id.replace(/_wall_sign$/, '')) ?? 'oak_planks')], f);
 }
 /** metade alta da escada: reta, ou virando canto para fora (outer) e para dentro (inner), como no jogo */
 function corner(shape: string | undefined, dx: number, dz: number): [number, number, number, number][] {

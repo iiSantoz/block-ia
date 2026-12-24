@@ -74,7 +74,7 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 | fila | Farm de guardião | Furtadin | https://www.youtube.com/watch?v=OfPBrEjXhqQ | 14:20, Bedrock |
 | fila | Farm de ferro infinita | Furtadin | https://www.youtube.com/watch?v=JdoBuNJz5as | 12:30, Bedrock |
 | fila | Farm de comida AFK | OinkOink | https://www.youtube.com/watch?v=KOnmk1gc0Cc | 8:59, Bedrock |
-| fila | Farm de invasão | Voltrox | https://www.youtube.com/watch?v=hrlo54uY5dw | 3:39, 1.21 |
+| pronta | Farm de invasão | Voltrox | https://www.youtube.com/watch?v=hrlo54uY5dw | Contagem igual à lista do vídeo. Lugar da saída estimado. Não testada no jogo |
 | fila | Salão de trocas com farm de ferro | EYE4STEEL | https://www.youtube.com/watch?v=dtMV3ulSQTg | 14:36, Java e Bedrock |
 | fila | Farm de papel | Kianix | https://www.youtube.com/watch?v=75cz9Ur4uBM | 30:33, 1.21 |
 | fila | Super fornalha | Kianix | https://www.youtube.com/watch?v=KokkkP3KSXU | 22:25, Java e Bedrock |
