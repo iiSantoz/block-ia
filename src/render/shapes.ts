@@ -24,7 +24,7 @@ export function mainTexture(id: string, top = false): string {
   if (s === 'door') return id + '_bottom'; if (s === 'trapdoor' || s === 'leaves' || s === 'ladder') return id;
   if (s === 'chest') return top ? 'chest_top' : 'chest_front'; if (s === 'bed') return id + '_head_up'; if (s === 'carpet') return id.replace('_carpet', '_wool');
   if (s === 'campfire') return 'campfire_fire'; if (s === 'crop') return id + (id === 'wheat' ? '_stage7' : '_stage3'); if (id === 'sweet_berry_bush') return id + '_stage3';
-  if (s === 'prop') return PROPS[id][0]; if (FRONT[id]) return top ? FRONT[id][3] : FRONT[id][0]; if (PART[id]) return PART[id]; if (id.endsWith('_wall_sign')) return 'icone_placa';
+  if (s === 'prop') return PROPS[id][0]; if (FRONT[id]) return top ? FRONT[id][3] : FRONT[id][0]; if (PART[id]) return PART[id]; if (id.endsWith('_sign')) return 'icone_placa';
   if (s === 'lantern') return id + '_icone';
   if (s === 'pot') return id === 'flower_pot' ? id : id.slice(7); if (s === 'stand') return 'oak_planks'; if (s === 'lectern') return 'lectern_front'; if (s === 'torch') return 'torch'; if (s === 'water') return id === 'lava' ? 'lava_still' : 'water_still';
   if (id === 'farmland') return 'farmland_moist'; if (id === 'dirt_path') return 'dirt_path_top'; if (id === 'glass_pane') return 'glass'; if (id.endsWith('_stained_glass_pane')) return id.slice(0, -5);
@@ -73,6 +73,12 @@ function redstone(id: string, st: Record<string, string>, near: (dx: number, dz:
   if (id === 'lever') { const on = st.powered === 'true'; if (st.face === 'ceiling') return spun([box(5, 13, 4, 11, 16, 12, stone), box(7, 5, on ? 9 : 5, 9, 13, on ? 11 : 7, stick)], f); if (st.face === 'floor') return spun([box(5, 0, 4, 11, 3, 12, stone), box(7, 3, on ? 9 : 5, 9, 11, on ? 11 : 7, stick)], f); return spun([box(5, 4, 13, 11, 12, 16, stone), box(7, on ? 4 : 10, 5, 9, on ? 6 : 12, 13, stick)], f); }
   if (id === 'hopper') { const H = 'gray_concrete'; return [box(0, 10, 0, 16, 11, 16, H), box(0, 11, 0, 2, 16, 16, H), box(14, 11, 0, 16, 16, 16, H), box(2, 11, 0, 14, 16, 2, H), box(2, 11, 14, 14, 16, 16, H), box(4, 4, 4, 12, 10, 12, H), ...(DIRS[f] && st.facing ? spun([box(6, 4, 0, 10, 8, 4, H)], f) : [box(6, 0, 6, 10, 4, 10, H)])]; }
   if (id === 'item_frame') return spun([box(2, 2, 15, 14, 14, 16, 'birch_planks'), box(3, 3, 14.9, 13, 13, 15, ['moldura', 'moldura', 'moldura', st.item ? 'moldura_' + st.item : 'moldura', 'moldura', 'moldura'], Array(6).fill([0, 0, 16, 16]))], f);
+  /* placa em pé: "rotation" de 0 (olha para o sul) a 15; na diagonal, a tábua é feita de degraus finos */
+  if (!id.endsWith('_wall_sign')) {
+    const w = baseOf(id.replace(/_sign$/, '')) ?? 'oak_planks', r = Math.round(Number(st.rotation ?? 0) / 2) % 4, post = box(7.3, 0, 7.3, 8.7, 9, 8.7, w);
+    if (r === 0) return [post, box(0, 9, 7.3, 16, 16, 8.7, w)]; if (r === 2) return [post, box(7.3, 9, 0, 8.7, 16, 16, w)];
+    return [post, ...Array.from({ length: 11 }, (_, k) => { const x = 2.3 + k * 1.04, z = r === 1 ? x : 14.7 - x; return box(x, 9, z, x + 1.3, 16, z + 1.3, w); })];
+  }
   return spun([box(0, 4, 14, 16, 12, 16, baseOf(id.replace(/_wall_sign$/, '')) ?? 'oak_planks')], f);
 }
 /** metade alta da escada: reta, ou virando canto para fora (outer) e para dentro (inner), como no jogo */

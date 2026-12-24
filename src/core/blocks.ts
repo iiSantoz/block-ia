@@ -66,7 +66,7 @@ const MISC: Record<string, [string, Shape]> = {
 };
 const SUFFIX: [string, Shape, string][] = [
   ['_stairs', 'stairs', 'Escada de'], ['_slab', 'slab', 'Laje de'], ['_fence_gate', 'gate', 'Portão de'], ['_fence', 'fence', 'Cerca de'], ['_wall', 'wall', 'Muro de'], ['_trapdoor', 'trapdoor', 'Alçapão de'],
-  ['_door', 'door', 'Porta de'], ['_button', 'button', 'Botão de'], ['_pressure_plate', 'plate', 'Placa de pressão de'], ['_wall_sign', 'redstone', 'Placa de parede de'],
+  ['_door', 'door', 'Porta de'], ['_button', 'button', 'Botão de'], ['_pressure_plate', 'plate', 'Placa de pressão de'], ['_wall_sign', 'redstone', 'Placa de parede de'], ['_sign', 'redstone', 'Placa de'],
 ];
 const ALIAS: Record<string, string> = { grass: 'short_grass', tall_grass: 'short_grass', large_fern: 'fern', stone_brick: 'stone_bricks', brick: 'bricks', planks: 'oak_planks', log: 'oak_log', hay_bale: 'hay_block', cobble: 'cobblestone', wool: 'white_wool', bed: 'red_bed', path: 'dirt_path', grass_path: 'dirt_path', leaves: 'oak_leaves', chain: 'iron_chain', wheat_crops: 'wheat', soul_campfire: 'campfire', wall_lantern: 'lantern' };
 

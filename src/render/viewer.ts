@@ -96,7 +96,7 @@ export class Viewer {
     const nx = ext.max[0] - ext.min[0] + 2 * pad + 3, nz = ext.max[2] - ext.min[2] + 2 * pad + 3, ny = ext.max[1] - oy + 3, idx = (x: number, y: number, z: number) => (x - ox < 0 || x - ox >= nx || y - oy < 0 || y - oy >= ny || z - oz < 0 || z - oz >= nz ? -1 : ((y - oy) * nz + (z - oz)) * nx + (x - ox));
     const grid: (Info | undefined)[] = new Array(nx * ny * nz), all: Block[] = [...list];
     for (const b of list) { const i = idx(b.x, b.y, b.z); if (i >= 0) grid[i] = info(b.b); }
-    const pit = new Set(list.filter(b => b.y < 0).map(b => `${b.x},${b.z}`)); /* buraco no chão fica aberto */
+    const pit = new Set(list.filter(b => b.y < 0 && !b.b.includes('borda=true')).map(b => `${b.x},${b.z}`)); /* buraco no chão fica aberto; borda=true é a terra das paredes, que tem grama em cima */
     /* no subsolo, o chão de pedra acompanha a sala e não o terreno lá de cima */
     const low = o.rock ? list.filter(b => b.y <= 2) : [], room = low.length ? extentOf(low) : ext;
     if (o.ground !== false) for (let x = Math.max(ox + 1, room.min[0] - pad); x < Math.min(ox + nx - 1, room.max[0] + pad + 1); x++) for (let z = Math.max(oz + 1, room.min[2] - pad); z < Math.min(oz + nz - 1, room.max[2] + pad + 1); z++) { const i = idx(x, 0, z); const top = o.sea ? 'water' : o.rock ? 'stone' : 'grass_block'; if (!grid[i] && !pit.has(`${x},${z}`)) { grid[i] = info(top); all.push({ x, y: 0, z, b: top, s: -1 }); } if (o.sea) { const d = idx(x, -1, z); if (d >= 0 && !grid[d]) { grid[d] = info('sand'); all.push({ x, y: -1, z, b: 'sand', s: -1 }); } } }
