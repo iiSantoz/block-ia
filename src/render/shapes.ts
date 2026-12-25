@@ -23,7 +23,7 @@ export function mainTexture(id: string, top = false): string {
   if (s === 'log') { const l = id.replace(/_wood$/, '_log').replace(/_hyphae$/, '_stem'); /* "_wood" tem casca nos 6 lados */ return top && l === id ? l + '_top' : l; }
   if (s === 'door') return id + '_bottom'; if (s === 'trapdoor' || s === 'leaves' || s === 'ladder') return id;
   if (s === 'chest') return top ? 'chest_top' : 'chest_front'; if (s === 'bed') return id + '_head_up'; if (s === 'carpet') return id.replace('_carpet', '_wool');
-  if (s === 'campfire') return 'campfire_fire'; if (s === 'crop') return id + (id === 'wheat' ? '_stage7' : '_stage3'); if (id === 'sweet_berry_bush') return id + '_stage3';
+  if (s === 'campfire') return id === 'soul_campfire' ? 'soul_campfire_fire' : 'campfire_fire'; if (s === 'crop') return id + (id === 'wheat' ? '_stage7' : '_stage3'); if (id === 'sweet_berry_bush') return id + '_stage3';
   if (s === 'prop') return PROPS[id][0]; if (FRONT[id]) return top ? FRONT[id][3] : FRONT[id][0]; if (PART[id]) return PART[id]; if (id.endsWith('_sign')) return 'icone_placa';
   if (s === 'lantern') return id + '_icone';
   if (s === 'pot') return id === 'flower_pot' ? id : id.slice(7); if (s === 'stand') return 'oak_planks'; if (s === 'lectern') return 'lectern_front'; if (s === 'torch') return 'torch'; if (s === 'water') return id === 'lava' ? 'lava_still' : 'water_still';

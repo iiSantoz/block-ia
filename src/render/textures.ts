@@ -153,7 +153,7 @@ function paint(name: string): HTMLCanvasElement {
       case 'exposed_copper_bars': case 'weathered_copper_bars': { const [a, b] = name[0] === 'e' ? ['#a87a62', '#8a604c'] : ['#6c9a73', '#517a5a']; for (const x of [1, 5, 7, 8, 10, 14]) p(x, 0, a, 1, 16); p(0, 3, b, 16, 1); p(0, 12, b, 16, 1); return; }
       case 'lantern': case 'soul_lantern': { const c = name[0] === 's' ? '#7fe3ea' : '#ffb648'; p(0, 2, '#3b4150', 6, 13); p(1, 3, c, 4, 5); p(2, 4, '#fff1c0', 2, 3); p(1, 0, '#474e60', 4, 2); p(1, 10, '#474e60', 4, 4); p(11, 1, '#474e60', 3, 11); return; }
       case 'torch': p(7, 6, '#ffd34d', 2, 2); p(7, 8, '#7d6237', 2, 8); return;
-      case 'campfire_fire': [2, 4, 7, 9, 8, 12, 15, 13, 11, 14, 10, 7, 8, 5, 3].forEach((h, x) => { for (let y = 0; y < h; y++) { const k = y / h + Math.abs(x - 7) / 11; p(x, 15 - y, k < 0.42 ? '#fff0b0' : k < 0.72 ? '#ffc93f' : k < 1.02 ? '#fb8f22' : '#de5716'); } }); p(4, 2, '#fb8f22', 1, 2); p(10, 0, '#de5716'); return;
+      case 'campfire_fire': case 'soul_campfire_fire': { const [a, b, c, d] = name === 'campfire_fire' ? ['#fff0b0', '#ffc93f', '#fb8f22', '#de5716'] : ['#e2ffff', '#7ef3f5', '#2fc4cf', '#1a8f9c']; [2, 4, 7, 9, 8, 12, 15, 13, 11, 14, 10, 7, 8, 5, 3].forEach((h, x) => { for (let y = 0; y < h; y++) { const k = y / h + Math.abs(x - 7) / 11; p(x, 15 - y, k < 0.42 ? a : k < 0.72 ? b : k < 1.02 ? c : d); } }); p(4, 2, c, 1, 2); p(10, 0, d); return; }
       case 'iron_bars': case 'iron_chain': for (const x of [1, 5, 7, 8, 10, 14]) p(x, 0, '#8d9094', 1, 16); p(0, 3, '#777a7e', 16, 1); p(0, 12, '#777a7e', 16, 1); return;
       case 'flower_pot': use('smooth', '#8a4a36'); return;
       /* redstone */
