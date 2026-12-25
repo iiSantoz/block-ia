@@ -16,7 +16,7 @@ const FACES: { n: Vec; u: [number, number]; v: [number, number]; s: number }[] =
   { n: [0, 0, -1], u: [0, -1], v: [1, 1], s: 0.8 }, { n: [0, 1, 0], u: [0, 1], v: [2, -1], s: 1 }, { n: [0, -1, 0], u: [0, 1], v: [2, 1], s: 0.52 },
 ];
 const VIEWS: Record<View, Vec> = { frente: [-0.45, 0.42, 1], tras: [0.55, 0.45, -1], lado: [1, 0.42, 0.45], cima: [0, 1, 0.02] };
-const GLOW: Record<string, number> = { lantern: 15, soul_lantern: 11, campfire: 15, torch: 14, wall_torch: 14, jack_o_lantern: 15, glowstone: 15, sea_lantern: 15, shroomlight: 15 };
+const GLOW: Record<string, number> = { lantern: 15, copper_lantern: 15, oxidized_copper_lantern: 15, copper_bulb: 15, soul_lantern: 11, campfire: 15, torch: 14, wall_torch: 14, jack_o_lantern: 15, glowstone: 15, sea_lantern: 15, shroomlight: 15 };
 const glow = (i: Info) => (i.st.lit === 'false' ? 0 : GLOW[i.id] ?? 0);
 
 export function extentOf(blocks: Block[]): Extent {

@@ -70,6 +70,9 @@ function paint(name: string): HTMLCanvasElement {
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const o = mid.map(([a, b]) => Math.hypot(far(x, a), far(y, b))).sort((a, b) => a - b), gap = o[1] - o[0]; p(x, y, gap < 0.7 ? ['#f08a24', '#e8731a', '#ffab3d'][(R() * 3) | 0] : gap < 1.5 ? '#a8431a' : tone('#54211f', 0.85 + R() * 0.3)); }
       return;
     }
+    if (name === 'chiseled_tuff') { use('polished', '#5a625b'); const d = '#3f4640', l = '#7d877e'; p(2, 2, d, 12, 12); p(3, 3, l, 10, 10); p(4, 4, d, 8, 8); p(5, 5, l, 6, 6); p(6, 6, d, 4, 4); p(9, 11, l, 3, 1); p(3, 7, d, 3, 1); return; }
+    if (name === 'chiseled_tuff_bricks') { use(MATS[name][2], MATS[name][1]); for (let x = 0; x < 16; x += 4) { p(x, 6, '#3f4640', 2, 3); p(x + 2, 6, '#7d877e', 2, 3); } return; }
+    if (name === 'copper_bulb') { use('polished', '#b8683f'); p(2, 2, '#7c3f22', 12, 12); p(3, 3, '#ffd98a', 10, 10); p(5, 5, '#fff3cf', 6, 6); p(7, 2, '#a85a35', 2, 12); p(2, 7, '#a85a35', 12, 2); return; }
     if (MATS[name]) return use(MATS[name][2], MATS[name][1]);
     if ((m = /^(.+)_planks$/.exec(name))) return use('planks', WOODS[m[1]]?.[1] ?? '#b08f55');
     if ((m = /^(stripped_)?(.+?)_(?:log|stem|block)(_top)?$/.exec(name)) && WOODS[m[2]]) {
@@ -104,6 +107,8 @@ function paint(name: string): HTMLCanvasElement {
       const [rows, x, y] = BLOOM[name] ?? BLOOM.tulip; p(7, y + 3, pal.g, 1, 13 - y); p(8, y + 5, '#2f6322', 1, 11 - y); sprite(p, 'h...h/hg.gh/.ggg.', pal, 5, 12); sprite(p, rows, pal, x, y); return;
     }
     switch (name) {
+      case 'bamboo': p(7, 0, '#5d9a26', 3, 16); p(7, 0, '#86c43c', 1, 16); for (const y of [3, 9, 15]) p(7, y, '#3f6f1a', 3); for (const [x, y] of [[2, 2], [10, 1], [3, 7], [10, 6], [11, 11], [4, 12]]) { p(x, y, '#6fb52f', 3, 2); p(x + 1, y + 2, '#4c8a22', 2); } return;
+      case 'target_side': case 'target_top': use('smooth', '#e8d9cf'); for (const [i, c] of [[1, '#c8453a'], [3, '#efe4dc'], [5, '#c8453a'], [7, '#efe4dc']] as [number, string][]) p(i, i, c, 16 - 2 * i, 16 - 2 * i); return;
       case 'sugar_cane': for (const x of [2, 7, 12]) for (let y = 0; y < 16; y++) { p(x, y, y % 5 === x % 5 ? '#5f8a3c' : '#8fbf62', 2); p(x + 1, y, '#79a94f'); } return;
       case 'fern': for (const [x0, h, lean] of [[7, 14, 0], [6, 11, -0.45], [9, 11, 0.45], [5, 7, -0.8], [10, 7, 0.8]]) for (let y = 0; y < h; y++) { const x = Math.round(x0 + lean * y), w = y < 2 ? 0 : Math.min(2, ((h - y) / 3) | 0), c = lean ? '#4d7431' : '#5f8d3b'; p(x, 15 - y, c); if (y % 2 && w) { p(x - w, 16 - y, tone(c, 1.12), w); p(x + 1, 16 - y, tone(c, 0.88), w); } } return;
       case 'short_grass': for (let i = 0; i < 10; i++) { let x = 1 + i * 1.45; const h = 5 + ((R() * 8) | 0), lean = (R() - 0.5) * 0.5, c = ['#4d7431', '#5b8639', '#6c9a45'][(R() * 3) | 0]; for (let y = 0; y < h; y++, x += lean * (y / h) * 2) { p(Math.max(0, Math.min(15, Math.round(x))), 15 - y, y > h - 3 ? tone(c, 1.14) : c); } } return;
@@ -136,6 +141,8 @@ function paint(name: string): HTMLCanvasElement {
       case 'composter_side': use('noise', '#7b4f2a'); for (const y of [0, 5, 10, 15]) p(0, y, '#9a6a3c', 16, 1); return;
       case 'carved_pumpkin': case 'jack_o_lantern': { use('log', '#cf7c1e'); const c = name[0] === 'j' ? '#ffe27a' : '#3a1d05'; p(3, 4, c, 3, 3); p(10, 4, c, 3, 3); p(3, 10, c, 10, 3); p(5, 10, '#cf7c1e', 2, 1); p(9, 12, '#cf7c1e', 2, 1); return; }
       case 'chest_front': case 'chest_side': case 'chest_top': use('smooth', '#a5722c'); p(1, 2, '#3f2a10', 14, 1); p(1, 2, '#3f2a10', 1, 14); p(14, 2, '#3f2a10', 1, 14); p(1, 15, '#3f2a10', 14, 1); if (name !== 'chest_top') p(1, 6, '#3f2a10', 14, 1); if (name === 'chest_front') p(7, 5, '#d8d8d8', 2, 4); return;
+      case 'copper_lantern': case 'oxidized_copper_lantern': { const [m, l, c] = name[0] === 'c' ? ['#a9573a', '#c97a57', '#ffb648'] : ['#3d8a70', '#5fb394', '#8ff0b4']; p(0, 2, m, 6, 13); p(1, 3, c, 4, 5); p(2, 4, '#f4ffe6', 2, 3); p(1, 0, l, 4, 2); p(1, 10, l, 4, 4); p(11, 1, '#474e60', 3, 11); return; }
+      case 'exposed_copper_bars': case 'weathered_copper_bars': { const [a, b] = name[0] === 'e' ? ['#a87a62', '#8a604c'] : ['#6c9a73', '#517a5a']; for (const x of [1, 5, 7, 8, 10, 14]) p(x, 0, a, 1, 16); p(0, 3, b, 16, 1); p(0, 12, b, 16, 1); return; }
       case 'lantern': case 'soul_lantern': { const c = name[0] === 's' ? '#7fe3ea' : '#ffb648'; p(0, 2, '#3b4150', 6, 13); p(1, 3, c, 4, 5); p(2, 4, '#fff1c0', 2, 3); p(1, 0, '#474e60', 4, 2); p(1, 10, '#474e60', 4, 4); p(11, 1, '#474e60', 3, 11); return; }
       case 'torch': p(7, 6, '#ffd34d', 2, 2); p(7, 8, '#7d6237', 2, 8); return;
       case 'campfire_fire': [2, 4, 7, 9, 8, 12, 15, 13, 11, 14, 10, 7, 8, 5, 3].forEach((h, x) => { for (let y = 0; y < h; y++) { const k = y / h + Math.abs(x - 7) / 11; p(x, 15 - y, k < 0.42 ? '#fff0b0' : k < 0.72 ? '#ffc93f' : k < 1.02 ? '#fb8f22' : '#de5716'); } }); p(4, 2, '#fb8f22', 1, 2); p(10, 0, '#de5716'); return;
@@ -163,6 +170,7 @@ function paint(name: string): HTMLCanvasElement {
     }
     if (name === 'rail') { for (const y of [1, 5, 9, 13]) { p(1, y, '#8a6a3c', 14, 2); p(1, y + 1, '#6b4f2a', 14); } for (const x of [2, 12]) { p(x, 0, '#c9cacd', 2, 16); p(x + 1, 0, '#8d8f94', 1, 16); } return; }
     if (name === 'powered_rail') { p(6, 0, '#7a1510', 4, 16); for (const y of [1, 5, 9, 13]) { p(1, y, '#8a6a3c', 14, 2); p(6, y, '#e0301f', 4, 2); } for (const x of [2, 12]) { p(x, 0, '#f2c832', 2, 16); p(x + 1, 0, '#c4951d', 1, 16); } return; }
+    if (name === 'detector_rail') { for (const y of [1, 5, 9, 13]) { p(1, y, '#8a6a3c', 14, 2); p(1, y + 1, '#6b4f2a', 14); } p(5, 4, '#6e6f73', 6, 8); p(6, 5, '#a82a20', 4, 6); for (const x of [2, 12]) { p(x, 0, '#c9cacd', 2, 16); p(x + 1, 0, '#8d8f94', 1, 16); } return; }
     if (name === 'rail_corner') { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const d = Math.hypot(15.5 - x, 15.5 - y), a = Math.atan2(15.5 - y, 15.5 - x); if ((d >= 2 && d < 4) || (d >= 12 && d < 14)) p(x, y, d < 3 || d >= 13 ? '#c9cacd' : '#8d8f94'); else if (d < 15 && d > 1 && (a * 5.1 + 0.4) % 2 < 0.8) p(x, y, '#8a6a3c'); } return; }
     if (name === 'corrente') { for (let x = 0; x < 16; x += 4) { p(x, 6, '#5a6072', 3, 4); g.clearRect(x + 1, 7, 1, 2); p(x + 3, 7, '#474e60', 1, 2); } return; }
     if (name === 'icone_moldura') { use('planks', '#c8b77a'); p(2, 2, '#a5562c', 12, 12); return; }

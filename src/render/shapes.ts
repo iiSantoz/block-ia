@@ -52,7 +52,7 @@ const FRONT: Record<string, [string, string, string, string, string]> = {
   observer: ['observer_front', 'observer_back', 'observer_side', 'observer_top', 'observer_front'], dispenser: ['dispenser_front', 'furnace_side', 'furnace_side', 'furnace_top', 'dispenser_front_vertical'], dropper: ['dropper_front', 'furnace_side', 'furnace_side', 'furnace_top', 'dropper_front_vertical'],
 };
 PROPS.lava_cauldron = ['gray_concrete', x => PROPS.cauldron[1](x).map(b => (b.t[4] === 'water_still' ? box(2, 14, 2, 14, 15, 14, 'lava_still') : b))];
-const PART: Record<string, string> = { redstone_wire: 'icone_po', repeater: 'icone_repetidor', comparator: 'icone_comparador', redstone_torch: 'redstone_torch', redstone_wall_torch: 'redstone_torch', lever: 'icone_alavanca', hopper: 'icone_funil', oak_wall_sign: 'icone_placa', item_frame: 'icone_moldura', rail: 'rail', powered_rail: 'powered_rail' };
+const PART: Record<string, string> = { redstone_wire: 'icone_po', repeater: 'icone_repetidor', comparator: 'icone_comparador', redstone_torch: 'redstone_torch', redstone_wall_torch: 'redstone_torch', lever: 'icone_alavanca', hopper: 'icone_funil', oak_wall_sign: 'icone_placa', item_frame: 'icone_moldura', rail: 'rail', powered_rail: 'powered_rail', detector_rail: 'detector_rail' };
 /* giro da textura do lado para o topo dela apontar para a frente, nas faces +x -x +z -z cima baixo */
 const SPIN: Record<string, number[]> = { up: [0, 0, 0, 0, 0, 0], down: [180, 180, 180, 180, 0, 0], east: [0, 0, 90, 270, 90, 90], west: [0, 0, 270, 90, 270, 270], south: [270, 90, 0, 0, 180, 0], north: [90, 270, 0, 0, 0, 180] };
 function pointed(id: string, f = 'up'): Box[] {

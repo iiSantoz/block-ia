@@ -77,7 +77,7 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 | pronta | Farm de invasão | Voltrox | https://www.youtube.com/watch?v=hrlo54uY5dw | Contagem igual à lista do vídeo. Lugar da saída estimado. Não testada no jogo |
 | pronta | Salão de trocas com farm de ferro | EYE4STEEL | https://www.youtube.com/watch?v=dtMV3ulSQTg | 14:36, Java e Bedrock. Prédio completo com decoração. id salao-de-trocas |
 | fila | Farm de papel | Kianix | https://www.youtube.com/watch?v=75cz9Ur4uBM | 30:33, 1.21 |
-| fila | Super fornalha | Kianix | https://www.youtube.com/watch?v=KokkkP3KSXU | 22:25, Java e Bedrock |
+| pronta | Super fornalha | Kianix | https://www.youtube.com/watch?v=KokkkP3KSXU | Java e Bedrock, com a fazenda de bambu e o castelo. Sem narração: medida pela planta da tela e pelos quadros de frente, de lado e de cima. Mistura do tufo livre; folhas e lanternas penduradas aproximadas |
 | fila | Farm de abóbora e melancia | Nanaroid | https://www.youtube.com/watch?v=Hh9o3Mt4aJU | 30:10, Java e Bedrock |
 | fila | Casa de zumbificação | Kianix | https://www.youtube.com/watch?v=gBYNWOVMWdY | 28:02, Java e Bedrock |
 | pronta | Farm de ouro | Adil Gamez | https://www.youtube.com/watch?v=VOb0dgRejqI | Java. Medidas ditas no vídeo. Só os primeiros andaimes da torre de AFK aparecem. Não testada no jogo |
