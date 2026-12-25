@@ -107,6 +107,8 @@ function paint(name: string): HTMLCanvasElement {
       const [rows, x, y] = BLOOM[name] ?? BLOOM.tulip; p(7, y + 3, pal.g, 1, 13 - y); p(8, y + 5, '#2f6322', 1, 11 - y); sprite(p, 'h...h/hg.gh/.ggg.', pal, 5, 12); sprite(p, rows, pal, x, y); return;
     }
     switch (name) {
+      case 'cave_vines': p(7, 0, '#5c7a2c', 2, 16); for (let i = 0; i < 26; i++) p((4 + R() * 7) | 0, (R() * 15) | 0, ['#4f7328', '#688f38', '#7fa64a'][(R() * 3) | 0], 2, 1); for (const [x, y] of [[4, 4], [10, 7], [5, 11]]) { p(x, y, '#e8932a', 3, 3); p(x, y, '#ffd070', 2); } return;
+      case 'glow_lichen': for (let i = 0; i < 46; i++) p((R() * 15) | 0, (R() * 15) | 0, ['#6f8f82', '#8fb3a2', '#5d7a70'][(R() * 3) | 0], 1 + ((R() * 2) | 0)); return;
       case 'bamboo': p(7, 0, '#5d9a26', 3, 16); p(7, 0, '#86c43c', 1, 16); for (const y of [3, 9, 15]) p(7, y, '#3f6f1a', 3); for (const [x, y] of [[2, 2], [10, 1], [3, 7], [10, 6], [11, 11], [4, 12]]) { p(x, y, '#6fb52f', 3, 2); p(x + 1, y + 2, '#4c8a22', 2); } return;
       case 'target_side': case 'target_top': use('smooth', '#e8d9cf'); for (const [i, c] of [[1, '#c8453a'], [3, '#efe4dc'], [5, '#c8453a'], [7, '#efe4dc']] as [number, string][]) p(i, i, c, 16 - 2 * i, 16 - 2 * i); return;
       case 'sugar_cane': for (const x of [2, 7, 12]) for (let y = 0; y < 16; y++) { p(x, y, y % 5 === x % 5 ? '#5f8a3c' : '#8fbf62', 2); p(x + 1, y, '#79a94f'); } return;
@@ -116,7 +118,7 @@ function paint(name: string): HTMLCanvasElement {
       case 'spruce_sapling': p(7, 11, '#4a3520', 2, 5); for (let y = 1; y < 13; y++) { const w = 1 + ((y % 4) + y / 3 | 0); for (let x = 8 - w; x < 8 + w; x++) p(x, y, ['#2c4a2e', '#3a5f3b', '#466f45'][(R() * 3) | 0]); } return;
       case 'cherry_sapling': p(7, 9, '#4a2a38', 2, 7); for (let y = 1; y < 11; y++) for (let x = 1; x < 15; x++) if (Math.hypot((x - 7.5) / 6.8, (y - 5.5) / 5) < 0.75 + R() * 0.4) p(x, y, ['#e8a9c6', '#f3cbdc', '#d487ad'][(R() * 3) | 0]); return;
       case 'rose_bush': for (let i = 0; i < 90; i++) p((2 + R() * 12) | 0, (1 + R() * 15) | 0, ['#2f6322', '#3f7a2a', '#54933a'][(R() * 3) | 0], 1, 2); for (const [x, y] of [[3, 2], [10, 1], [6, 6], [12, 7], [2, 10], [9, 11]]) { p(x, y, '#c4261d', 3, 3); p(x + 1, y, '#ef5a48'); } return;
-      case 'sweet_berry_bush_stage3': case 'oak_sapling': case 'birch_sapling': {
+      case 'sweet_berry_bush_stage3': case 'oak_sapling': case 'birch_sapling': case 'jungle_sapling': {
         const berry = name[0] === 's', G = berry ? ['#28502c', '#356a38', '#478449'] : ['#3c6a24', '#4f8630', '#67a23f']; p(7, 10, '#5b4326', 2, 6);
         for (let y = 3; y < 15; y++) for (let x = 1; x < 15; x++) if (Math.hypot((x - 7.5) / 6.8, (y - 8.5) / 5.8) < 0.72 + R() * 0.42) p(x, y, G[(R() * 3) | 0]);
         if (berry) for (const [x, y] of [[3, 6], [9, 5], [6, 9], [11, 9], [4, 12], [9, 12]]) { p(x, y, '#b3201c', 2, 2); p(x, y, '#ef6a5a'); } return;

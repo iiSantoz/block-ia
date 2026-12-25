@@ -20,7 +20,7 @@ const box = (x: number, y: number, z: number, X: number, Y: number, Z: number, t
 export function mainTexture(id: string, top = false): string {
   const s = shapeOf(id);
   if (SPECIAL[id]) return top ? SPECIAL[id][2] : SPECIAL[id][4] ?? SPECIAL[id][1];
-  if (s === 'log') { const l = id.replace(/_wood$/, '_log').replace(/_hyphae$/, '_stem'); return top ? l + '_top' : l; }
+  if (s === 'log') { const l = id.replace(/_wood$/, '_log').replace(/_hyphae$/, '_stem'); /* "_wood" tem casca nos 6 lados */ return top && l === id ? l + '_top' : l; }
   if (s === 'door') return id + '_bottom'; if (s === 'trapdoor' || s === 'leaves' || s === 'ladder') return id;
   if (s === 'chest') return top ? 'chest_top' : 'chest_front'; if (s === 'bed') return id + '_head_up'; if (s === 'carpet') return id.replace('_carpet', '_wool');
   if (s === 'campfire') return 'campfire_fire'; if (s === 'crop') return id + (id === 'wheat' ? '_stage7' : '_stage3'); if (id === 'sweet_berry_bush') return id + '_stage3';
