@@ -109,6 +109,9 @@ function paint(name: string): HTMLCanvasElement {
     switch (name) {
       case 'cave_vines': p(7, 0, '#5c7a2c', 2, 16); for (let i = 0; i < 26; i++) p((4 + R() * 7) | 0, (R() * 15) | 0, ['#4f7328', '#688f38', '#7fa64a'][(R() * 3) | 0], 2, 1); for (const [x, y] of [[4, 4], [10, 7], [5, 11]]) { p(x, y, '#e8932a', 3, 3); p(x, y, '#ffd070', 2); } return;
       case 'glow_lichen': for (let i = 0; i < 46; i++) p((R() * 15) | 0, (R() * 15) | 0, ['#6f8f82', '#8fb3a2', '#5d7a70'][(R() * 3) | 0], 1 + ((R() * 2) | 0)); return;
+      case 'vaso_decorado': use('smooth', '#8e4632'); p(0, 0, '#a55a43', 16); p(0, 15, '#6f3424', 16); return;
+      case 'lodestone_side': case 'lodestone_top': use('polished', '#94959a'); p(3, 3, '#6f7075', 10, 10); p(4, 4, '#b9babf', 8, 8); if (name === 'lodestone_top') { p(6, 6, '#55565b', 4, 4); p(7, 7, '#d8d9dd', 2, 2); } return;
+      case 'chiseled_bookshelf_occupied': use('planks', '#b08f55'); for (const y of [1, 9]) for (const x of [1, 6, 11]) { p(x, y, '#3a2613', 4, 6); p(x + 1, y + 1, ['#a33', '#37629b', '#4a7a3a', '#b98a2e', '#6c3f86'][(R() * 5) | 0], 2, 5); } return;
       case 'bamboo': p(7, 0, '#5d9a26', 3, 16); p(7, 0, '#86c43c', 1, 16); for (const y of [3, 9, 15]) p(7, y, '#3f6f1a', 3); for (const [x, y] of [[2, 2], [10, 1], [3, 7], [10, 6], [11, 11], [4, 12]]) { p(x, y, '#6fb52f', 3, 2); p(x + 1, y + 2, '#4c8a22', 2); } return;
       case 'target_side': case 'target_top': use('smooth', '#e8d9cf'); for (const [i, c] of [[1, '#c8453a'], [3, '#efe4dc'], [5, '#c8453a'], [7, '#efe4dc']] as [number, string][]) p(i, i, c, 16 - 2 * i, 16 - 2 * i); return;
       case 'sugar_cane': for (const x of [2, 7, 12]) for (let y = 0; y < 16; y++) { p(x, y, y % 5 === x % 5 ? '#5f8a3c' : '#8fbf62', 2); p(x + 1, y, '#79a94f'); } return;

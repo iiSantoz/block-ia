@@ -39,6 +39,7 @@ const PROPS: Record<string, [string, (x: boolean) => Box[]]> = {
   grindstone: ['smooth_stone', x => (x ? [box(2, 0, 6, 4, 10, 10, 'dark_oak_planks'), box(12, 0, 6, 14, 10, 10, 'dark_oak_planks'), box(4, 4, 2, 12, 16, 14, 'smooth_stone')] : [box(6, 0, 2, 10, 10, 4, 'dark_oak_planks'), box(6, 0, 12, 10, 10, 14, 'dark_oak_planks'), box(2, 4, 4, 14, 16, 12, 'smooth_stone')])],
   /* fica no encontro de 4 blocos: o desenho começa neste e avança para +x e +z */
   hopper_minecart: ['icone_funil', () => [box(9, 0, 8, 23, 2, 24, 'gray_concrete'), box(9, 2, 8, 23, 10, 10, 'iron_block'), box(9, 2, 22, 23, 10, 24, 'iron_block'), box(9, 2, 10, 11, 10, 22, 'iron_block'), box(21, 2, 10, 23, 10, 22, 'iron_block'), box(11, 5, 10, 21, 12, 22, 'gray_concrete')]],
+  decorated_pot: ['vaso_decorado', () => [box(1, 0, 1, 15, 13, 15, 'vaso_decorado'), box(5, 13, 5, 11, 14, 11, 'vaso_decorado'), box(4, 14, 4, 12, 16, 12, 'vaso_decorado')]],
   turtle_egg: ['ovo_tartaruga', () => [box(5, 0, 5, 10, 7, 10, 'ovo_tartaruga')]],
   flowering_azalea: ['flowering_azalea_leaves', () => [box(7, 0, 7, 9, 6, 9, 'spruce_log'), box(0, 6, 0, 16, 16, 16, 'flowering_azalea_leaves')]],
   potted_flowering_azalea_bush: ['flowering_azalea_leaves', () => [box(5, 0, 5, 11, 6, 11, 'flower_pot'), box(7, 6, 7, 9, 8, 9, 'spruce_log'), box(3, 8, 3, 13, 16, 13, 'flowering_azalea_leaves')]],

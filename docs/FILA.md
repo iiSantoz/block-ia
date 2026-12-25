@@ -79,7 +79,7 @@ Seis deles já estão na tabela de cima: cartógrafo (nº 5), fazendeiro (nº 6)
 | fila | Farm de papel | Kianix | https://www.youtube.com/watch?v=75cz9Ur4uBM | 30:33, 1.21 |
 | pronta | Super fornalha | Kianix | https://www.youtube.com/watch?v=KokkkP3KSXU | Java e Bedrock, com a fazenda de bambu e o castelo. Sem narração: medida pela planta da tela e pelos quadros de frente, de lado e de cima. Mistura do tufo livre; folhas e lanternas penduradas aproximadas |
 | fila | Farm de abóbora e melancia | Nanaroid | https://www.youtube.com/watch?v=Hh9o3Mt4aJU | 30:10, Java e Bedrock |
-| fila | Casa de zumbificação | Kianix | https://www.youtube.com/watch?v=gBYNWOVMWdY | 28:02, Java e Bedrock |
+| pronta | Casa de zumbificação | Kianix | https://www.youtube.com/watch?v=gBYNWOVMWdY | Java e Bedrock (desenho na versão Java). Sem narração: medida pela planta da tela. Chaminé, lajes soltas do telhado e enfeites aproximados; faltam placas, estandarte e flor de esporos |
 | pronta | Farm de ouro | Adil Gamez | https://www.youtube.com/watch?v=VOb0dgRejqI | Java. Medidas ditas no vídeo. Só os primeiros andaimes da torre de AFK aparecem. Não testada no jogo |
 | pronta | Farm de árvores na casa (carvalho, bétula, abeto e selva) | Nuvola MC | https://www.youtube.com/watch?v=KNTa6GWzeRE | Só Java. Máquina reaproveitada de `farm-3-arvores.json` (mesmo desenho), com outra área de coleta. Casa medida pela grade de colunas; copa, galhos e líquen aproximados |
 | pronta | Farm de aldeões | Tiãocraft | https://www.youtube.com/watch?v=zX7lJP3Fzv8 | 11:35, Java e Bedrock. Casa completa com decoração |
