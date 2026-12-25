@@ -25,13 +25,17 @@ export function extentOf(blocks: Block[]): Extent {
   return blocks.length ? { min, max } : { min: [0, 0, 0], max: [6, 4, 6] };
 }
 
+const FAR_FOV = 34, NEAR_FOV = 70;
+const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+
 export class Viewer {
-  private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(34, 1, 0.5, 900);
+  private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(FAR_FOV, 1, 0.5, 900);
   private gl: THREE.WebGLRenderer; private ctl: OrbitControls; private group = new THREE.Group(); private raf = 0; private dead = false;
   private mats = new Map<HTMLCanvasElement, THREE.MeshBasicMaterial>(); private byRef = new Map<string, THREE.MeshBasicMaterial>(); private cursor: THREE.LineSegments; private ro?: ResizeObserver; private off = new AbortController();
   private last: [Block[], ShowOptions] | null = null; private night = false; private ext: Extent = extentOf([]); private view: View = 'frente'; private moved = false;
+  private keys = new Set<string>(); private speed = new THREE.Vector3(); private fast = false; private clock = 0; private wide = 24;
 
-  constructor(private host: HTMLElement, private o: { spin?: boolean; size?: [number, number]; shift?: boolean; page?: boolean } = {}) {
+  constructor(private host: HTMLElement, private o: { spin?: boolean; size?: [number, number]; shift?: boolean; page?: boolean; fly?: boolean } = {}) {
     this.gl = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: !!o.size });
     this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.setPixelRatio(o.size ? 1 : Math.min(devicePixelRatio, 2));
     const c = this.gl.domElement; host.append(c);
@@ -39,10 +43,59 @@ export class Viewer {
     this.ctl.addEventListener('change', () => this.draw()); this.ctl.addEventListener('start', () => { this.ctl.autoRotate = false; this.moved = true; });
     /* no meio de uma página: arrastar de lado gira; para cima ou para baixo, e a rodinha, rolam a página */
     if (o.page) { this.ctl.enableZoom = this.ctl.enablePan = false; c.style.touchAction = 'pan-y pinch-zoom'; this.ctl.addEventListener('end', () => { this.ctl.autoRotate = !!o.spin; this.draw(); }); }
-    this.holdToMove(c);
+    if (o.fly) this.creative(c); else this.holdToMove(c);
     this.cursor = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02, 1.02, 1.02)), new THREE.LineBasicMaterial({ color: 0xffb52e })); this.cursor.visible = false;
     this.scene.add(this.group, this.cursor);
     if (o.size) this.resize(...o.size); else { this.ro = new ResizeObserver(() => this.resize(host.clientWidth, host.clientHeight)); this.ro.observe(host); }
+  }
+  /** voo do modo criativo: WASD anda, espaço sobe, shift desce, botão direito segurado olha em volta. Atravessa paredes. No toque, valem os controles de girar */
+  private creative(c: HTMLCanvasElement) {
+    const signal = this.off.signal; let look: { x: number; y: number; id: number } | null = null, free = false, menu = false, lastW = -1e9;
+    this.cam.rotation.order = 'YXZ'; this.cam.near = 0.1;
+    this.ctl.mouseButtons = { LEFT: null, MIDDLE: null, RIGHT: null }; this.ctl.keys = { LEFT: '', UP: '', RIGHT: '', BOTTOM: '' };
+    const stop = () => { look = null; this.keys.clear(); };
+    c.tabIndex = -1;
+    c.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; c.focus({ preventScroll: true }); menu = false; if (e.button === 2) { look = { x: e.clientX, y: e.clientY, id: e.pointerId }; free = false; c.setPointerCapture(e.pointerId); } }, { signal });
+    c.addEventListener('pointermove', e => {
+      if (!look || e.pointerId !== look.id) return; if (!(e.buttons & 2)) { look = null; return; }
+      const dx = e.clientX - look.x, dy = e.clientY - look.y; if (!free && Math.hypot(dx, dy) < 4) return;
+      /* o primeiro passo só libera: assim a imagem não dá um salto */
+      look.x = e.clientX; look.y = e.clientY; if (!free) { free = menu = true; return; }
+      const k = 0.0045 * (this.cam.fov / NEAR_FOV); this.turn(-dx * k, -dy * k); this.draw();
+    }, { signal });
+    for (const end of ['pointerup', 'pointercancel'] as const) c.addEventListener(end, e => { if (look?.id === e.pointerId && !(e.buttons & 2)) look = null; }, { signal });
+    /* o menu do navegador abre ao soltar o botão, às vezes já fora do 3D */
+    document.addEventListener('contextmenu', e => { if (menu) { e.preventDefault(); menu = false; } }, { signal });
+    c.addEventListener('wheel', e => { e.preventDefault(); e.stopImmediatePropagation(); this.moved = true; const d = this.cam.getWorldDirection(new THREE.Vector3()); const roll = Math.max(-1, Math.min(1, (e.deltaY * (e.deltaMode ? 33 : 1)) / 100)); this.cam.position.addScaledVector(d, -roll * Math.max(0.6, this.away() * 0.14)); this.settle(); this.draw(); }, { capture: true, passive: false, signal });
+    window.addEventListener('keydown', e => {
+      if (!KEYS.includes(e.code) || e.ctrlKey || e.metaKey || e.altKey) return; const a = document.activeElement as HTMLElement | null, kind = a instanceof HTMLInputElement ? a.type : '';
+      if (a?.isContentEditable || a instanceof HTMLTextAreaElement || a instanceof HTMLSelectElement || (kind && kind !== 'range' && kind !== 'checkbox')) return;
+      /* espaço, shift e setas também servem à página: só voam quando o foco está no 3D ou em lugar nenhum */
+      if (!e.code.startsWith('Key') && a && a !== document.body && a !== c) return;
+      e.preventDefault(); if (e.repeat) return;
+      if (e.code === 'KeyW') { this.fast = e.timeStamp - lastW < 300; lastW = e.timeStamp; }
+      if (!this.keys.size) this.clock = 0; this.keys.add(e.code); this.draw();
+    }, { signal });
+    window.addEventListener('keyup', e => { this.keys.delete(e.code); if (e.code === 'KeyW') this.fast = false; }, { signal });
+    window.addEventListener('blur', stop, { signal }); document.addEventListener('visibilitychange', stop, { signal });
+  }
+  private turn(yaw: number, pitch: number) { this.moved = true; const r = this.cam.rotation; r.set(Math.max(-1.55, Math.min(1.55, r.x + pitch)), r.y + yaw, 0); this.settle(); }
+  /** distância da câmera até a construção: 0 é lá dentro */
+  private away() { const { min, max } = this.ext; return new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(max[0] + 1, max[1] + 1, max[2] + 1)).distanceToPoint(this.cam.position); }
+  /** de longe a lente é fechada, para a construção caber; de perto abre até a do jogo. O alvo dos controles de toque acompanha */
+  private settle() {
+    const t = Math.min(1, this.away() / this.wide), fov = NEAR_FOV + (FAR_FOV - NEAR_FOV) * t * t * (3 - 2 * t); if (Math.abs(fov - this.cam.fov) > 0.01) { this.cam.fov = fov; this.cam.updateProjectionMatrix(); }
+    this.ctl.target.copy(this.cam.position).addScaledVector(this.cam.getWorldDirection(new THREE.Vector3()), Math.max(4, this.away()));
+  }
+  /** anda um quadro; devolve se ainda está em movimento */
+  private step(now: number): boolean {
+    const k = (...c: string[]) => +c.some(x => this.keys.has(x)), dt = this.clock ? Math.min(0.05, (now - this.clock) / 1000) : 1 / 60; this.clock = now;
+    const yaw = this.cam.rotation.y, f = k('KeyW') - k('KeyS'), r = k('KeyD') - k('KeyA'), want = new THREE.Vector3(r * Math.cos(yaw) - f * Math.sin(yaw), 0, -r * Math.sin(yaw) - f * Math.cos(yaw));
+    if (want.lengthSq()) want.normalize().multiplyScalar(this.fast ? 21 : 10); want.y = (k('Space') - k('ShiftLeft', 'ShiftRight')) * 7.5;
+    this.speed.lerp(want, 1 - Math.exp(-12 * dt)); const moving = this.speed.lengthSq() > 0.01;
+    if (moving) { this.moved = true; this.cam.position.addScaledVector(this.speed, dt); const { min, max } = this.ext, p = this.cam.position, far = 160; p.set(Math.max(min[0] - far, Math.min(max[0] + far, p.x)), Math.max(min[1] - 4, Math.min(max[1] + far, p.y)), Math.max(min[2] - far, Math.min(max[2] + far, p.z))); this.settle(); } else this.speed.set(0, 0, 0);
+    const ty = k('ArrowLeft') - k('ArrowRight'), tp = k('ArrowUp') - k('ArrowDown'); if (ty || tp) this.turn(ty * 1.8 * dt, tp * 1.4 * dt);
+    const on = this.keys.size > 0 || moving; if (!on) this.clock = 0; return on;
   }
   /** no mouse, clicar não mexe a câmera: só vale segurar e arrastar. Os controles ouvem no documento, então o filtro entra antes, na captura */
   private holdToMove(c: HTMLCanvasElement) {
@@ -58,14 +111,14 @@ export class Viewer {
     }, { capture: true, signal });
   }
   private resize(w: number, h: number) { if (!w || !h) return; this.gl.setSize(w, h, true); this.cam.aspect = w / h; if (this.o.shift) { this.cam.zoom = w > 860 ? 1 : 0.84; this.cam.setViewOffset(w, h, w > 860 ? -w * 0.15 : 0, w > 860 ? h * 0.05 : -h * 0.085, w, h); } this.cam.updateProjectionMatrix(); if (!this.moved) this.look(this.view, false); this.draw(); }
-  draw() { if (!this.raf && !this.dead) this.raf = requestAnimationFrame(() => { this.raf = 0; if (this.ctl.autoRotate) this.ctl.update(); this.gl.render(this.scene, this.cam); if (this.ctl.autoRotate) this.draw(); }); }
+  draw() { if (!this.raf && !this.dead) this.raf = requestAnimationFrame(now => { this.raf = 0; if (this.ctl.autoRotate) this.ctl.update(); const go = !!this.o.fly && this.step(now); this.gl.render(this.scene, this.cam); if (this.ctl.autoRotate || go) this.draw(); }); }
   look(v: View, user = true) {
-    this.view = v; if (user) this.moved = true;
+    this.view = v; if (user) this.moved = true; if (this.cam.fov !== FAR_FOV) { this.cam.fov = FAR_FOV; this.cam.updateProjectionMatrix(); } this.speed.set(0, 0, 0);
     const { min, max } = this.ext, size = new THREE.Vector3(max[0] - min[0] + 5, max[1] - min[1] + 2, max[2] - min[2] + 5), r = size.length() / 2;
     const half = Math.min(Math.tan((this.cam.fov * Math.PI) / 360), Math.tan((this.cam.fov * Math.PI) / 360) * this.cam.aspect * 1.12);
     this.ctl.target.set((min[0] + max[0] + 1) / 2, (max[1] + min[1]) / 2, (min[2] + max[2] + 1) / 2);
     this.cam.position.copy(this.ctl.target).addScaledVector(new THREE.Vector3(...VIEWS[v]).normalize(), (r * 0.92) / Math.sin(Math.atan(half)));
-    this.ctl.minDistance = 3; this.ctl.maxDistance = r * 9; this.ctl.update(); this.draw();
+    this.ctl.minDistance = 3; this.ctl.maxDistance = r * 9; this.ctl.update(); this.wide = Math.max(4, Math.min(24, this.away() * 0.8)); this.draw();
   }
   from(eye: Vec, target: Vec) { this.moved = true; this.cam.position.set(...eye); this.ctl.target.set(...target); this.ctl.update(); this.draw(); }
   setNight(n: boolean) { if (n !== this.night) { this.night = n; this.redo(); } }

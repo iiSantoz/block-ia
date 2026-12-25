@@ -7,7 +7,7 @@ const VIEWS: [View, string][] = [['frente', 'Frente'], ['tras', 'Trás'], ['lado
 export function Scene({ blocks, options, night, spin, shift, page, views, label, cursor, onTap, textures }: Props) {
   const host = useRef<HTMLDivElement>(null), viewer = useRef<Viewer | null>(null), tap = useRef(onTap), down = useRef<[number, number, number]>([0, 0, 0]), [broken, setBroken] = useState(false);
   tap.current = onTap;
-  useEffect(() => { try { viewer.current = new Viewer(host.current!, { shift, page, spin: spin && !matchMedia('(prefers-reduced-motion: reduce)').matches }); } catch { setBroken(true); } return () => { viewer.current?.dispose(); viewer.current = null; }; }, [spin]);
+  useEffect(() => { try { viewer.current = new Viewer(host.current!, { shift, page, fly: views, spin: spin && !matchMedia('(prefers-reduced-motion: reduce)').matches }); } catch { setBroken(true); } return () => { viewer.current?.dispose(); viewer.current = null; }; }, [spin]);
   useEffect(() => { viewer.current?.setNight(night); }, [night]);
   useEffect(() => { viewer.current?.redo(true); }, [textures]);
   useEffect(() => { viewer.current?.show(blocks, options); }, [blocks, options, spin]);
@@ -18,5 +18,6 @@ export function Scene({ blocks, options, night, spin, shift, page, views, label,
       onPointerUp={e => { const [x, y, t] = down.current; if (tap.current && e.button === 0 && Math.hypot(e.clientX - x, e.clientY - y) < 7 && e.timeStamp - t < 500) tap.current(viewer.current?.pick(e.clientX, e.clientY) ?? null); }} />
     {broken && <p className="scene-broken">Este navegador não abriu o 3D. As camadas, os passos e os materiais funcionam mesmo assim.</p>}
     {views && !broken && <div className="views" role="group" aria-label="Ângulo da câmera">{VIEWS.map(([v, n]) => <button key={v} onClick={() => viewer.current?.look(v)}>{n}</button>)}</div>}
+    {views && !broken && <ul className="fly" aria-label="Controles do voo"><li><kbd>W A S D</kbd> anda</li><li><kbd>Espaço</kbd> sobe</li><li><kbd>Shift</kbd> desce</li><li><kbd>Botão direito</kbd> segure e olhe</li></ul>}
   </div>;
 }
