@@ -24,7 +24,7 @@ export function runSteps(steps: RawStep[]): { blocks: Block[]; warnings: string[
     const put = (x: number, y: number, z: number, b: BlockState | 'air') => {
       if (b === 'air') { map.delete(key(x, y, z)); return; }
       if (map.size >= MAX_BLOCKS && !map.has(key(x, y, z))) return;
-      const one = (x: number, y: number, z: number, st: Record<string, string>) => map.set(key(x, y, z), { x, y, z, b: formatBlock({ id: b.id, st }), s });
+      const one = (x: number, y: number, z: number, st: Record<string, string>) => { const k = key(x, y, z), t = formatBlock({ id: b.id, st }); /* bloco igual que já estava lá continua sendo da etapa que o pôs */ if (map.get(k)?.b !== t) map.set(k, { x, y, z, b: t, s }); };
       const shape = shapeOf(b.id);
       if (shape === 'door' && !b.st.half) { one(x, y, z, b.st); one(x, y + 1, z, { ...b.st, half: 'upper' }); return; }
       if (shape === 'bed' && !b.st.part) { const [dx, dz] = DIRS[b.st.facing] ?? DIRS.north; one(x, y, z, b.st); one(x + dx, y, z + dz, { ...b.st, part: 'head' }); return; }
@@ -62,6 +62,6 @@ function gable(n: number[], axis: string, block: BlockState, put: (x: number, y:
 export const isExtra = (b: string) => /half=upper|part=head|level=[1-8]|natural=true/.test(b);
 export function countBlocks(blocks: Block[]): [string, number][] {
   const m = new Map<string, number>();
-  for (const b of blocks) if (!isExtra(b.b)) { const id = parseBlock(b.b)!.id; m.set(id, (m.get(id) ?? 0) + 1); }
+  for (const b of blocks) if (!isExtra(b.b)) { const { id, st } = parseBlock(b.b)!; m.set(id, (m.get(id) ?? 0) + (st.type === 'double' ? 2 : 1)); }
   return [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
 }
