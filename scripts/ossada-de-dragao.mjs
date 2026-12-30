@@ -105,20 +105,22 @@ for (const k of [1, -1]) { const q = naColuna(OMBRO + 2), om = lugar(q, -1, k * 
 S = step('Patas de trás', 'O quadril é um osso largo dos dois lados da coluna. A coxa, a mais grossa de todas, sobe para a frente até o joelho. A canela dobra para trás e desce até o calcanhar, e o pé comprido volta para a frente, com quatro garras.');
 for (const k of [1, -1]) { const q = naColuna(QUADRIL - 1), qu = lugar(q, 1, k * 6.5, 14.5), jo = lugar(q, -11, k * 15, 13), ca = lugar(q, 1, k * 19, 4.5), pe = lugar(q, -7, k * 22, 1.8); tubo([lugar(q, -6, k * 3, 19.5), lugar(q, 0, k * 5.5, 17), lugar(q, 8, k * 4, 12)], u => 2 + .9 * Math.sin(u * Math.PI)); longo(qu, jo, 2.9); longo(jo, ca, 2); longo(soma(jo, [0, -1.5, 0]), soma(ca, q.i, k * 1.8), 1.1); longo(ca, pe, 1.7); const fr = uni(sub(chao(pe, 0), chao(ca, 0))); garras(pe, fr, vet(fr, [0, 1, 0]), 4, 8.5); }
 
-/* ---------- asas ---------- */
-const dedosDe = []; const asa = (ombro, cotovelo, punho, pontas) => {
-  longo(ombro, cotovelo, 2.3); longo(cotovelo, punho, 1.7); longo(soma(cotovelo, [0, 1.6, 0]), soma(punho, [0, 1.2, 0]), 1.05); tubo([punho, soma(punho, [0, 5, 0], 1)], u => mix(1.3, .5, u));
-  const dedos = pontas.map(([m, f]) => curva(punho, m, f, 24)); dedos.forEach(d => tubo(d, u => mix(1.45, .6, u) + (Math.abs(u - .42) < .025 || Math.abs(u - .72) < .02 ? .45 : 0))); return dedos;
+/* ---------- asas: uma só forma, espelhada dos dois lados da coluna ---------- */
+/* cada ponto é [x, y, distância até a coluna]. MEIO é a linha do espelho: mude um ponto e as duas asas mudam juntas */
+const MEIO = -36, ASA = { ombro: [-22, 25, 4], cotovelo: [-31, 36, 16], punho: [-24, 45, 30], dedos: [[[8, 58, 34], [48, 34, 38]], [[6, 48, 44], [40, 13, 50]], [[-2, 41, 50], [24, .6, 57]], [[-15, 33, 47], [2, .4, 52]]] };
+const asa = k => {
+  const L = ([x, y, l]) => [x, y, MEIO + k * l], om = L(ASA.ombro), co = L(ASA.cotovelo), pu = L(ASA.punho);
+  longo(om, co, 2.3); longo(co, pu, 1.7); longo(soma(co, [0, 1.6, 0]), soma(pu, [0, 1.2, 0]), 1.05); tubo([pu, soma(pu, [0, 5, 0])], u => mix(1.3, .5, u));
+  for (const [m, f] of ASA.dedos) tubo(curva(pu, L(m), L(f), 24), u => mix(1.45, .6, u) + (Math.abs(u - .42) < .025 || Math.abs(u - .72) < .02 ? .45 : 0));
 };
-const Q = naColuna(OMBRO + 9), em = (d, l, y) => chao(soma(soma(Q.p, Q.t, d), Q.i, l), y);
-S = step('Asa de trás', 'A asa do fundo está levantada. O braço sobe do ombro até o cotovelo, e o antebraço vai até o punho, a uns 47 blocos do chão. Do punho saem quatro dedos compridos e curvos, abertos em leque para a direita, até perto do chão.');
-const ASA1 = asa([-22, 25, -40], [-37, 35, -49], [-26, 47, -55], [[[10, 60, -57], [52, 36, -57]], [[8, 49, -65], [46, 17, -66]], [[0, 41, -71], [28, 3, -73]], [[-14, 32, -70], [3, 1, -74]]]);
-S = step('Asa da frente', 'A outra asa caiu para dentro do círculo. O braço desce do ombro até o cotovelo e o punho fica quase no chão. Os dedos se espalham pela clareira, com o meio um pouco levantado.');
-const ASA2 = asa(em(2, 5, 24), em(9, 17, 17), em(2, 31, 5), [[em(17, 33, 13), em(32, 33, 1)], [em(16, 41, 12), em(31, 43, 1)], [em(12, 48, 11), em(24, 54, 1)], [em(3, 48, 9), em(9, 58, 1)]]);
+S = step('Asa de trás', 'A asa sai do ombro, bem ao lado da coluna. O braço sobe para trás até o cotovelo, e o antebraço vai até o punho, a uns 45 blocos do chão. Do punho saem quatro dedos compridos e curvos, abertos em leque para o lado da cauda. Os dois de baixo chegam ao chão.');
+asa(-1);
+S = step('Asa da frente', 'Igual à outra, espelhada para o lado de dentro do círculo. Conte a mesma distância até a coluna, com as mesmas alturas: cada dedo tem o seu par do outro lado.');
+asa(1);
 
-S = step('Pele rasgada das asas', 'Entre os dedos, perto do punho, sobrou um pouco da pele. Use vidro cinza-claro, com 1 bloco de grossura, cheio de furos e com a borda irregular.');
-const pele = (dedos, ate) => { for (let n = 0; n < dedos.length - 1; n++) for (let i = 0; i <= 96; i++) { const u = i / 96 * .8, no = d => { const j = Math.min(23, Math.floor(u * 24)); return soma(d[j], sub(d[j + 1], d[j]), u * 24 - j); }, a = no(dedos[n]), b = no(dedos[n + 1]), m = Math.ceil(tam(sub(a, b)) * 1.6) + 1; for (let k = 0; k <= m; k++) { const w = k / m, p = soma(a, sub(b, a), w).map(Math.round), beira = ate * (1 - .55 * Math.sin(w * Math.PI)) + .22 * (ruido(p[0] / 4, p[1] / 4, p[2] / 4 + n * 9) - .5); if (u < beira && ruido(p[0] / 3.2 + 9, p[1] / 3.2, p[2] / 3.2) < .72) osso(...p, 'light_gray_stained_glass'); } } };
-pele(ASA1, .72); pele(ASA2, .5);
+S = step('Pele rasgada das asas', 'Entre os dedos, perto do punho, sobrou um pouco da pele. Use vidro cinza-claro, com 1 bloco de grossura, cheio de furos e com a borda irregular. Os furos também são iguais nas duas asas.');
+const dedos = ASA.dedos.map(([m, f]) => curva(ASA.punho, m, f, 24));
+for (let n = 0; n < dedos.length - 1; n++) for (let i = 0; i <= 96; i++) { const u = i / 96 * .8, no = d => { const j = Math.min(23, Math.floor(u * 24)); return soma(d[j], sub(d[j + 1], d[j]), u * 24 - j); }, a = no(dedos[n]), b = no(dedos[n + 1]), m = Math.ceil(tam(sub(a, b)) * 1.6) + 1; for (let q = 0; q <= m; q++) { const w = q / m, p = soma(a, sub(b, a), w).map(Math.round), beira = .68 * (1 - .55 * Math.sin(w * Math.PI)) + .22 * (ruido(p[0] / 4, p[1] / 4, p[2] / 4 + n * 9) - .5); if (u < beira && ruido(p[0] / 3.2 + 9, p[1] / 3.2, p[2] / 3.2) < .72) for (const k of [-1, 1]) osso(p[0], p[1], MEIO + k * p[2], 'light_gray_stained_glass'); } }
 
 /* ---------- materiais: osso claro em cima, gasto embaixo e musgo onde encosta no chão ---------- */
 const tem = (x, y, z) => { const b = mapa.get(chave(x, y, z)); return b && !b.b.includes('glass'); }, VIZ = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
@@ -127,8 +129,10 @@ const final = [...mapa.values()].filter(b => b.b !== 'osso' || VIZ.some(([i, j, 
 
 /* ---------- grava ---------- */
 const pal = [...new Set(final.map(b => b.b))], b = final.flatMap(q => [q.x, q.y, q.z, pal.indexOf(q.b), q.s]);
-writeFileSync(new URL('../src/gallery/ossada-de-dragao.json', import.meta.url), JSON.stringify({ ordem: 23, id: 'ossada-de-dragao', title: 'Ossada de dragão', summary: 'Esqueleto gigante de um dragão enrolado numa clareira, com costelas abertas, espinhos nas costas, chifres e asas em leque. Dá para andar por dentro das costelas.', source: { url: 'https://www.instagram.com/reel/DhlI8u5IMid/', author: 'Bam' }, doubts: ['O vídeo mostra várias ossadas diferentes. Esta é uma versão nossa, inspirada nelas: a pose e as medidas não são iguais.'], steps, pal, b }));
+writeFileSync(new URL('../src/gallery/ossada-de-dragao.json', import.meta.url), JSON.stringify({ ordem: 23, id: 'ossada-de-dragao', title: 'Ossada de dragão', summary: 'Esqueleto gigante de um dragão enrolado numa clareira, com costelas abertas, espinhos nas costas, chifres e as duas asas abertas em leque. Dá para andar por dentro das costelas.', source: { url: 'https://www.instagram.com/reel/DhlI8u5IMid/', author: 'Bam' }, doubts: ['O vídeo mostra várias ossadas diferentes. Esta é uma versão nossa, inspirada nelas: a pose e as medidas não são iguais.'], steps, pal, b }));
 const lim = ['x', 'y', 'z'].map(k => [final.reduce((m, q) => Math.min(m, q[k]), 1e9), final.reduce((m, q) => Math.max(m, q[k]), -1e9)]), conta = {}; final.forEach(q => { conta[q.b] = (conta[q.b] ?? 0) + 1; });
 /* pedaços soltos: tudo deve estar ligado, contando as quinas */
 const falta = new Set(mapa.keys()), grupos = []; for (const k of mapa.keys()) { if (!falta.delete(k)) continue; const f = [k]; let n = 0, y = 1e9; while (f.length) { const [x, Y, z] = f.pop().split(',').map(Number); n++; y = Math.min(y, Y); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (let l = -1; l < 2; l++) { const c = chave(x + i, Y + j, z + l); if (falta.delete(c)) f.push(c); } } grupos.push([n, y, k]); }
+/* as asas têm de ser espelho uma da outra; só não conta o lugar onde o corpo já estava */
+{ const nAsa = n => steps.findIndex(q => q.title === n), [ta, fr, pl] = ['Asa de trás', 'Asa da frente', 'Pele rasgada das asas'].map(nAsa), torta = [...mapa.values()].filter(q => [ta, fr, pl].includes(q.s) && !mapa.has(chave(q.x, q.y, 2 * MEIO - q.z))); if (torta.length) throw new Error(`Asas diferentes em ${torta.length} blocos`); }
 console.log('ossada-de-dragao', final.length, 'blocos | limites', JSON.stringify(lim), '| pedaços [blocos, altura, onde]', JSON.stringify(grupos)); console.log(conta); console.log(steps.map((s, i) => `${s.title}: ${final.filter(q => q.s === i).length}`).join(' | '));
