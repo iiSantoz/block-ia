@@ -1,6 +1,6 @@
 import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -15,9 +15,10 @@ function findJar(): string | null {
 const localTextures: Plugin = {
   name: 'texturas-do-jogo', apply: 'serve',
   configureServer(server) {
-    server.middlewares.use('/__minecraft.jar', (_req, res) => {
+    server.middlewares.use('/__minecraft.jar', (req, res) => {
       const jar = findJar(); if (!jar) { res.statusCode = 404; res.end(); return; }
-      res.setHeader('content-type', 'application/java-archive'); res.setHeader('content-length', statSync(jar).size); createReadStream(jar).pipe(res);
+      res.setHeader('content-type', 'application/java-archive'); res.setHeader('content-length', statSync(jar).size); res.setHeader('x-versao', `${basename(jar)}-${Math.round(statSync(jar).mtimeMs)}`);
+      if (req.method === 'HEAD') res.end(); else createReadStream(jar).pipe(res);
     });
   },
 };

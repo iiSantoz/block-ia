@@ -194,6 +194,8 @@ function paint(name: string): HTMLCanvasElement {
 const TINT: Record<string, string> = { grass_block_top: '#91bd59', short_grass: '#91bd59', fern: '#91bd59', vine: '#77ab2f', pumpkin_stem: '#8fae3a', melon_stem: '#8fae3a', oak_leaves: '#77ab2f', jungle_leaves: '#77ab2f', acacia_leaves: '#77ab2f', dark_oak_leaves: '#77ab2f', mangrove_leaves: '#77ab2f', birch_leaves: '#80a755', spruce_leaves: '#619961', water_still: '#3f76e4' };
 const tint = (im: CanvasImageSource, col: string) => canvas((p, g) => { g.drawImage(im, 0, 0); g.globalCompositeOperation = 'multiply'; p(0, 0, col, 16, 16); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); });
 
+/* nomes que o jogo usa para o arquivo da textura */
+const REAL: Record<string, string> = { snow_block: 'snow', honey_block: 'honey_block_side', magma_block: 'magma', quartz_block: 'quartz_block_side', podzol: 'podzol_top', rose_bush: 'rose_bush_bottom' };
 const made = new Map<string, HTMLCanvasElement>(), urls = new Map<string, string>();
 let game = new Map<string, HTMLCanvasElement>();
 export const hasGameTextures = () => game.size > 0;
@@ -214,7 +216,8 @@ export async function useGameTextures(files: Map<string, Blob>) {
 export function texture(name: string): HTMLCanvasElement {
   const icon = /^(.+lantern|lantern)_icone$/.exec(name);
   if (icon) { const l = texture(icon[1]); return canvas((_, g) => { g.drawImage(l, 0, 2, 6, 7, 3, 6, 10, 10); g.drawImage(l, 1, 0, 4, 2, 5, 3, 6, 3); g.drawImage(l, 11, 1, 3, 2, 6, 0, 4, 3); }); }
-  const g = game.get(name); if (g) return g;
+  /* "a|b" = textura do jogo "a"; sem ela, a própria "b" */
+  const [real, own] = name.split('|'), g = game.get(REAL[real] ?? real); if (g) return g; if (own) return texture(own);
   let c = made.get(name); if (!c) made.set(name, (c = paint(name))); return c;
 }
 const turned = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
