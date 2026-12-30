@@ -55,7 +55,7 @@ footer { padding-block: 56px 40px; color: var(--soft); display: grid; gap: 8px; 
 .range { display: flex; justify-content: space-between; margin-top: 6px; } .range span + span { font-weight: 400; color: var(--soft); } .range + input { margin-top: -14px; }
 .doubts { border-left: 4px solid var(--torch); padding: 2px 0 2px 14px; display: grid; gap: 6px; } .doubts h2 { font-size: 1.4rem; } .doubts ul { padding-left: 18px; }
 .check { display: flex; gap: 10px; align-items: center; min-height: 44px; font-weight: 400 !important; }
-.plan { display: grid; gap: 8px; } .plan canvas { cursor: pointer; justify-self: center; } .plan p { font-weight: 600; }
+.plan { display: grid; gap: 8px; overflow-x: auto; } .plan canvas { cursor: pointer; margin-inline: auto; } .plan p { font-weight: 600; position: sticky; left: 0; justify-self: start; }
 .blocks { list-style: none; padding: 0; } .blocks li { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--line); } .blocks small { display: block; color: var(--soft); } .blocks b { font-variant-numeric: tabular-nums; }
 .steps { list-style: none; padding: 0; } .steps li { border-bottom: 1px solid var(--line); } .step { width: 100%; justify-content: space-between; text-align: left; background: transparent; padding-inline: 0; min-height: 50px; gap: 10px; } .step:hover { background: transparent; text-decoration: underline; } .step[aria-expanded=true] { font-size: 1.1rem; }
 .tag { color: var(--ok); font-size: .88rem; font-weight: 600; } .step-body { display: grid; gap: 12px; padding: 0 0 18px; } .step-body .torch { flex: 1; }

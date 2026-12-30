@@ -7,6 +7,13 @@ export type Packed = Meta & { steps: Project['steps']; pal: string[]; b: number[
 export type Written = Meta & { steps: RawStep[] };
 export const isWritten = (f: Packed | Written): f is Written => !('pal' in f);
 
+/** Construções grandes ficam em grandes/: a página inicial lê só a ficha, e os blocos baixam quando alguém abre. */
+export type Ficha = Meta & { blocos: number; etapas: number };
+export const GRANDES = Object.values(import.meta.glob<Ficha>('./grandes/*.ficha.json', { eager: true, import: 'default' })).sort((a, b) => (a.ordem ?? 99) - (b.ordem ?? 99));
+const BLOCOS = import.meta.glob<Packed>(['./grandes/*.json', '!./grandes/*.ficha.json'], { import: 'default' });
+export const isGrande = (id: string) => GRANDES.some(g => g.id === id);
+export const openGrande = async (id: string): Promise<Project | null> => { const f = BLOCOS[`./grandes/${id}.json`]; return f ? open(await f()) : null; };
+
 function open(f: Packed | Written): Project {
   const { id, title, summary, ground, source, farm, doubts } = f, base = { v: 1 as const, made: 'mao' as const, id, title, summary, ...(ground ? { ground } : {}), ...(source ? { source } : {}), ...(farm ? { farm } : {}), ...(doubts ? { doubts } : {}) };
   const steps = f.steps.map(({ title, text }) => ({ title, text }));

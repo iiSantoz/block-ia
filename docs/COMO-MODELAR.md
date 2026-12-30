@@ -17,7 +17,7 @@ window.run = (inicio, passo) => sheet(Array.from({ length: 9 }, (_, i) => inicio
 Use a janela em 957 × 599. Primeiro `run` com passo de 60 s para entender o todo, depois 6 a 10 s, e por fim `sheet([t], 1)` nos quadros bons para contar blocos. Medidas escritas na tela valem mais que contagem.
 
 ## 2. Escrever o modelo
-- Eixos: x para a direita, y para cima, z para a frente. y = 0 é o chão. Limite de 64 para cada lado.
+- Eixos: x para a direita, y para cima, z para a frente. y = 0 é o chão. Limite de 144 para cada lado e 200 mil blocos. Acima de 40 mil, use a pasta `grandes` (veja no fim).
 - `facing` da escada é o lado para onde ela sobe. Alçapão aberto e botão ficam no lado oposto ao `facing`.
 - Porta: ponha só a metade de baixo. Cama: só o pé, com `facing` para o travesseiro.
 - O último comando vence. `air` abre vãos.
@@ -51,6 +51,13 @@ Modelo de partida: `scripts/navio.mjs`.
 - Farm no subsolo com casa em cima: ponha a grama (`grass_block[natural=true]`) em uma etapa só. Nas etapas seguintes o site mostra apenas o que está da grama para cima, e nas anteriores mira a sala da máquina.
 - Telhados que se cruzam: `shape=inner_left`, `inner_right`, `outer_left` e `outer_right` desenham as escadas de canto.
 - Compare a contagem com a lista de materiais do vídeo, como no fim de `scripts/farm-arvores.mjs`. Para achar a posição exata de um bloco, calcule a câmera do quadro a partir de 6 ou mais cantos conhecidos e converta o pixel em coordenada.
+
+## Construções grandes (mais de 40 mil blocos)
+- O script grava dois arquivos em `src/gallery/grandes/`: `<id>.json`, com os blocos, e `<id>.ficha.json`, com título, resumo, `blocos` e `etapas`. A página inicial lê só a ficha; os blocos baixam quando alguém abre a construção.
+- O cartão usa fotos prontas: `public/fotos/<id>-dia.webp` e `<id>-noite.webp`, de 560 × 380. Tire com o `Viewer` na versão local: `from(olho, alvo)` e depois `image()`.
+- Guarde só os blocos que encostam no ar de fora. O 3D também não desenha o lado de dentro das partes fechadas.
+- Exemplo: `scripts/colisao-de-terras.mjs`. Para mudar o tamanho das Terras, mexa em `R` e no centro de cada `planeta`; para mudar as cores, em `COR`. O mapa-múndi fica em `scripts/mapa-terra.mjs`, uma letra por grau.
+- Compartilhar uma construção grande manda o endereço dela na galeria, porque os blocos não cabem num link.
 
 ## Ler a narração do vídeo
 

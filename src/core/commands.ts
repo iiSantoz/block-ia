@@ -1,8 +1,10 @@
 import type { Block, RawStep } from './types';
 import { formatBlock, knownId, parseBlock, shapeOf, type BlockState } from './blocks';
 
-export const LIMIT = 64;
-export const MAX_BLOCKS = 30000;
+export const LIMIT = 144;
+export const MAX_BLOCKS = 200000;
+/** acima disto a construção é "grande": o 3D não desenha as faces de dentro das partes fechadas */
+export const BIG = 40000;
 const MAX_VOLUME = 40000;
 export const DIRS: Record<string, [number, number]> = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
 export const OPPOSITE: Record<string, string> = { north: 'south', south: 'north', east: 'west', west: 'east' };

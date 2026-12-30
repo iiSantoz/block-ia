@@ -16,6 +16,7 @@
 - Farms sempre completas: a máquina e a decoração (casa e área externa). Se faltar uma parte no vídeo, procurar a parte 2 no canal do autor.
 - A divulgação fica para depois: não puxar o assunto.
 - Commits com o e-mail `noreply` do GitHub, já configurado no repositório local. Num clone novo, configurar antes do primeiro commit.
+- O limite de blocos subiu de 30 mil para 200 mil em 29/12/2026, a pedido, para a Colisão de Terras.
 - As chaves internas `blocai:` do navegador ficam como estão, para ninguém perder construções salvas.
 
 ## Passo a passo de cada vídeo

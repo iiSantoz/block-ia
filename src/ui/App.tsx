@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import type { Project as P } from '../core/types';
-import { GALLERY } from '../gallery';
+import { GALLERY, isGrande, openGrande } from '../gallery';
 import { decodeProject } from '../core/share';
 import { loadProjects, loadSettings, saveProject, saveSettings, type Settings } from '../core/store';
 import { Home } from './Home';
@@ -35,8 +35,8 @@ export function App() {
   </>;
 }
 function Open({ page, arg, common }: { page: string; arg: string; common: Common }) {
-  const [p, setP] = useState<P | null | undefined>(() => (page === 'p' ? loadProjects().find(q => q.id === arg) ?? GALLERY.find(q => q.id === arg) ?? null : undefined));
-  useEffect(() => { if (page === 'v') decodeProject(arg).then(setP, () => setP(null)); }, [page, arg]);
+  const [p, setP] = useState<P | null | undefined>(() => (page === 'p' ? loadProjects().find(q => q.id === arg) ?? GALLERY.find(q => q.id === arg) ?? (isGrande(arg) ? undefined : null) : undefined));
+  useEffect(() => { if (page === 'v') decodeProject(arg).then(setP, () => setP(null)); else if (p === undefined) openGrande(arg).then(setP, () => setP(null)); }, [page, arg]);
   if (p === undefined) return <main className="message"><p>Abrindo a construção…</p></main>;
   if (!p) return <main className="message"><h1>Não achei essa construção</h1><p>{page === 'v' ? 'O link está incompleto. Peça para a pessoa copiar e mandar de novo.' : 'Ela pode ter sido apagada ou estar salva em outro aparelho.'}</p><a className="button" href="#/">Ir para o início</a></main>;
   return <Project initial={p} shared={page === 'v'} {...common} onSave={q => { const ok = saveProject(q); return ok; }} />;

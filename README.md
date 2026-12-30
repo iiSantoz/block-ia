@@ -30,6 +30,7 @@ Para criar construções novas, veja [docs/COMO-MODELAR.md](docs/COMO-MODELAR.md
 
 - A Casa do fazendeiro foi refeita a partir do [tutorial de TheMythicalSausage](https://www.youtube.com/watch?v=jQ_TvQv3uJY).
 - O Navio medieval foi refeito a partir do [tutorial de Catlinecrafting](https://www.youtube.com/watch?v=XTG35TcueK8). O modelo está em `scripts/navio.mjs`.
+- A Colisão de Terras foi inspirada em um [reel do Bam](https://www.instagram.com/reel/DhhPcJmIMIB/). O modelo está em `scripts/colisao-de-terras.mjs`, e o mapa-múndi foi feito a partir das imagens do pacote [three-globe](https://github.com/vasturiano/three-globe) (MIT), entre elas a Blue Marble da NASA.
 
 Não é um produto oficial do Minecraft. Não foi aprovado pela Mojang nem pela Microsoft.
 

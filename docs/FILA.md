@@ -6,6 +6,7 @@ Um vídeo por linha. Estados: `falta`, `fazendo`, `pronta`, `removida`. Quem ret
 |---|---|---|---|
 | pronta | Casa do fazendeiro | https://www.youtube.com/watch?v=jQ_TvQv3uJY | Encaixes escondidos do telhado deduzidos |
 | pronta | Navio medieval | https://www.youtube.com/watch?v=XTG35TcueK8 | Velas e interior aproximados |
+| pronta | Colisão de Terras (grande, no End) | https://www.instagram.com/reel/DhhPcJmIMIB/ | Reel do Bam. Versão própria, só inspirada: tamanho, rachaduras e pedaços não são iguais. Entre as alturas 112 e 251, acima dos pilares |
 
 ## Playlist de casas de aldeões
 

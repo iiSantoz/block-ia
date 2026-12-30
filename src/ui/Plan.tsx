@@ -13,7 +13,7 @@ export function Plan({ blocks, y, extent, night, textures }: { blocks: Block[]; 
   useEffect(() => { const o = new ResizeObserver(([e]) => setW(Math.floor(e.contentRect.width))); o.observe(ref.current!.parentElement!); return () => o.disconnect(); }, []);
   useEffect(() => { setPick(''); }, [y]);
   useEffect(() => {
-    const cv = ref.current!; if (!w || !near.length) return; const nx = x1 - x0 + 1, nz = z1 - z0 + 1, m = 22, c = Math.min(34, (w - m) / nx), r = Math.min(devicePixelRatio || 1, 3); geo.current = { c, m };
+    const cv = ref.current!; if (!w || !near.length) return; const nx = x1 - x0 + 1, nz = z1 - z0 + 1, m = 22, c = Math.min(34, Math.max(nx > 100 ? 8 : 0, (w - m) / nx)), r = Math.min(devicePixelRatio || 1, 3, Math.sqrt(16e6 / ((m + c * nx) * (m + c * nz)))); /* larga demais: rola para o lado. O iPhone não desenha telas com mais de 16 milhões de pontos */ geo.current = { c, m };
     cv.width = (m + c * nx) * r; cv.height = (m + c * nz) * r; cv.style.width = m + c * nx + 'px'; cv.style.height = m + c * nz + 'px';
     const g = cv.getContext('2d')!; g.scale(r, r); g.imageSmoothingEnabled = false; const ink = getComputedStyle(cv).color;
     const draw = (b: Block, al: number) => {

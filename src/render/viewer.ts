@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { Block, Project } from '../core/types';
+import { BIG } from '../core/commands';
 import { boxes, info, mainTexture, type Info } from './shapes';
 import { textureOf } from './textures';
 
@@ -16,7 +17,7 @@ const FACES: { n: Vec; u: [number, number]; v: [number, number]; s: number }[] =
   { n: [0, 0, -1], u: [0, -1], v: [1, 1], s: 0.8 }, { n: [0, 1, 0], u: [0, 1], v: [2, -1], s: 1 }, { n: [0, -1, 0], u: [0, 1], v: [2, 1], s: 0.52 },
 ];
 const VIEWS: Record<View, Vec> = { frente: [-0.45, 0.42, 1], tras: [0.55, 0.45, -1], lado: [1, 0.42, 0.45], cima: [0, 1, 0.02] };
-const GLOW: Record<string, number> = { lantern: 15, copper_lantern: 15, oxidized_copper_lantern: 15, copper_bulb: 15, cave_vines: 14, glow_lichen: 7, soul_lantern: 11, campfire: 15, soul_campfire: 10, torch: 14, wall_torch: 14, jack_o_lantern: 15, glowstone: 15, sea_lantern: 15, shroomlight: 15 };
+const GLOW: Record<string, number> = { lantern: 15, copper_lantern: 15, oxidized_copper_lantern: 15, copper_bulb: 15, cave_vines: 14, glow_lichen: 7, soul_lantern: 11, campfire: 15, soul_campfire: 10, torch: 14, wall_torch: 14, jack_o_lantern: 15, glowstone: 15, sea_lantern: 15, shroomlight: 15, ochre_froglight: 15, magma_block: 3 };
 const glow = (i: Info) => (i.st.lit === 'false' ? 0 : GLOW[i.id] ?? 0);
 
 export function extentOf(blocks: Block[]): Extent {
@@ -111,7 +112,12 @@ export class Viewer {
     }, { capture: true, signal });
   }
   private resize(w: number, h: number) { if (!w || !h) return; this.gl.setSize(w, h, true); this.cam.aspect = w / h; if (this.o.shift) { this.cam.zoom = w > 860 ? 1 : 0.84; this.cam.setViewOffset(w, h, w > 860 ? -w * 0.15 : 0, w > 860 ? h * 0.05 : -h * 0.085, w, h); } this.cam.updateProjectionMatrix(); if (!this.moved) this.look(this.view, false); this.draw(); }
-  draw() { if (!this.raf && !this.dead) this.raf = requestAnimationFrame(now => { this.raf = 0; if (this.ctl.autoRotate) this.ctl.update(); const go = !!this.o.fly && this.step(now); this.gl.render(this.scene, this.cam); if (this.ctl.autoRotate || go) this.draw(); }); }
+  draw() { if (!this.raf && !this.dead) this.raf = requestAnimationFrame(now => { this.raf = 0; if (this.ctl.autoRotate) this.ctl.update(); const go = !!this.o.fly && this.step(now); this.reach(); this.gl.render(this.scene, this.cam); if (this.ctl.autoRotate || go) this.draw(); }); }
+  /** até onde a câmera enxerga: acompanha o tamanho da construção e a distância, senão a grande some de longe ou pisca */
+  private reach() {
+    const { min, max } = this.ext, near = Math.max(this.o.fly ? 0.1 : 0.5, this.away() * 0.3), far = Math.max(900, this.away() + 3 * Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]));
+    if (Math.abs(near - this.cam.near) > near * 0.1 || Math.abs(far - this.cam.far) > far * 0.1) { this.cam.near = near; this.cam.far = far; this.cam.updateProjectionMatrix(); }
+  }
   look(v: View, user = true) {
     this.view = v; if (user) this.moved = true; if (this.cam.fov !== FAR_FOV) { this.cam.fov = FAR_FOV; this.cam.updateProjectionMatrix(); } this.speed.set(0, 0, 0);
     const { min, max } = this.ext, size = new THREE.Vector3(max[0] - min[0] + 5, max[1] - min[1] + 2, max[2] - min[2] + 5), r = size.length() / 2;
@@ -155,6 +161,7 @@ export class Viewer {
     if (o.ground !== false) for (let x = Math.max(ox + 1, room.min[0] - pad); x < Math.min(ox + nx - 1, room.max[0] + pad + 1); x++) for (let z = Math.max(oz + 1, room.min[2] - pad); z < Math.min(oz + nz - 1, room.max[2] + pad + 1); z++) { const i = idx(x, 0, z); const top = o.sea ? 'water' : o.rock ? 'stone' : 'grass_block'; if (!grid[i] && (o.sea === 'fundo' || !pit.has(`${x},${z}`))) { grid[i] = info(top); all.push({ x, y: 0, z, b: top, s: -1 }); } if (o.sea === true) { const d = idx(x, -1, z); if (d >= 0 && !grid[d]) { grid[d] = info('sand'); all.push({ x, y: -1, z, b: 'sand', s: -1 }); } } }
     const get = (x: number, y: number, z: number) => { const i = idx(x, y, z); return i < 0 ? undefined : grid[i]; }, solid = (x: number, y: number, z: number) => !!get(x, y, z)?.full;
     const light = this.night && !o.focus ? this.flood(list, grid, idx, nx, nz) : null;
+    const outside = list.length > BIG ? this.air(grid, nx, nz) : null;
     const amb = !this.night ? [1, 1, 1] : o.focus ? [0.86, 0.9, 1] : [0.3, 0.37, 0.6], G = new Map<THREE.MeshBasicMaterial, { p: number[]; u: number[]; c: number[]; i: number[] }>(), edges: number[] = [];
     const quad = (ref: string, P: number[][], U: number[][], C: number[][]) => {
       const m = this.material(ref); let g = G.get(m); if (!g) G.set(m, (g = { p: [], u: [], c: [], i: [] })); const n = g.p.length / 3;
@@ -173,7 +180,7 @@ export class Viewer {
       for (const bx of boxes(me, (dx, dz) => get(x + dx, y, z + dz))) for (let fi = 0; fi < 6; fi++) {
         const f = FACES[fi], ax = f.n.findIndex(Boolean), pos = f.n[ax] > 0, pl = pos ? bx.b[ax] : bx.a[ax], nb = [x + f.n[0], y + f.n[1], z + f.n[2]] as Vec;
         if (bx.a[(ax + 1) % 3] === bx.b[(ax + 1) % 3] || bx.a[(ax + 2) % 3] === bx.b[(ax + 2) % 3]) continue;
-        const flush = pl === (pos ? 1 : 0); if (flush) { const n = get(...nb); if (n && (n.full || (n.id === me.id && ['glass', 'water', 'pane'].includes(me.shape) && (me.shape !== 'pane' || ax !== 1)))) continue; if (b.s < 0 && fi === 5) continue; }
+        const flush = pl === (pos ? 1 : 0); if (flush) { const n = get(...nb); if (n && (n.full || (n.id === me.id && ['glass', 'water', 'pane'].includes(me.shape) && (me.shape !== 'pane' || ax !== 1)))) continue; if (b.s < 0 && fi === 5) continue; if (outside && !n) { const j = idx(...nb); if (j >= 0 && !outside[j]) continue; } }
         const P: number[][] = [], U: number[][] = [], C: number[][] = [], rc = bx.uv?.[fi], at = flush && me.full ? idx(...nb) : idx(x, y, z);
         for (const [cu, cv] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
           const p = [0, 0, 0]; p[ax] = pl; const uv: number[] = [];
@@ -197,8 +204,14 @@ export class Viewer {
     for (let h = 0; h < q.length; h++) { const i = q[h], v = L[i] - 1; if (v <= 0) continue; const cx = i % nx, cz = Math.floor(i / nx) % nz; for (const [d, ok] of [[1, cx < nx - 1], [-1, cx > 0], [nx, cz < nz - 1], [-nx, cz > 0], [nx * nz, true], [-nx * nz, true]] as [number, boolean][]) { const j = i + d; if (ok && j >= 0 && j < L.length && L[j] < v && !grid[j]?.full) { L[j] = v; q.push(j); } } }
     return L;
   }
+  /** marca o ar que se liga ao lado de fora; o que sobra é o vão de dentro das partes fechadas */
+  private air(grid: (Info | undefined)[], nx: number, nz: number) {
+    const seen = new Uint8Array(grid.length), q = new Int32Array(grid.length), top = grid.length - nx * nz; let n = 1; seen[0] = 1;
+    for (let h = 0; h < n; h++) { const i = q[h], x = i % nx, z = Math.floor(i / nx) % nz; for (let k = 0; k < 6; k++) { if (k === 0 ? x === nx - 1 : k === 1 ? !x : k === 2 ? z === nz - 1 : k === 3 ? !z : k === 4 ? i >= top : i < nx * nz) continue; const j = i + (k === 0 ? 1 : k === 1 ? -1 : k === 2 ? nx : k === 3 ? -nx : k === 4 ? nx * nz : -nx * nz); if (!seen[j] && !grid[j]?.full) { seen[j] = 1; q[n++] = j; } } }
+    return seen;
+  }
   private clear() { for (const c of this.group.children as THREE.Mesh[]) { c.geometry.dispose(); if (c instanceof THREE.LineSegments) (c.material as THREE.Material).dispose(); } this.group.clear(); }
-  image() { this.gl.render(this.scene, this.cam); return this.gl.domElement.toDataURL('image/webp', 0.85); }
+  image() { this.reach(); this.gl.render(this.scene, this.cam); return this.gl.domElement.toDataURL('image/webp', 0.85); }
   dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro?.disconnect(); this.off.abort(); this.ctl.dispose(); this.clear(); this.mats.forEach(m => { m.map?.dispose(); m.dispose(); }); this.gl.dispose(); this.gl.forceContextLoss(); this.gl.domElement.remove(); }
 }
 function box(o: number[], x: number, y: number, z: number) { const e = 0.004, a = [x - e, y - e, z - e], b = [x + 1 + e, y + 1 + e, z + 1 + e]; for (let i = 0; i < 4; i++) { const p = i & 1, q = i >> 1; o.push(a[0], p ? b[1] : a[1], q ? b[2] : a[2], b[0], p ? b[1] : a[1], q ? b[2] : a[2], p ? b[0] : a[0], a[1], q ? b[2] : a[2], p ? b[0] : a[0], b[1], q ? b[2] : a[2], p ? b[0] : a[0], q ? b[1] : a[1], a[2], p ? b[0] : a[0], q ? b[1] : a[1], b[2]); } }

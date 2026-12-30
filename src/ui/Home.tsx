@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { Project } from '../core/types';
-import { GALLERY } from '../gallery';
+import { GALLERY, GRANDES, type Ficha } from '../gallery';
 import { loadProjects, removeProject } from '../core/store';
 import { snapshot } from '../render/viewer';
 import { countBlocks } from '../core/commands';
@@ -22,13 +22,15 @@ export function Home(c: Common) {
     </section>
     {mine.length > 0 && <Shelf title="Suas construções" list={mine} c={c} onRemove={p => { if (confirm(`Apagar "${p.title}"? Não dá para desfazer.`)) { removeProject(p.id); setMine(loadProjects()); } }} />}
     <div className="kinds" role="tablist" aria-label="Tipo de projeto" ref={shelf}>{([[false, 'Construções'], [true, 'Farms']] as const).map(([f, n]) => <button key={n} role="tab" id={f ? 'aba-farms' : 'aba-construcoes'} aria-selected={farms === f} aria-controls="prontas" onClick={() => show(f)}>{n}</button>)}</div>
-    <div id="prontas" role="tabpanel" aria-labelledby={farms ? 'aba-farms' : 'aba-construcoes'}><Shelf title={farms ? 'Farms com redstone' : 'Prontas para abrir'} list={GALLERY.filter(g => !!g.farm === farms && !mine.some(m => m.id === g.id))} c={c} /></div>
+    <div id="prontas" role="tabpanel" aria-labelledby={farms ? 'aba-farms' : 'aba-construcoes'}><Shelf title={farms ? 'Farms com redstone' : 'Prontas para abrir'} list={[...GALLERY, ...GRANDES].filter(g => !!g.farm === farms && !mine.some(m => m.id === g.id))} c={c} /></div>
     <footer><p>Não é um produto oficial do Minecraft. Não foi aprovado pela Mojang nem pela Microsoft.</p></footer>
   </main>;
 }
-function Shelf({ title, list, c, onRemove }: { title: string; list: Project[]; c: Common; onRemove?: (p: Project) => void }) {
-  return <section className="shelf"><h2>{title}</h2><ul>{list.map(p => <Card key={p.id} p={p} c={c} onRemove={onRemove} />)}</ul></section>;
+function Shelf({ title, list, c, onRemove }: { title: string; list: (Project | Ficha)[]; c: Common; onRemove?: (p: Project) => void }) {
+  return <section className="shelf"><h2>{title}</h2><ul>{list.map(p => ('blocos' in p ? <BigCard key={p.id} p={p} night={c.night} /> : <Card key={p.id} p={p} c={c} onRemove={onRemove} />))}</ul></section>;
 }
+/* a construção grande já vem com a foto pronta: montar o 3D dela só para o cartão pesaria no celular */
+const BigCard = ({ p, night }: { p: Ficha; night: boolean }) => <li className="card"><a href={`#/p/${p.id}`}><span className="card-photo"><img src={`/fotos/${p.id}-${night ? 'noite' : 'dia'}.webp`} alt="" loading="lazy" /></span><strong>{p.title}</strong><span>{p.blocos} blocos em {p.etapas} etapas</span></a></li>;
 function Card({ p, c, onRemove }: { p: Project; c: Common; onRemove?: (p: Project) => void }) {
   const [src, setSrc] = useState(''), [near, setNear] = useState(false), li = useRef<HTMLLIElement>(null), total = useMemo(() => countBlocks(p.blocks).reduce((n, [, k]) => n + k, 0), [p]);
   /* a foto só é tirada quando o cartão está perto de aparecer */

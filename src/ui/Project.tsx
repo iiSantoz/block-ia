@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Block, Project as P } from '../core/types';
 import { CATALOG, formatBlock, nameOf, parseBlock, shapeOf } from '../core/blocks';
-import { countBlocks, isExtra, LIMIT, runSteps } from '../core/commands';
+import { BIG, countBlocks, isExtra, LIMIT, runSteps } from '../core/commands';
+import { isGrande } from '../gallery';
 import { encodeProject } from '../core/share';
 import { loadDone, saveDone } from '../core/store';
 import { iconUrl, info } from '../render/shapes';
@@ -33,7 +34,7 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
   const [tool, setTool] = useState<'por' | 'tirar' | 'girar'>('por'), [brush, setBrush] = useState('oak_planks'), [find, setFind] = useState(''), [cursor, setCursor] = useState<Hit | null>(null), undo = useRef<Block[][]>([]), panel = useRef<HTMLElement>(null);
   useEffect(() => { panel.current?.scrollTo(0, 0); setCursor(null); }, [tab]);
   useEffect(() => { document.title = `${p.title} no Block IA`; return () => { document.title = 'Block IA: construções de Minecraft bloco por bloco'; }; }, [p.title]);
-  const hide = useMemo(() => (tab === 'passos' ? hiderFor(p.blocks, step) : null), [tab, step, p.blocks]);
+  const hide = useMemo(() => (tab === 'passos' && p.blocks.length < BIG ? hiderFor(p.blocks, step) : null), [tab, step, p.blocks]);
   /* farm no subsolo: as etapas da máquina miram a sala, as da casa mostram só o que está da grama para cima */
   const under = useMemo(() => { if (p.ground !== 'pedra') return null; const lawn = p.blocks.filter(b => b.b.startsWith('grass_block')), g = Math.max(0, ...lawn.map(b => b.y)); return g ? { g, from: Math.min(...lawn.map(b => b.s)), ext: extentOf(p.blocks.filter(b => b.y < g - 1)) } : null; }, [p.blocks, p.ground]);
   const above = useMemo(() => { if (!under || tab !== 'passos') return false; const mine = p.blocks.filter(b => b.s === step); return mine.length > 0 && mine.every(b => b.y >= under.g); }, [under, tab, step, p.blocks]);
@@ -41,7 +42,7 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
   /* nas etapas e camadas, a câmera mira só a altura já construída */
   const seen = useMemo(() => {
     if (tab !== 'passos' && tab !== 'camadas') return ext; if (above) { const e = extentOf(view.filter(b => !/natural=true/.test(b.b))); return { min: [e.min[0], under!.g - 1, e.min[2]] as [number, number, number], max: e.max }; }
-    const high = Math.max(4, ...view.map(b => b.y)), e = under && high < under.g ? under.ext : ext; return { min: e.min, max: [e.max[0], high, e.max[2]] as [number, number, number] };
+    const high = view.reduce((h, b) => Math.max(h, b.y), 4), e = under && high < under.g ? under.ext : ext; return { min: e.min, max: [e.max[0], high, e.max[2]] as [number, number, number] };
   }, [tab, view, ext, above, under]);
   const options = useMemo<ShowOptions>(() => ({ extent: seen, sea: p.ground === 'mar' ? 'fundo' : p.ground === 'agua', rock: p.ground === 'pedra', ground: !above && p.ground !== 'vazio' && !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [seen, tab, only, layer, step, p.ground, above]);
   const change = (blocks: Block[], remember = true) => {
@@ -62,7 +63,8 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
     change([...p.blocks.filter(b => !added.some(a => same(b, [a.x, a.y, a.z]))), ...added]); setCursor({ ...h, cell: at });
   };
   const share = async () => {
-    const url = `${location.origin}/#/v/${await encodeProject(p)}`;
+    /* a construção grande não cabe num link: vai o endereço dela na galeria */
+    const url = `${location.origin}/#/${isGrande(p.id) ? `p/${p.id}` : `v/${await encodeProject(p)}`}`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: p.title, url }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(url); setNote('Link copiado. Quem abrir vê esta construção.'); } catch { setNote('O navegador não deixou copiar. Tente pelo menu de compartilhar.'); }
   };
