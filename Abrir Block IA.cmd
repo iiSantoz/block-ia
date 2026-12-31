@@ -8,5 +8,7 @@ if errorlevel 1 (
   exit /b 1
 )
 if not exist node_modules call npm install
+rem navegador.local guarda o caminho do navegador desta maquina; sem ele, abre no padrao
+if exist navegador.local set /p BROWSER=<navegador.local
 call npm run dev -- --open
 pause
