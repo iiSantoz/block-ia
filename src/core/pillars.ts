@@ -4,7 +4,7 @@ import { isExtra } from './commands';
 
 /** "cut" é a escada ou laje no meio de uma pilastra: entra na conta, mas sozinha não forma uma */
 /** de que é feito o pilar: um pilar de tronco encostado numa parede continua sendo um pilar */
-const kind = (b: string) => { const s = shapeOf(parseBlock(b)?.id ?? ''); return s === 'cube' ? 'cube' : s === 'log' ? 'log' : s === 'wall' || s === 'fence' ? 'thin' : s === 'stairs' || s === 'slab' ? 'cut' : null; };
+const kind = (b: string) => { const id = parseBlock(b)?.id ?? '', s = id === 'bone_block' ? null : shapeOf(id); /* osso aqui é escultura */ return s === 'cube' ? 'cube' : s === 'log' ? 'log' : s === 'wall' || s === 'fence' ? 'thin' : s === 'stairs' || s === 'slab' ? 'cut' : null; };
 const MIN = 3, WIDE = 3;
 export const cellKey = (x: number, y: number, z: number) => `${x},${y},${z}`;
 /**
@@ -25,11 +25,19 @@ export function pillars(step: Block[]): Map<string, number> {
     }
   }
   const out = new Map<string, number>(), low: Run[] = [], mark = (g: Run) => { for (let y = g.lo; y <= g.hi; y++) out.set(cellKey(g.x, y, g.z), y - g.lo + 1); };
+  /* em escultura (osso, nuvem, pedra solta) a coluna está cercada de outros blocos da etapa, até nas quinas: não é pilastra */
+  const cells = new Set<string>(); for (const [, list] of cols) for (const b of list) if (kind(b.b) === 'cube') cells.add(cellKey(b.x, b.y, b.z));
+  const crowded = (group: Run[]) => {
+    const own = new Set(group.flatMap(g => Array.from({ length: g.hi - g.lo + 1 }, (_, i) => cellKey(g.x, g.lo + i, g.z)))); let near = 0, all = 0;
+    for (const g of group) for (let y = g.lo - 1; y <= g.hi + 1; y++) for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { if (!dx && !dz) continue; const k = cellKey(g.x + dx, y, g.z + dz); if (own.has(k)) continue; all++; if (cells.has(k)) near++; }
+    return near > all * 0.12;
+  };
   for (const first of [...runs.values()].flat()) {
     if (first.seen) continue; first.seen = true; const group = [first];
     for (let i = 0; i < group.length; i++) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const o of runs.get(`${group[i].x + dx},${group[i].z + dz}`) ?? []) if (!o.seen && o.kind === first.kind && o.lo <= group[i].hi && o.hi >= group[i].lo) { o.seen = true; group.push(o); }
     const xs = group.map(g => g.x), zs = group.map(g => g.z), w = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) + 1, h = Math.max(...group.map(g => g.hi)) - Math.min(...group.map(g => g.lo)) + 1;
     if (w > WIDE || (w > 1 && h <= w)) continue;
+    if (first.kind === 'cube' && crowded(group)) continue;
     if (h < MIN) low.push(...group); else group.forEach(mark);
   }
   if (out.size) low.forEach(mark);

@@ -26,11 +26,11 @@ export function extentOf(blocks: Block[]): Extent {
   return blocks.length ? { min, max } : { min: [0, 0, 0], max: [6, 4, 6] };
 }
 
-/** folha com os números de 1 a 64, claros com contorno escuro para ler em cima de qualquer bloco */
+/** folha com os números de 1 a 256, claros com contorno escuro para ler em cima de qualquer bloco */
 let digits: THREE.MeshBasicMaterial | null = null;
 function numbers() {
-  if (digits) return digits; const c = document.createElement('canvas'), g = c.getContext('2d')!; c.width = c.height = 1024; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  for (let i = 0; i < 64; i++) { const x = (i % 8) * 128 + 64, y = Math.floor(i / 8) * 128 + 68, t = String(i + 1); g.font = `800 ${t.length > 1 ? 86 : 104}px system-ui, sans-serif`; g.lineWidth = 22; g.strokeStyle = '#17120c'; g.strokeText(t, x, y); g.fillStyle = '#ffc64a'; g.fillText(t, x, y); }
+  if (digits) return digits; const c = document.createElement('canvas'), g = c.getContext('2d')!; c.width = c.height = 2048; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  for (let i = 0; i < 256; i++) { const x = (i % 16) * 128 + 64, y = Math.floor(i / 16) * 128 + 68, t = String(i + 1); g.font = `800 ${[104, 86, 60][t.length - 1]}px system-ui, sans-serif`; g.lineWidth = 22; g.strokeStyle = '#17120c'; g.strokeText(t, x, y); g.fillStyle = '#ffc64a'; g.fillText(t, x, y); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return (digits = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
 }
 const FAR_FOV = 34, NEAR_FOV = 70;
@@ -205,12 +205,12 @@ export class Viewer {
     if (o.count?.size) {
       const p: number[] = [], u: number[] = [], i: number[] = [];
       for (const [key, n] of o.count) {
-        const [x, y, z] = key.split(',').map(Number), me = get(x, y, z); if (!me || n > 64) continue;
+        const [x, y, z] = key.split(',').map(Number), me = get(x, y, z); if (!me || n > 256) continue;
         /* o muro e a cerca são finos: o número encosta neles e fica menor */
-        const half = me.shape === 'fence' ? 0.125 : me.shape === 'wall' ? 0.25 : 0.5, d = half + 0.012, s = me.full ? 0.44 : 0.34, a = ((n - 1) % 8) / 8, b = 1 - Math.floor((n - 1) / 8) / 8;
+        const half = me.shape === 'fence' ? 0.125 : me.shape === 'wall' ? 0.25 : 0.5, d = half + 0.012, s = me.full ? 0.44 : 0.34, a = ((n - 1) % 16) / 16, b = 1 - Math.floor((n - 1) / 16) / 16;
         for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           if (get(x + dx, y, z + dz)?.full) continue; const k = p.length / 3, cx = x + 0.5 + dx * d, cz = z + 0.5 + dz * d;
-          for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(cx + dz * su * s, y + 0.5 + sv * s, cz - dx * su * s); u.push(a + (su + 1) / 16, b - (1 - sv) / 16); }
+          for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(cx + dz * su * s, y + 0.5 + sv * s, cz - dx * su * s); u.push(a + (su + 1) / 32, b - (1 - sv) / 32); }
           i.push(k, k + 1, k + 2, k, k + 2, k + 3);
         }
       }

@@ -120,6 +120,10 @@ describe('números nas pilastras', () => {
     const m = pillars([...col(0, 0, 3, 'stone'), ...col(0, 0, 1, 'stone_brick_stairs[facing=east]', 4), ...col(0, 0, 2, 'stone', 5), ...col(5, 5, 2, 'oak_log')]);
     expect(m.get('0,6,0')).toBe(6); expect(m.get('5,2,5')).toBe(2); expect(pillars(col(5, 5, 2, 'oak_log')).size).toBe(0);
   });
+  it('não numera escultura', () => {
+    expect(pillars(col(0, 0, 6, 'bone_block')).size).toBe(0);
+    expect(pillars([...col(0, 0, 6, 'stone'), ...col(1, 1, 6, 'stone'), ...col(-1, 1, 6, 'stone'), ...col(2, 0, 6, 'stone'), ...col(1, -1, 6, 'stone')]).has('0,1,0')).toBe(false);
+  });
   it('acha o tronco encostado na parede e o pilar de 2 por 2', () => {
     expect(pillars([...Array.from({ length: 6 }, (_, x) => col(x + 1, 0, 4, 'stone')).flat(), ...col(0, 0, 4, 'oak_log')]).size).toBe(4);
     expect(pillars([[0, 0], [1, 0], [0, 1], [1, 1]].flatMap(([x, z]) => col(x, z, 5, 'stone'))).size).toBe(20);

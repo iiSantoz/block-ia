@@ -45,7 +45,7 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
     if (tab !== 'passos' && tab !== 'camadas') return ext; if (above) { const e = extentOf(view.filter(b => !/natural=true/.test(b.b))); return { min: [e.min[0], under!.g - 1, e.min[2]] as [number, number, number], max: e.max }; }
     const high = view.reduce((h, b) => Math.max(h, b.y), 4), e = under && high < under.g ? under.ext : ext; return { min: e.min, max: [e.max[0], high, e.max[2]] as [number, number, number] };
   }, [tab, view, ext, above, under]);
-  const count = useMemo(() => (tab === 'passos' ? pillars(p.blocks.filter(b => b.s === step)) : null), [tab, step, p.blocks]), numbers = c.settings.numbers;
+  const count = useMemo(() => (tab === 'passos' && p.blocks.length < BIG ? pillars(p.blocks.filter(b => b.s === step)) : null), [tab, step, p.blocks]), numbers = c.settings.numbers;
   const options = useMemo<ShowOptions>(() => ({ extent: seen, count: numbers && count ? count : undefined, sea: p.ground === 'mar' ? 'fundo' : p.ground === 'agua', rock: p.ground === 'pedra', ground: !above && p.ground !== 'vazio' && !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [seen, tab, only, layer, step, p.ground, above, count, numbers]);
   const change = (blocks: Block[], remember = true) => {
     if (remember) { undo.current.push(p.blocks); if (undo.current.length > 100) undo.current.shift(); }
