@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Block, Project as P } from '../core/types';
 import { CATALOG, formatBlock, nameOf, parseBlock, shapeOf } from '../core/blocks';
 import { BIG, countBlocks, isExtra, LIMIT, runSteps } from '../core/commands';
+import { pillars } from '../core/pillars';
 import { isGrande } from '../gallery';
 import { encodeProject } from '../core/share';
 import { loadDone, saveDone } from '../core/store';
@@ -44,7 +45,8 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
     if (tab !== 'passos' && tab !== 'camadas') return ext; if (above) { const e = extentOf(view.filter(b => !/natural=true/.test(b.b))); return { min: [e.min[0], under!.g - 1, e.min[2]] as [number, number, number], max: e.max }; }
     const high = view.reduce((h, b) => Math.max(h, b.y), 4), e = under && high < under.g ? under.ext : ext; return { min: e.min, max: [e.max[0], high, e.max[2]] as [number, number, number] };
   }, [tab, view, ext, above, under]);
-  const options = useMemo<ShowOptions>(() => ({ extent: seen, sea: p.ground === 'mar' ? 'fundo' : p.ground === 'agua', rock: p.ground === 'pedra', ground: !above && p.ground !== 'vazio' && !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [seen, tab, only, layer, step, p.ground, above]);
+  const count = useMemo(() => (tab === 'passos' ? pillars(p.blocks.filter(b => b.s === step)) : null), [tab, step, p.blocks]), numbers = c.settings.numbers;
+  const options = useMemo<ShowOptions>(() => ({ extent: seen, count: numbers && count ? count : undefined, sea: p.ground === 'mar' ? 'fundo' : p.ground === 'agua', rock: p.ground === 'pedra', ground: !above && p.ground !== 'vazio' && !(tab === 'camadas' && only && layer !== 0), focus: tab === 'camadas' && !only ? b => b.y === layer : tab === 'passos' ? b => b.s === step : undefined }), [seen, tab, only, layer, step, p.ground, above, count, numbers]);
   const change = (blocks: Block[], remember = true) => {
     if (remember) { undo.current.push(p.blocks); if (undo.current.length > 100) undo.current.shift(); }
     /* exemplos e links viram uma cópia sua na primeira mudança */
@@ -69,11 +71,15 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
     try { await navigator.clipboard.writeText(url); setNote('Link copiado. Quem abrir vê esta construção.'); } catch { setNote('O navegador não deixou copiar. Tente pelo menu de compartilhar.'); }
   };
   const total = useMemo(() => p.blocks.filter(b => !isExtra(b.b)).length, [p.blocks]), pickStep = (i: number) => { setStep(i); requestAnimationFrame(() => document.getElementById(`etapa-${i}`)?.scrollIntoView({ block: 'nearest' })); };
-  const finish = () => { const d = done.includes(step) ? done : [...done, step]; setDone(d); saveDone(p.id, d); if (step < p.steps.length - 1) pickStep(step + 1); };
+  const finish = () => { const d = done.includes(step) ? done : [...done, step]; setDone(d); saveDone(p.id, d); if (step < p.steps.length - 1) pickStep(step + 1); else setNote(d.length === p.steps.length ? 'Construção pronta. Parabéns!' : `Última etapa pronta. Faltam ${p.steps.length - d.length}.`); };
+  /* ao reabrir o painel, a lista volta na etapa que está no 3D */
+  useEffect(() => { if (!wide && tab === 'passos') document.getElementById(`etapa-${step}`)?.scrollIntoView({ block: 'nearest' }); }, [wide]);
   const found = useMemo(() => { const q = norm(find); return CATALOG.filter(id => !q || norm(nameOf(id)).includes(q)).slice(0, 60); }, [find]);
   return <main className={wide ? 'work wide' : 'work'}>
     <Scene blocks={view} options={options} night={c.night} textures={c.textures} views label={`Modelo 3D: ${p.title}. No computador, use W, A, S e D para voar e as setas para olhar. No celular, arraste para girar.`} onTap={tab === 'editar' ? tap : undefined} cursor={tab === 'editar' ? cursor?.cell : null} />
-    <button className="panel-toggle" aria-expanded={!wide} aria-controls="painel" onClick={() => setWide(!wide)}>{wide ? 'Mostrar painel' : 'Esconder painel'}</button>
+    <button className="panel-toggle" aria-expanded={!wide} aria-controls="painel" onClick={e => { letGo(e); setWide(!wide); }}>{wide ? 'Mostrar painel' : 'Esconder painel'}</button>
+    {!!count?.size && <button className="numbers-toggle" aria-pressed={numbers} title="Conta os blocos de cada pilastra, de baixo para cima" onClick={e => { letGo(e); c.update({ numbers: !numbers }); }}>{numbers ? 'Esconder números' : 'Mostrar números'}</button>}
+    {wide && tab === 'passos' && p.steps[step] && <div className="stepbar" role="group" aria-label="Etapas"><button disabled={!step} onClick={e => { letGo(e); pickStep(step - 1); }}>Voltar</button><p aria-live="polite"><strong>{p.steps[step].title}</strong><span>Etapa {step + 1} de {p.steps.length}{done.includes(step) ? ', pronta' : ''}</span></p><button className="torch" onClick={e => { letGo(e); finish(); }}>{step < p.steps.length - 1 ? 'Próxima' : 'Terminar'}</button></div>}
     <section className="panel" ref={panel} role="tabpanel" id="painel" aria-labelledby={`aba-${tab}`}>
       {tab === 'casa' && <><h1>{p.title}</h1>{p.summary && <p>{p.summary}</p>}
         <p>{total} blocos, {p.steps.length} etapas e {top - low + 1} camadas.</p>
@@ -98,6 +104,8 @@ export function Project({ initial, shared, onSave, ...c }: { initial: P; shared:
     <p className={note ? 'toast' : 'toast hidden'} role="status" key={note} onAnimationEnd={() => setNote('')}>{note}</p>
   </main>;
 }
+/** depois do clique o foco volta para o 3D: senão o espaço, que sobe no voo, apertaria o botão de novo */
+const letGo = (e: { detail: number; currentTarget: HTMLElement }) => { if (e.detail) e.currentTarget.blur(); };
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const RING = ['north', 'east', 'south', 'west'];
 /** a outra metade da porta ou da cama */

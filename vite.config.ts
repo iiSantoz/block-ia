@@ -17,7 +17,7 @@ const localTextures: Plugin = {
   configureServer(server) {
     server.middlewares.use('/__minecraft.jar', (req, res) => {
       const jar = findJar(); if (!jar) { res.statusCode = 404; res.end(); return; }
-      res.setHeader('content-type', 'application/java-archive'); res.setHeader('content-length', statSync(jar).size); res.setHeader('x-versao', `${basename(jar)}-${Math.round(statSync(jar).mtimeMs)}`);
+      res.setHeader('content-type', 'application/java-archive'); res.setHeader('content-length', statSync(jar).size); res.setHeader('x-versao', `${basename(jar)}-${Math.round(statSync(jar).mtimeMs)}-2`);
       if (req.method === 'HEAD') res.end(); else createReadStream(jar).pipe(res);
     });
   },

@@ -1,5 +1,5 @@
 /** lê as texturas do .jar do próprio jogador, sem enviar nada para fora do navegador */
-const WANT = /^assets\/minecraft\/textures\/(?:block\/([a-z0-9_]+)|entity\/(chest)\/normal)\.png$/;
+const WANT = /^assets\/minecraft\/textures\/(?:block\/([a-z0-9_]+)|entity\/chest\/(normal|ender)|entity\/decorated_pot\/(decorated_pot_side)|item\/(iron_axe|iron_shovel|iron_hoe))\.png$/;
 export async function readJar(file: Blob): Promise<Map<string, Blob>> {
   const tailAt = Math.max(0, file.size - 66000), tail = new DataView(await file.slice(tailAt).arrayBuffer());
   let e = tail.byteLength - 22; while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--;
@@ -12,7 +12,7 @@ export async function readJar(file: Blob): Promise<Map<string, Blob>> {
     if (m && usize < 300_000 && (method === 0 || method === 8)) jobs.push((async () => {
       const h = new DataView(await file.slice(off, off + 30).arrayBuffer()), start = off + 30 + h.getUint16(26, true) + h.getUint16(28, true), part = file.slice(start, start + csize);
       const data = method === 0 ? await part.arrayBuffer() : await new Response(part.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
-      out.set(m[1] ?? 'entity_chest', new Blob([data], { type: 'image/png' }));
+      out.set(m[1] ?? (m[2] ? { normal: 'entity_chest', ender: 'entity_ender' }[m[2]]! : m[3] ? 'entity_pot' : `item_${m[4]}`), new Blob([data], { type: 'image/png' }));
     })());
     p += 46 + nlen + skip;
   }

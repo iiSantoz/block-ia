@@ -9,7 +9,7 @@ THREE.ColorManagement.enabled = false;
 export type View = 'frente' | 'tras' | 'lado' | 'cima';
 export type Vec = [number, number, number];
 export interface Extent { min: Vec; max: Vec }
-export interface ShowOptions { extent?: Extent; focus?: (b: Block) => boolean; ground?: boolean; sea?: boolean | 'fundo'; rock?: boolean }
+export interface ShowOptions { extent?: Extent; focus?: (b: Block) => boolean; ground?: boolean; sea?: boolean | 'fundo'; rock?: boolean; /** números nos lados dos blocos, por "x,y,z" */ count?: Map<string, number> }
 export interface Hit { cell: Vec; next: Vec; face: Vec }
 
 const FACES: { n: Vec; u: [number, number]; v: [number, number]; s: number }[] = [
@@ -26,6 +26,13 @@ export function extentOf(blocks: Block[]): Extent {
   return blocks.length ? { min, max } : { min: [0, 0, 0], max: [6, 4, 6] };
 }
 
+/** folha com os números de 1 a 64, claros com contorno escuro para ler em cima de qualquer bloco */
+let digits: THREE.MeshBasicMaterial | null = null;
+function numbers() {
+  if (digits) return digits; const c = document.createElement('canvas'), g = c.getContext('2d')!; c.width = c.height = 1024; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  for (let i = 0; i < 64; i++) { const x = (i % 8) * 128 + 64, y = Math.floor(i / 8) * 128 + 68, t = String(i + 1); g.font = `800 ${t.length > 1 ? 86 : 104}px system-ui, sans-serif`; g.lineWidth = 22; g.strokeStyle = '#17120c'; g.strokeText(t, x, y); g.fillStyle = '#ffc64a'; g.fillText(t, x, y); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return (digits = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+}
 const FAR_FOV = 34, NEAR_FOV = 70;
 const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
@@ -195,6 +202,21 @@ export class Viewer {
     this.clear();
     for (const [m, d] of G) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(d.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(d.c, 3)); g.setIndex(d.i); g.computeVertexNormals(); this.group.add(new THREE.Mesh(g, m)); }
     if (edges.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(edges, 3)); this.group.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 }))); }
+    if (o.count?.size) {
+      const p: number[] = [], u: number[] = [], i: number[] = [];
+      for (const [key, n] of o.count) {
+        const [x, y, z] = key.split(',').map(Number), me = get(x, y, z); if (!me || n > 64) continue;
+        /* o muro e a cerca são finos: o número encosta neles e fica menor */
+        const half = me.shape === 'fence' ? 0.125 : me.shape === 'wall' ? 0.25 : 0.5, d = half + 0.012, s = me.full ? 0.44 : 0.34, a = ((n - 1) % 8) / 8, b = 1 - Math.floor((n - 1) / 8) / 8;
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          if (get(x + dx, y, z + dz)?.full) continue; const k = p.length / 3, cx = x + 0.5 + dx * d, cz = z + 0.5 + dz * d;
+          for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(cx + dz * su * s, y + 0.5 + sv * s, cz - dx * su * s); u.push(a + (su + 1) / 16, b - (1 - sv) / 16); }
+          i.push(k, k + 1, k + 2, k, k + 2, k + 3);
+        }
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(i);
+      const m = new THREE.Mesh(g, numbers()); m.raycast = () => {}; m.renderOrder = 2; this.group.add(m);
+    }
     if (first) this.look(this.view, false); this.draw();
   }
   /** espalha a luz de lanternas e fogueiras pelo ar, como no jogo */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { nameOf, parseBlock, formatBlock, shapeOf } from '../src/core/blocks';
 import { countBlocks, runSteps } from '../src/core/commands';
+import { pillars } from '../src/core/pillars';
 import { parseYouTube } from '../src/core/youtube';
 import { explainError, parseReply, readEvents } from '../src/core/gemini';
 import { decodeProject, encodeProject } from '../src/core/share';
@@ -102,5 +103,25 @@ describe('compartilhar', () => {
     const q = await decodeProject(bad);
     expect(q.source).toBeUndefined();
     expect(q.blocks).toHaveLength(2);
+  });
+});
+
+describe('números nas pilastras', () => {
+  const col = (x: number, z: number, h: number, b: string, y = 1) => Array.from({ length: h }, (_, i) => ({ x, y: y + i, z, b, s: 0 }));
+  it('conta cada pilar de baixo para cima', () => {
+    const m = pillars([...col(0, 0, 5, 'oak_log'), ...col(4, 0, 4, 'cobblestone_wall', 3)]);
+    expect(m.size).toBe(9); expect(m.get('0,1,0')).toBe(1); expect(m.get('0,5,0')).toBe(5); expect(m.get('4,3,0')).toBe(1);
+  });
+  it('ignora parede, piso e coluna baixa', () => {
+    expect(pillars(Array.from({ length: 6 }, (_, x) => col(x, 0, 4, 'stone')).flat()).size).toBe(0);
+    expect(pillars(col(0, 0, 2, 'stone')).size).toBe(0);
+  });
+  it('segue contando com uma escada no meio e numera o pilar de 2 ao lado dos outros', () => {
+    const m = pillars([...col(0, 0, 3, 'stone'), ...col(0, 0, 1, 'stone_brick_stairs[facing=east]', 4), ...col(0, 0, 2, 'stone', 5), ...col(5, 5, 2, 'oak_log')]);
+    expect(m.get('0,6,0')).toBe(6); expect(m.get('5,2,5')).toBe(2); expect(pillars(col(5, 5, 2, 'oak_log')).size).toBe(0);
+  });
+  it('acha o tronco encostado na parede e o pilar de 2 por 2', () => {
+    expect(pillars([...Array.from({ length: 6 }, (_, x) => col(x + 1, 0, 4, 'stone')).flat(), ...col(0, 0, 4, 'oak_log')]).size).toBe(4);
+    expect(pillars([[0, 0], [1, 0], [0, 1], [1, 1]].flatMap(([x, z]) => col(x, z, 5, 'stone'))).size).toBe(20);
   });
 });

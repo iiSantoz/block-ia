@@ -191,7 +191,7 @@ function paint(name: string): HTMLCanvasElement {
   });
 }
 
-const TINT: Record<string, string> = { grass_block_top: '#91bd59', short_grass: '#91bd59', fern: '#91bd59', vine: '#77ab2f', pumpkin_stem: '#8fae3a', melon_stem: '#8fae3a', oak_leaves: '#77ab2f', jungle_leaves: '#77ab2f', acacia_leaves: '#77ab2f', dark_oak_leaves: '#77ab2f', mangrove_leaves: '#77ab2f', birch_leaves: '#80a755', spruce_leaves: '#619961', water_still: '#3f76e4' };
+const TINT: Record<string, string> = { grass_block_top: '#91bd59', short_grass: '#91bd59', fern: '#91bd59', vine: '#77ab2f', pumpkin_stem: '#8fae3a', melon_stem: '#8fae3a', oak_leaves: '#77ab2f', jungle_leaves: '#77ab2f', acacia_leaves: '#77ab2f', dark_oak_leaves: '#77ab2f', mangrove_leaves: '#77ab2f', birch_leaves: '#80a755', spruce_leaves: '#619961', water_still: '#3f76e4', redstone_dust_dot: '#e01b0c', redstone_dust_line0: '#e01b0c' };
 const tint = (im: CanvasImageSource, col: string) => canvas((p, g) => { g.drawImage(im, 0, 0); g.globalCompositeOperation = 'multiply'; p(0, 0, col, 16, 16); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); });
 
 /* nomes que o jogo usa para o arquivo da textura */
@@ -203,14 +203,22 @@ export const hasGameTextures = () => game.size > 0;
 export async function useGameTextures(files: Map<string, Blob>) {
   const next = new Map<string, HTMLCanvasElement>(), img = new Map<string, ImageBitmap>();
   await Promise.all([...files].map(async ([n, b]) => { try { img.set(n, await createImageBitmap(b)); } catch { /* imagem inválida fica com a textura própria */ } }));
-  for (const [n, im] of img) if (n !== 'entity_chest' && im.width >= 16) { const s = im.width; const c = canvas((_, g) => g.drawImage(im, 0, 0, s, s, 0, 0, 16, 16)); next.set(n, TINT[n] ? tint(c, TINT[n]) : c); }
-  const side = img.get('grass_block_side'), over = img.get('grass_block_side_overlay'), chest = img.get('entity_chest');
+  for (const [n, im] of img) if (!/^(entity|item)_/.test(n) && im.width >= 16) { const s = im.width; const c = canvas((_, g) => g.drawImage(im, 0, 0, s, s, 0, 0, 16, 16)); next.set(n, TINT[n] ? tint(c, TINT[n]) : c); }
+  const side = img.get('grass_block_side'), over = img.get('grass_block_side_overlay'), ender = img.get('entity_ender');
   if (side && over) next.set('grass_block_side', canvas((_, g) => { g.drawImage(side, 0, 0, 16, 16); g.drawImage(tint(over, '#91bd59'), 0, 0); }));
-  if (chest) {
+  for (const [chest, to] of [[img.get('entity_chest'), 'chest'], [ender, 'ender']] as const) if (chest) {
     /* o jogo guarda as faces do baú de cabeça para baixo */
     const k = chest.width / 64, face = (u: number, lock: boolean) => canvas((_, g) => { g.translate(16, 16); g.rotate(Math.PI); g.drawImage(chest, u * k, 33 * k, 14 * k, 9 * k, 1, 0, 14, 9); g.drawImage(chest, u * k, 14 * k, 14 * k, 5 * k, 1, 9, 14, 5); if (lock) g.drawImage(chest, 4 * k, k, 2 * k, 4 * k, 7, 7, 2, 4); });
-    next.set('chest_front', face(42, true)); next.set('chest_side', face(0, false)); next.set('chest_top', canvas((_, g) => g.drawImage(chest, 28 * k, 0, 14 * k, 14 * k, 1, 1, 14, 14)));
+    next.set(to + '_front', face(42, true)); next.set(to + '_side', face(0, false)); next.set(to + '_top', canvas((_, g) => g.drawImage(chest, 28 * k, 0, 14 * k, 14 * k, 1, 1, 14, 14)));
   }
+  /* peças que aqui têm outra forma: a imagem do jogo é recortada para caber nela */
+  const cut = (to: string, from: string[], f: (g: CanvasRenderingContext2D, ...im: ImageBitmap[]) => void) => { const all = from.map(n => img.get(n)); if (all.every(Boolean)) next.set(to, canvas((_, g) => f(g, ...(all as ImageBitmap[])))); };
+  cut('vaso_decorado', ['entity_pot'], (g, a) => g.drawImage(a, 0, 0, 16, 16));
+  cut('ovo_tartaruga', ['turtle_egg'], (g, a) => { const k = a.width / 16; g.drawImage(a, 0, 0, 4 * k, 4 * k, 0, 0, 16, 9); g.drawImage(a, k, 4 * k, 4 * k, 7 * k, 5, 9, 6, 7); });
+  cut('corrente', ['iron_chain'], (g, a) => { const k = a.width / 16; g.translate(0, 16); g.rotate(-Math.PI / 2); g.drawImage(a, 0, 0, 3 * k, 16 * k, 0, 0, 16, 16); });
+  cut('bamboo', ['bamboo_stalk', 'bamboo_large_leaves'], (g, a, b) => { const k = a.width / 16; g.drawImage(a, 0, 0, 2 * k, 16 * k, 7, 0, 2, 16); g.drawImage(b, 0, 0, 16, 16); });
+  cut('moldura', ['item_frame'], (g, a) => g.drawImage(a, 0, 0, 16, 16));
+  for (const t of ['iron_axe', 'iron_shovel', 'iron_hoe']) cut('moldura_' + t, ['item_frame', 'item_' + t], (g, a, b) => { g.drawImage(a, 0, 0, 16, 16); g.drawImage(b, 0, 0, 16, 16); });
   game = next; urls.clear();
 }
 export function texture(name: string): HTMLCanvasElement {

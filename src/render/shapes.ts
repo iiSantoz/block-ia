@@ -1,6 +1,6 @@
 import { baseOf, parseBlock, shapeOf, SPECIAL, type Shape } from '../core/blocks';
 import { DIRS, OPPOSITE } from '../core/commands';
-import { textureOf } from './textures';
+import { hasGameTextures, textureOf } from './textures';
 
 /** faces na ordem +x -x +z -z cima baixo; uv = [esq, topo, dir, base] em 16 avos */
 type UV = [number, number, number, number];
@@ -61,12 +61,14 @@ function pointed(id: string, f = 'up'): Box[] {
   return [box(0, 0, 0, 16, 16, 16, [0, 1, 2, 3, 4, 5].map(k => { if (k === at) return upright ? tall : front; if (k === (at ^ 1)) return upright && !turns ? cap : back; const t = !upright && k > 3 ? cap : upright && !turns ? cap : side, r = turns ? SPIN[f][k] : 0; return r ? `${t}@${r}` : t; }))];
 }
 /** gira caixas em volta do centro, de 90 em 90 graus; a 1ª posição olha para o norte */
-const spun = (o: Box[], dir: string): Box[] => { const n = ['north', 'east', 'south', 'west'].indexOf(dir); for (let i = 0; i < n; i++) o = o.map(({ a, b, t }) => ({ a: [1 - b[2], a[1], a[0]], b: [1 - a[2], b[1], b[0]], t: [t[3], t[2], t[0], t[1], t[4], t[5]], uv: o[0].uv })); return n > 0 ? o.map(q => ({ ...q, t: q.t.map((t, k) => (k === 4 && /^(repeater|comparator)/.test(t) ? `${t}@${n * 90}` : t)) })) : o; };
+const spun = (o: Box[], dir: string): Box[] => { const n = ['north', 'east', 'south', 'west'].indexOf(dir); for (let i = 0; i < n; i++) o = o.map(({ a, b, t }) => ({ a: [1 - b[2], a[1], a[0]], b: [1 - a[2], b[1], b[0]], t: [t[3], t[2], t[0], t[1], t[4], t[5]], uv: o[0].uv })); return n > 0 ? o.map(q => ({ ...q, t: q.t.map((t, k) => (k === 4 && /^(repeater|comparator|redstone_dust)/.test(t) ? `${t}@${n * 90}` : t)) })) : o; };
 function redstone(id: string, st: Record<string, string>, near: (dx: number, dz: number) => Info | undefined): Box[] {
   const f = st.facing ?? 'north', R = 'fio_redstone', stick = 'oak_planks', stone = 'cobblestone', tip = 'redstone_block';
   if (id === 'redstone_wire') {
     const on = Object.keys(DIRS).filter(k => (st[k] ? st[k] !== 'none' : near(...DIRS[k])?.shape === 'redstone')), o = on.length === 2 && OPPOSITE[on[0]] === on[1] ? [] : [box(5, 0, 5, 11, 0.6, 11, R)];
     const lines = on.length === 1 ? [on[0], OPPOSITE[on[0]]] : on;
+    /* com as texturas do jogo, o fio é o desenho dele deitado no chão */
+    if (hasGameTextures()) { const dot = o.length ? [box(0, 0, 0, 16, 0.25, 16, 'redstone_dust_dot')] : []; for (const k of lines) dot.push(...spun([box(0, 0, 0, 16, 0.2, 8, 'redstone_dust_line0'), ...(st[k] === 'up' ? [box(0, 0, 0, 16, 16, 0.2, 'redstone_dust_line0')] : [])], k)); return dot; }
     for (const k of lines) o.push(...spun([box(7, 0, 0, 9, 0.5, 8, R), ...(st[k] === 'up' ? [box(7, 0, 0, 9, 16, 0.5, R)] : [])], k)); return o;
   }
   if (id === 'repeater') { const z = 4 + 2 * Number(st.delay ?? 1); return spun([box(0, 0, 0, 16, 2, 16, ['smooth_stone', 'smooth_stone', 'smooth_stone', 'smooth_stone', 'repeater', 'smooth_stone']), box(7, 2, 2, 9, 6, 4, stick), box(7, 6, 2, 9, 8, 4, tip), box(7, 2, z, 9, 6, z + 2, stick), box(7, 6, z, 9, 8, z + 2, tip)], OPPOSITE[f]); }
@@ -117,7 +119,7 @@ export function boxes(i: Info, near: (dx: number, dz: number) => Info | undefine
     case 'torch': return [box(7, 0, 7, 9, 10, 9, 'torch', [[7, 6, 9, 16], [7, 6, 9, 16], [7, 6, 9, 16], [7, 6, 9, 16], [7, 6, 9, 8], [7, 14, 9, 16]])];
     case 'chest': {
       const x = f === 'east' || f === 'west', dupla = st.type === 'left' || st.type === 'right', w = [0, 1, 2, 3].map(k => (k === (FI[f] ?? 2) && !dupla ? 'chest_front' : 'chest_side')), T = [...w, 'chest_top', 'chest_top'];
-      if (!dupla) return [box(1, 0, 1, 15, 14, 15, T)];
+      if (!dupla) return [box(1, 0, 1, 15, 14, 15, id === 'ender_chest' ? T.map(t => `${t.replace('chest', 'ender')}|${t}`) : T)];
       /* baú duplo, como no jogo: a metade esquerda se junta à do lado direito de quem abre. A emenda não tem beirada e o fecho fica no meio */
       const max = (st.type === 'left') === (f === 'north' || f === 'east'), a = max ? 1 : 0, b = max ? 16 : 15, near: UV = [1, 2, 14, 16], far: UV = [2, 2, 15, 16], end: UV = [1, 2, 15, 16], m = max ? near : far, n = max ? far : near, h = max ? 15 : 0, F = f === 'south' || f === 'east' ? 15 : 0;
       return x ? [box(1, 0, a, 15, 14, b, T, [n, m, end, end, max ? [1, 1, 15, 14] : [1, 2, 15, 15], end]), box(F, 7, h, F + 1, 11, h + 1, 'iron_block')] : [box(a, 0, 1, b, 14, 15, T, [end, end, m, n, max ? [1, 1, 14, 15] : [2, 1, 15, 15], end]), box(h, 7, F, h + 1, 11, F + 1, 'iron_block')];
